@@ -32,7 +32,7 @@
       ]
     },
     {
-      "name": "library",
+      "name": "smartrefresh",
       "srcPath": "./library"
     }
   ]
