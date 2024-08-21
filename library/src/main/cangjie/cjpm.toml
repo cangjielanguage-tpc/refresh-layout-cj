@@ -9,7 +9,7 @@
   compile-option = ""
   description = "CangjieUI Application"
   link-option = ""
-  name = "library"
+  name = "smartrefresh"
   output-type = "dynamic"
   src-dir = "src"
   target-dir = ""
