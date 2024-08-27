@@ -52,7 +52,3 @@ enum ClassicsSpinnerStyleEnum {
     //变换样式：Translate(平行移动 底部)、Scale（拉伸形变）、FixedBehind（固定在背后固定于顶部）
     | TRANSLATE | SCALE | FIXEDBEHIND
 }
-
-enum ColorType {
-    | Red | Green | Blue | Gray | White
-}

@@ -404,8 +404,6 @@ public class SmartRefresh {
         }
     }
 
-
-
     //滚动结束，关闭刷新
     func closeHeaderRefresh() {
         headerHeight = 0.0
@@ -453,8 +451,7 @@ public class SmartRefreshModel {
     var zHeaderIndex: Int32 = 2 //首部zIndex
     var zMainIndex: Int32 = 2;
     var zFooterIndex: Int32 = 2;
-    //TODO 联合类型修改 Color | String | Int32
-    var backgroundColor: ColorType = ColorType.Gray //主题色
+    var backgroundColor: Color = Color.GRAY //主题色
     var accentColor: Color = Color.GRAY //内容颜色
     var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
     var refreshHeaderDataCallback: () -> Unit = {
@@ -496,7 +493,7 @@ public class SmartRefreshModel {
     var timeShowState: Bool = true
     var headerRefreshId: Int32 = 0
     var bottomRefreshId: Int32 = -1
-    var backgroundShadowColor: ColorType = ColorType.Gray
+    var backgroundShadowColor: Color = Color.GRAY
     var refreshHeaderPullDown: String = "下拉刷新"
     var refreshHeaderRelease: String = "释放刷新"
     var refreshHeaderRefreshing: String = "正在刷新"
@@ -510,7 +507,7 @@ public class SmartRefreshModel {
     var textColor: UInt32 = 0xE4080A
 
     //materialRefresh
-    var progressBackgroundColorSchemeResource: Array<UInt32> = [0x0856E6, 0xE4080A, 0x7DDA58]
+    var progressBackgroundColorSchemeResource: Array<Color> = [Color(0x0856E6), Color(0xE4080A),Color(0x7DDA58)]
 
     //bottom
     var footerHeight: Float64 = 210.0 //实际头部高度
@@ -546,7 +543,7 @@ public class SmartRefreshModel {
     var classicsBottomRefreshFailed: String = "刷新失败"
     var classicsBottomTextSizeTitle: Int32 = 30 //标题文字大小
     var classicsBottomTextSizeTime: Int32 = 22 //设置时间文字大小
-    var classicsBottomAccentColor: ColorType = ColorType.White
+    var classicsBottomAccentColor: Color = Color.WHITE
     var footerTriggerRate: Int32 = 1
 
     var refreshPosition: RefreshPositionEnum = RefreshPositionEnum.TOPANDBOTTOM
@@ -577,12 +574,12 @@ public class SmartRefreshModel {
         return this
     }
 
-    func setClassicsBottomAccentColor(classicsBottomAccentColor: ColorType): SmartRefreshModel {
+    func setClassicsBottomAccentColor(classicsBottomAccentColor: Color): SmartRefreshModel {
         this.classicsBottomAccentColor = classicsBottomAccentColor
         return this
     }
 
-    func getClassicsBottomAccentColor(): ColorType {
+    func getClassicsBottomAccentColor(): Color {
         return classicsBottomAccentColor
     }
 
@@ -731,7 +728,7 @@ public class SmartRefreshModel {
         return accentColor
     }
 
-    public func setProgressBackgroundColorSchemeResource(resource: Array<UInt32>): SmartRefreshModel {
+    public func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshModel {
         progressBackgroundColorSchemeResource = resource
         return this
     }
@@ -905,11 +902,11 @@ public class SmartRefreshModel {
         return currentMouseX;
     }
 
-    func getBackgroundShadowColor(): ColorType {
+    func getBackgroundShadowColor(): Color {
         return backgroundShadowColor
     }
 
-    func setBackgroundShadowColor(backgroundShadowColor: ColorType): SmartRefreshModel {
+    func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshModel {
         this.backgroundShadowColor = backgroundShadowColor
         return this
     }
@@ -982,7 +979,7 @@ public class SmartRefreshModel {
         return lastRefreshTime
     }
 
-    func setBackgroundColor(color: ColorType): SmartRefreshModel { //设置主题色
+    func setBackgroundColor(color: Color): SmartRefreshModel { //设置主题色
         this.backgroundColor = color
         return this
     }
@@ -1007,7 +1004,7 @@ public class SmartRefreshModel {
         return this
     }
 
-    func getBackgroundColor(): ColorType {
+    func getBackgroundColor(): Color {
         return backgroundColor
     }
 

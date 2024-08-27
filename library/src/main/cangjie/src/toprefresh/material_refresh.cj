@@ -11,6 +11,7 @@ import ohos.display.*
 import std.math.*
 import std.sync.*
 import std.time.*
+import ohos.hilog.*
 
 /**
  * Created on 2024/8/21
@@ -34,7 +35,7 @@ public class Material {
     private var EnglishMonth: Array<String> = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct',
         'Oct', 'Dec']
     // 刷新条的颜色
-    private var refreshColor: Array<UInt32> = []
+    private var refreshColor: Array<Color> = []
     private var latestIndex: Int64 = 0
     private var latestAngle: Float64 = 0.0
     private var flag: Bool = false
@@ -54,7 +55,7 @@ public class Material {
         model.setRefreshHeaderCallback({
             => draw()
         })
-        refreshData.setBarColor(0x000000).setCircleRadius(45.0)
+        refreshData.setBarColor(Color.BLACK).setCircleRadius(45.0)
         dragRefreshData.setCircleRadius(45.0)
         if (model.initRefreshing) {
             model.refreshHeaderCallback()
@@ -63,6 +64,7 @@ public class Material {
     }
 
     func shadowCommand(): Unit {
+        Hilog.info(0x0000, "meterialpage", "height:${model.headerHeight}")
         if (model.headerHeight < model.initHeaderHeight || model.refreshState == REFRESHSTATE.REFRESHING) {
             let height: Float64 = model.headerHeight * multiple3
             shadowCommands = "M0 0 L0 ${height} L ${screenWidth} ${height} L ${screenWidth} 0 Z"
@@ -138,7 +140,7 @@ public class Material {
             }
             // 增量时间
             let deltaTime = DateTime.now().nanosecond - refreshData.lastTimeAnimated;
-            let deltaNormalized = Float64(deltaTime) * refreshData.spinSpeed / 1000.0;
+            let deltaNormalized = Float64(deltaTime) * refreshData.spinSpeed / 1000000000.0;
             refreshData.mInitprogress += deltaNormalized
             if (refreshData.mInitprogress > 360.0) {
                 refreshData.mInitprogress -= 360.0
@@ -194,17 +196,24 @@ public class Material {
             } else {
                 //递减
                 let newLength = destLength * (1.0 - distance);
-                this.refreshData.mInitprogress += (refreshData.barExtraLength - newLength)
-                this.refreshData.barExtraLength = newLength
+                refreshData.mInitprogress += (refreshData.barExtraLength - newLength)
+                refreshData.barExtraLength = newLength
             }
         } else {
-            this.refreshData.pausedTimeWithoutGrowing += deltaTimeInMilliSeconds
+            refreshData.pausedTimeWithoutGrowing += deltaTimeInMilliSeconds
+        }
+    }
+    func getTopMarginValue(): Float64 {
+        return if (model.headerHeight < model.initHeaderHeight || (model.headerHeight - model.initHeaderHeight) < 48.0) {
+            48.0
+        } else {
+            model.headerHeight - model.initHeaderHeight
         }
     }
 
     func build() {
         Flex() {
-            if (this.refresh) {
+            if (refresh) {
                 Text("0").visibility(Visibility.None)
             } else {
                 Text("1").visibility(Visibility.None)
@@ -213,18 +222,37 @@ public class Material {
                 Stack(Alignment.Start) {
                     Path().commands(shadowCommands).fill(model.accentColor)
                     Path() //外圆的轨道
-                        .strokeWidth(3).stroke(0xE4080A)
-                        //.stroke(model.backgroundColor)
-                        .commands("M0 80 A 80 80, 0, 1, 1, 0 79.99").width(100.percent).
-                        height(100.percent).fill(0xffffff).margin(left: Length(Int64(screenWidth / 6)),
-                        top: Length(Int64(((model.headerHeight / 2.0 - 70.0) * 3.0 + 45.0))))
+                        .strokeWidth(3).stroke(model.backgroundColor).commands("M0 80 A 80 80, 0, 1, 1, 0 79.99").
+                        width(100.percent).height(100.percent).fill(Color.WHITE).margin(
+                        left: Length(Int64(screenWidth / 6)),
+                        top: Length(Int64(((model.headerHeight / 2.0 - 70.0) * 3.0 + 45.0)))
+                    )
                     Path() //内圆的轨道
                         .strokeWidth(5).fillOpacity(0).stroke(refreshData.barColor).commands(refreshData.svgPath).
                         width(100.percent).height(100.percent).zIndex(2).margin(left: Int64(screenWidth / 6 - 35),
                         top: Int64((model.headerHeight / 2.0 - 70.0) * 3.0 + 60.0)).opacity(1)
                 }
+            } else if (model.refreshState == REFRESHSTATE.TOREFRESH) {
+                if (model.headerHeight > (model.initHeaderHeight * 3.0 / 4.0)) {
+                    //
+                    Stack(Alignment.Start) {
+                        Path().commands(shadowCommands).fill(model.getBackgroundColor())
+
+                        Path() //外圆的轨道
+                            .strokeWidth(3).stroke(4).commands("M0 70 A 80 80, 0, 1, 1, 0 69.99").width(50).height(50).
+                            margin(left: (Float64(screenWidth) / 6.0), top: getTopMarginValue()).fill(Color.WHITE)
+                        Path() //内圆的轨道
+                            .strokeWidth(refreshData.barWidth).fillOpacity(0).stroke(Color.BLUE).commands(dragPathCmd).
+                            width(50).height(50).zIndex(2).margin(top: getTopMarginValue(), left: 185.0).opacity(1)
+                        if (arrowAngleFlag == 1.0) {
+                            Path() //箭头轨道
+                                .strokeWidth(3).fillOpacity(0).stroke(Color.BLUE).commands(arrowPathCmd).width(50).
+                                height(50).zIndex(2).margin(top: getTopMarginValue(), left: 185.0).opacity(1)
+                        }
+                    }
+                }
             }
-        }
+        }.backgroundColor(Color.WHITE).width(100.percent).height(100.percent)
     }
 }
 
@@ -234,7 +262,7 @@ public class MaterialSimpleModel {
     //轮圈宽度
     var rimWidth: Float64 = 5.0
     //画笔颜色
-    var barColor: UInt32 = 0X5588FF
+    var barColor: Color = Color(0X5588FF)
     // 大/小角度弧标志  0为小角度
     var angleFlag: UInt32 = 0
     // 圆弧最小角度
@@ -334,12 +362,12 @@ public class MaterialSimpleModel {
         return circleRadius
     }
 
-    func setBarColor(barColor: UInt32): MaterialSimpleModel {
+    func setBarColor(barColor: Color): MaterialSimpleModel {
         this.barColor = barColor
         return this
     }
 
-    func getBarColor(): UInt32 {
+    func getBarColor(): Color {
         return barColor
     }
 
