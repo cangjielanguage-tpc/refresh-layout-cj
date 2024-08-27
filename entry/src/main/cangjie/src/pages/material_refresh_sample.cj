@@ -48,7 +48,6 @@ class MaterialRefreshSample {
     @Builder
     func testHeader() {
         Material(model: model)
-        //Text("hello world").fontSize(20).fontColor(Color.BLACK)
     }
 
     @Builder
@@ -80,7 +79,7 @@ class MaterialRefreshSample {
 
     func build() {
         Column() {
-            SmartRefresh(model: model, header:testHeader, mainab: testMain,footer:testFooter)
+            SmartRefresh(model: model, header: testHeader, mainab: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
     }
 }

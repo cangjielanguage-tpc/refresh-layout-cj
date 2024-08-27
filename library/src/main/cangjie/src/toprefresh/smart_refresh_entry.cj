@@ -28,7 +28,7 @@ class SmartRefreshEntry {
     var latestYOffset: Int32 = 0
     var refreshState: REFRESHSTATE = REFRESHSTATE.NONE //刷新状态
     var zIndex: Int32 = 2 //首部zIndex
-    var backgroundColor: ColorType = ColorType.Gray //主题色
+    var backgroundColor: Color = Color.GRAY //主题色
     var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
 
     var refreshCallback: () -> Unit = {
@@ -72,7 +72,7 @@ class SmartRefreshEntry {
         return this.lastRefreshTime
     }
 
-    func setBackgroundColor(color: ColorType): Unit { //设置主题色
+    func setBackgroundColor(color: Color): Unit { //设置主题色
         this.backgroundColor = color
     }
 
@@ -80,7 +80,7 @@ class SmartRefreshEntry {
         this.refreshCallback = callback
     }
 
-    func getBackgroundColor(): ColorType {
+    func getBackgroundColor(): Color {
         return this.backgroundColor
     }
 
