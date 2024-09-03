@@ -3,9 +3,10 @@
  */
 package smartrefresh.toprefresh
 
-import ohos.base.*
-import ohos.component.*
-import ohos.state_manage.*
+internal import ohos.base.*
+internal import ohos.component.*
+internal import ohos.state_manage.*
+internal import ohos.display.*
 import ohos.state_macro_manage.*
 import std.time.*
 import std.sync.*
@@ -21,7 +22,7 @@ public class SmartRefresh {
     @BuilderParam
     var header: () -> Unit
     @BuilderParam
-    var mainab: () -> Unit
+    var mainContent: () -> Unit
     @BuilderParam
     var footer: () -> Unit
     private var needScroller: Bool = false
@@ -45,9 +46,9 @@ public class SmartRefresh {
     private var scrollAreaChangeHeight: Float64 = 0.0
     private var columnAreaChangeHeight: Float64 = 0.0
 
-    func refreshClose(location: LOCATION) { //重置Scroller
+    func refreshClose(location: Int64) { //重置Scroller
         needScroller = true
-        model.refreshState = REFRESHSTATE.NONE
+        model.refreshState = 0
     }
 
     protected open func aboutToAppear() {
@@ -60,23 +61,26 @@ public class SmartRefresh {
         headerIsVisibleLoadMore = true
         headerHeight = model.initHeaderHeight
         model.headerHeight = headerHeight
-        model.refreshState = REFRESHSTATE.REFRESHING
+        model.refreshState = 2
         model.refreshHeaderCallback() //初始化刷新的回调
 
         if (model.getRefreshFinishStopDuration() > 0 * Duration.millisecond) { //刷新结束过后停留的时间
             Timer.once(model.refreshDuration) {
-                => model.refreshState = REFRESHSTATE.REFRESHFINISH
+                => model.refreshState = 3
             }
         }
-        model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
-            =>
-            headerHeight = 0.0
-            model.headerHeight = 0.0
-            headerIsVisibleLoadMore = false
-            refreshClose(LOCATION.HEAD)
-            model.refreshTimeOut = None
-            closeHeaderRefresh() //关闭头部刷新效果
-        }
+        model.refreshTimeOut = Timer.once(
+            model.refreshDuration + model.getRefreshFinishStopDuration(),
+            {
+                =>
+                headerHeight = 0.0
+                model.headerHeight = 0.0
+                headerIsVisibleLoadMore = false
+                refreshClose(0)
+                model.refreshTimeOut = None
+                closeHeaderRefresh() //关闭头部刷新效果
+            }
+        )
     }
 
     func build() {
@@ -85,7 +89,8 @@ public class SmartRefresh {
                 if (this.model.fixedContent && !this.model.flyRefreshHeaderIsShow) {
                     Flex() {
                         header()
-                    }.height(headerHeight).zIndex(model.zHeaderIndex).backgroundColor( /*model.getBackgroundShadowColor()*/ Color(0x000000u32)).visibility(
+                    }.height(headerHeight).zIndex(model.zHeaderIndex).backgroundColor(model.getBackgroundShadowColor()).
+                        visibility(
                         if (headerIsVisibleLoadMore && model.enableRefresh) {
                         Visibility.Visible
                     } else {
@@ -94,28 +99,26 @@ public class SmartRefresh {
                 }
                 Scroll(model.scroller) {
                     Column() {
-                        if (needScroller) { //重置Scroller
-                            Text("0").visibility(Visibility.None)
-                        } else {
-                            Text("1").visibility(Visibility.None)
-                        }
-                        mainab()
+                        mainContent()
                     }.onAreaChange({old, new => scrollAreaChangeHeight = new.height})
-                }.height(scrollHeightPercentage).align(Alignment.Top).enabled(scrollerIsEnableRollWhenRefreshing)
-                 .onScrollEdge({edge => match (edge) {
+                }.height(scrollHeightPercentage).align(Alignment.Top).enabled(scrollerIsEnableRollWhenRefreshing).
+                    onScrollEdge(
+                    {
+                    edge => match (edge) {
                         case Edge.Top =>
                             model.refreshHeaderCallbackState = true
                             model.refreshBottomCallbackState = false
-                            model.scrollLocation = LOCATION.HEAD
+                            model.scrollLocation = 0
                         case Edge.Bottom =>
                             model.refreshHeaderCallbackState = false
                             model.refreshBottomCallbackState = true
                             model.firstArriveBottomEdgeOffsetY = model.scroller.currentOffset().yOffset
-                            model.scrollLocation = LOCATION.FOOT
+                            model.scrollLocation = 2
                         case _ => this.model.refreshHeaderCallbackState = true
                     }
-                }).onScroll({offset => if (!model.disableContentWhenRefresh && (model.refreshState == REFRESHSTATE.REFRESHING ||
-                        model.refreshState == REFRESHSTATE.REFRESHFINISH)) {
+                }).onScroll(
+                    {
+                    offset => if (!model.disableContentWhenRefresh && (model.refreshState == 2 || model.refreshState == 3)) {
                     //do nothing->设置下拉刷新过程中不可以拖动
                     } else {
                         if (model.fixedContent != model.oldFixedContent) { //内容固定
@@ -123,26 +126,39 @@ public class SmartRefresh {
                             model.oldFixedContent = model.fixedContent
                         }
                         model.latestYOffset = model.scroller.currentOffset().yOffset
-                        this.scrollerEventFunction()
+                        scrollerEventFunction()
                     }
-                }).onTouch({ event=>
-                    contentEnableScroll(event)
+                }).onTouch({
+                    event => contentEnableScroll(event)
                 })
+                if (model.footerIsRefresh) {
+                    Flex(FlexParams(alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center)) {
+                        footer()
+                    }.opacity(1).height(footerHeightPercentage).backgroundColor(model.getBackgroundShadowColor()).
+                        visibility(
+                        if (footerIsVisibleLoadMore && model.enableLoadMore) {
+                        Visibility.Visible
+                    } else {
+                        Visibility.None
+                    })
+                }
             }
-        }
+        }.height(100.percent).onAreaChange({old, new => columnAreaChangeHeight = new.height})
     }
+
+
 
       //刷新过程中是否可以滚动列表
     func scrollerIsEnableRollWhenRefreshingFunction() {
-        if (model.refreshState == REFRESHSTATE.REFRESHING || model.refreshState == REFRESHSTATE.REFRESHFINISH) {
-            if (model.scrollLocation == LOCATION.HEAD) {
+        if (model.refreshState == 2 || model.refreshState == 3) {
+            if (model.scrollLocation == 0) {
                 if (!model.disableContentWhenRefresh) {
                     scrollerIsEnableRollWhenRefreshing = false
                 } else {
                     scrollerIsEnableRollWhenRefreshing = true
                 }
             }
-            if (model.scrollLocation == LOCATION.FOOT) {
+            if (model.scrollLocation == 2) {
                 if (!model.disableContentWhenLoading) {
                     scrollerIsEnableRollWhenRefreshing = false
                 } else {
@@ -155,22 +171,22 @@ public class SmartRefresh {
     }
 
     func scrollerEventFunction() {
-        if (model.scrollLocation == LOCATION.HEAD && needScroller) {
+        if (model.scrollLocation == 0 && needScroller) {
             needScroller = false
             model.scrollerEndYOffset = 0.0
             model.scrollerEndState = true
             headerHeight = model.initHeaderHeight
             model.headerHeight = model.initHeaderHeight
-        } else if (model.scrollLocation == LOCATION.FOOT && this.needScroller) {
+        } else if (model.scrollLocation == 2 && this.needScroller) {
             needScroller = false
             model.scrollerEndYOffset = model.firstArriveBottomEdgeOffsetY
             model.scrollerEndState = true
             if (model.enableScrollContentWhenLoaded) { //是否在加载完成之后滚动内容显示新数据
                 model.scroller.scrollEdge(Edge.Bottom)
             } else {
-                if (model.refreshState == REFRESHSTATE.TOREFRESH
-                    || model.refreshState == REFRESHSTATE.REFRESHING
-                    || model.refreshState == REFRESHSTATE.REFRESHFINISH) {
+                if (model.refreshState == 1
+                    || model.refreshState == 2
+                    || model.refreshState == 3) {
                     model.scroller.scrollEdge(Edge.Bottom)
                 } else {
                     model.scroller.scrollTo(xOffset: 0.px, yOffset: model.firstArriveBottomEdgeOffsetY.px)
@@ -182,13 +198,13 @@ public class SmartRefresh {
     func contentEnableScroll(event: TouchEvent) {
         //判断头部刷新时是否可以滚动
         //只能头部控制刷新时，不可以操作。底部加载时，设置列表不可以操作需要刷新页面设置scrollable，则内容会回到顶部。
-        if (model.refreshState == REFRESHSTATE.REFRESHING || model.refreshState == REFRESHSTATE.REFRESHFINISH) {
-            if (model.scrollLocation == LOCATION.HEAD && model.disableContentWhenRefresh) {
+        if (model.refreshState == 2 || model.refreshState == 3) {
+            if (model.scrollLocation == 0 && model.disableContentWhenRefresh) {
                 touchEventFunction(event)
             } else {
                 scrollerIsEnableRollWhenRefreshingFunction()
             }
-            if (model.scrollLocation == LOCATION.FOOT && model.disableContentWhenLoading) {
+            if (model.scrollLocation == 2 && model.disableContentWhenLoading) {
                 touchEventFunction(event)
             } else {
                 scrollerIsEnableRollWhenRefreshingFunction()
@@ -217,8 +233,8 @@ public class SmartRefresh {
                     false
                 }
                 //到达底部，而向下拖动，则记录到达底部的标识
-                if (model.scrollLocation == LOCATION.FOOT && model.dragDirection) {
-                    model.scrollLocation = LOCATION.MIDDER
+                if (model.scrollLocation == 2 && model.dragDirection) {
+                    model.scrollLocation = 1
                 }
                 // 下拉方向判断头部刷新
                 if (model.dragDirection) {
@@ -227,7 +243,7 @@ public class SmartRefresh {
                         footerIsVisibleLoadMore = false
                     }
                     //下拉头部刷新样式回调
-                    if (model.refreshHeaderCallbackState && model.headerRefreshId == -1) {
+                    if (model.refreshHeaderCallbackState && model.headerRefreshId.isNone()) {
                         model.refreshHeaderCallbackState = false
                         model.refreshHeaderCallback()
                     }
@@ -238,13 +254,13 @@ public class SmartRefresh {
                     if (columnAreaChangeHeight > scrollAreaChangeHeight) {
                         headerIsVisibleLoadMore = false
                         footerIsVisibleLoadMore = true
-                        if (model.refreshBottomCallbackState && model.bottomRefreshId == -1) {
+                        if (model.refreshBottomCallbackState && model.bottomRefreshId.isNone()) {
                             model.refreshBottomCallbackState = false
                             model.refreshBottomCallback()
                         }
                         dragUpDirection_Move(event)
                     } else { //scroll的高度大于、等于整个屏幕的高度
-                        if (model.firstArriveBottomEdgeOffsetY == 0.0 || model.scrollLocation != LOCATION.FOOT) { //第一次进入，高度为默认高度0
+                        if (model.firstArriveBottomEdgeOffsetY == 0.0 || model.scrollLocation != 2) { //第一次进入，高度为默认高度0
                             headerIsVisibleLoadMore = false
                             footerIsVisibleLoadMore = false
                         } else {
@@ -254,9 +270,9 @@ public class SmartRefresh {
                                 footerIsVisibleLoadMore = true
                             }
                         }
-                        if (model.scrollLocation == LOCATION.FOOT) {
+                        if (model.scrollLocation == 2) {
                             footerIsVisibleLoadMore = true
-                            if (model.refreshBottomCallbackState && model.bottomRefreshId == -1) {
+                            if (model.refreshBottomCallbackState && model.bottomRefreshId.isNone()) {
                                 model.refreshBottomCallbackState = false
                                 model.refreshBottomCallback()
                             }
@@ -276,10 +292,10 @@ public class SmartRefresh {
     }
 
     func dragDownDirection_Move(event: TouchEvent) {
-        match(model.refreshState) {
-          case REFRESHSTATE.NONE =>
-            model.refreshState = REFRESHSTATE.TOREFRESH
-          case REFRESHSTATE.TOREFRESH=>
+        if (model.refreshState == 0) {
+            model.refreshState = 1
+        }
+        else if (model.refreshState == 1) {
             let dragOffsetY = abs(event.touches[0].y - model.downY) + Float64(model.srlHeaderInsetStart)
             if (headerHeight <= model.initHeaderHeight) {
               headerHeight = dragOffsetY
@@ -290,46 +306,46 @@ public class SmartRefresh {
               headerHeight = model.initHeaderHeight + pow(dragOffsetY - model.initHeaderHeight, model.dragRate)
               model.headerHeight = headerHeight
             }
-            model.refreshState = REFRESHSTATE.TOREFRESH
-          case REFRESHSTATE.REFRESHING=>
+            model.refreshState = 1
+        }
+         else if (model.refreshState == 2) {
             if ((event.touches[0].y - model.downY) > 0.0) { //刷新状态下拉
               headerHeight = Float64(model.initHeaderHeight) + pow(event.touches[0].y - model.downY, model.dragRate)
               model.headerHeight = headerHeight
             }
-            case REFRESHSTATE.REFRESHFINISH => return
         }
     }
 
     func dragDownDirection_UP(downYOffsetParam: Float64) {
-        if (model.refreshState != REFRESHSTATE.NONE) {
-            if (model.refreshState == REFRESHSTATE.TOREFRESH) {
+        if (model.refreshState != 0) {
+            if (model.refreshState == 1) {
                 if (headerHeight < (model.initHeaderHeight * Float64(model.headerTriggerRate))) { //未下滑到指定位置则不刷新(头部高度小于默认高度)
                     headerIsVisibleLoadMore = false //小于头部固定高度时，则隐藏头部
                     closeHeaderRefresh() //关闭头部刷新效果
-                    refreshClose(LOCATION.HEAD)
+                    refreshClose(0)
                 } else {
                     headerHeight = model.initHeaderHeight //重置头部高度
                     model.headerHeight = model.initHeaderHeight
                     needScroller = true
-                    model.refreshState = REFRESHSTATE.REFRESHING //更改为刷新态
+                    model.refreshState = 2 //更改为刷新态
                     if (model.refreshTimeOut == Option<Timer>.None) {
                         if (model.getRefreshFinishStopDuration() > 0 * Duration.millisecond) { //刷新结束过后停留的时间
                             Timer.once(model.refreshDuration) {
-                                => model.refreshState = REFRESHSTATE.REFRESHFINISH
+                                => model.refreshState = 3
                             }
                         }
                         model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
                             =>
-                            model.refreshTimeOut = None
+                            model.refreshTimeOut = Option<Timer>.None
                             headerIsVisibleLoadMore = false
-                            refreshClose(LOCATION.HEAD)
+                            refreshClose(0)
                             model.lastRefreshTime = DateTime.now()
                             closeHeaderRefresh() //关闭头部刷新效果
                             model.refreshHeaderDataCallback()
                         }
                     }
                 }
-            } else if (model.refreshState == REFRESHSTATE.REFRESHING) {
+            } else if (model.refreshState == 2) {
                 headerHeight = model.initHeaderHeight //重置头部高度
                 model.headerHeight = model.initHeaderHeight
             }
@@ -338,23 +354,23 @@ public class SmartRefresh {
 
     func dragUpDirection_Move(event: TouchEvent) {
         let dragOffsetY = abs(event.touches[0].y - model.downY) + Float64(model.srlFooterInsetStart)
-        if (footerHeight < model.initFooterHeight && model.refreshState != REFRESHSTATE.REFRESHING) {
+        if (footerHeight < model.initFooterHeight && model.refreshState != 2) {
             footerHeight = dragOffsetY
             scrollHeight = columnAreaChangeHeight - footerHeight
             footerHeightPercentage = (footerHeight / columnAreaChangeHeight * 100.0).percent
             scrollHeightPercentage = (scrollHeight / columnAreaChangeHeight * 100.0).percent
             model.footerHeight = footerHeight
         } else {
-            if (model.refreshState != REFRESHSTATE.REFRESHING
+            if (model.refreshState != 2
                 && (model.downY - event.touches[0].y) > 0.0 && dragOffsetY > model.initFooterHeight) { //非刷新状态上拉
                 footerHeight = model.initFooterHeight + (pow(dragOffsetY - model.initFooterHeight, model.dragRate))
                 model.footerHeight = footerHeight
                 scrollHeight = columnAreaChangeHeight - footerHeight
                 footerHeightPercentage = (footerHeight / columnAreaChangeHeight * 100.0).percent
                 scrollHeightPercentage = (scrollHeight / columnAreaChangeHeight * 100.0).percent
-                model.refreshState = REFRESHSTATE.TOREFRESH
+                model.refreshState = 1
             }
-            if (model.refreshState == REFRESHSTATE.REFRESHING && dragOffsetY > 0.0) { //刷新状态下拉
+            if (model.refreshState == 2 && dragOffsetY > 0.0) { //刷新状态下拉
                 footerHeight = model.initFooterHeight + (pow(dragOffsetY, model.dragRate))
                 model.footerHeight = footerHeight
             }
@@ -362,11 +378,11 @@ public class SmartRefresh {
     }
 
     func dragUpDirection_UP(downYOffsetParam: Float64) {
-        if (model.refreshState != REFRESHSTATE.NONE) {
-            if (model.refreshState == REFRESHSTATE.TOREFRESH) {
+        if (model.refreshState != 0) {
+            if (model.refreshState == 1) {
                 if (downYOffsetParam <= (model.initFooterHeight * Float64(model.footerTriggerRate))) { //未下滑到指定位置则不刷新
                     footerIsVisibleLoadMore = false //小于尾部固定高度时，则隐藏尾部
-                    refreshClose(LOCATION.HEAD)
+                    refreshClose(0)
                     closeFooterRefresh()
                     footerHeight = 0.0
                     model.footerHeight = footerHeight
@@ -378,26 +394,25 @@ public class SmartRefresh {
                     footerHeightPercentage = (footerHeight / columnAreaChangeHeight * 100.0).percent
                     scrollHeightPercentage = ((columnAreaChangeHeight - footerHeight) / columnAreaChangeHeight * 100.0).percent
                     needScroller = true
-                    model.refreshState = REFRESHSTATE.REFRESHING //更改为刷新态
+                    model.refreshState = 2 //更改为刷新态
                     if (model.refreshTimeOut == Option<Timer>.None) {
                         if (model.getRefreshFinishStopDuration() > 0 * Duration.millisecond) { //刷新结束过后停留的时间
                             Timer.once(model.refreshDuration) {
-                                => model.refreshState = REFRESHSTATE.REFRESHFINISH
+                                => model.refreshState = 3
                             }
                         }
-
                         model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
                             =>
                             footerIsVisibleLoadMore = false
-                            refreshClose(LOCATION.HEAD)
-                            model.refreshTimeOut = None
+                            refreshClose(0)
+                            model.refreshTimeOut = Option<Timer>.None
                             model.lastRefreshTime = DateTime.now()
                             closeFooterRefresh()
                             model.refreshBottomDataCallback()
                         }
                     }
                 }
-            } else if (model.refreshState == REFRESHSTATE.REFRESHING) {
+            } else if (model.refreshState == 2) {
                 footerHeight = model.initFooterHeight //重置尾部高度
                 model.footerHeight = footerHeight
             }
@@ -411,10 +426,14 @@ public class SmartRefresh {
         model.refreshHeaderCallbackState = true
         model.refreshBottomCallbackState = false
         scrollerIsEnableRollWhenRefreshing = true //结束刷新，设置scroll可以滚动
-        if(model.refreshTimeOut != Option<Timer>.None) {
+        if(model.refreshTimeOut.isSome()) {
             model.refreshTimeOut.getOrThrow().cancel()
+            model.refreshTimeOut = Option<Timer>.None
         }
-        model.headerRefreshId = -1
+        if(model.headerRefreshId.isSome()) {
+            model.headerRefreshId.getOrThrow().cancel()
+            model.headerRefreshId = Option<Timer>.None
+        }
     }
 
     func closeFooterRefresh() {
@@ -428,32 +447,34 @@ public class SmartRefresh {
         if(model.refreshTimeOut != Option<Timer>.None) {
             model.refreshTimeOut.getOrThrow().cancel()
         }
-        model.bottomRefreshId = -1
+        if(model.bottomRefreshId.isSome()) {
+            model.bottomRefreshId.getOrThrow().cancel()
+        }
     }
 
 }
 
+@Observed
 public class SmartRefreshModel {
     let scroller: Scroller = Scroller()
-    var headerHeight: Float64 = 10.0 //实际头部高度
-    var initHeaderHeight: Float64 = 200.0 //标准头部高度
+    @Publish var headerHeight: Float64 = 10.0 //实际头部高度
+    @Publish var initHeaderHeight: Float64 = 200.0 //标准头部高度
 
-    var downY: Float64 = 0.0
-    var currentMouseX: Float64 = 0.0 //获取下拉中鼠标的X轴坐标
-    var scrollLocation: LOCATION = LOCATION.HEAD
-    var refreshDuration: Duration = 5000 * Duration.millisecond //刷新态持续时间
-    var toRefreshDuration: Duration = 250 * Duration.millisecond
-    var refreshTimeOut: ?Timer = None
-    var refreshInterval: Int32 = 0
-    var initRefreshing: Bool = true
-    var latestYOffset: Float64 = 0.0
-    var refreshState: REFRESHSTATE = REFRESHSTATE.NONE //刷新状态
-    var zHeaderIndex: Int32 = 2 //首部zIndex
-    var zMainIndex: Int32 = 2;
-    var zFooterIndex: Int32 = 2;
-    var backgroundColor: Color = Color.GRAY //主题色
-    var accentColor: Color = Color.GRAY //内容颜色
-    var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
+    @Publish var downY: Float64 = 0.0
+    @Publish var currentMouseX: Float64 = 0.0 //获取下拉中鼠标的X轴坐标
+    @Publish var scrollLocation: Int64 = 0 //HEAD = 0 MIDDER = 1 FOOT = 2,
+    @Publish var refreshDuration: Duration = 5000 * Duration.millisecond //刷新态持续时间
+    @Publish var toRefreshDuration: Duration = 100 * Duration.millisecond
+    @Publish var refreshTimeOut: ?Timer = Option<Timer>.None
+    @Publish var initRefreshing: Bool = true
+    @Publish var latestYOffset: Float64 = 0.0
+    @Publish var refreshState: Int64 = 0 //刷新状态 | 0 NONE | 1 TOREFRESH | 2 REFRESHING | 3 REFRESHFINISH
+    @Publish var zHeaderIndex: Int32 = 2 //首部zIndex
+    @Publish var zMainIndex: Int32 = 2;
+    @Publish var zFooterIndex: Int32 = 2;
+    @Publish  var backgroundColor: Color = Color.GRAY //主题色
+    var accentColor: Color = Color.WHITE //内容颜色
+    @Publish var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
     var refreshHeaderDataCallback: () -> Unit = {
         =>
     }; //刷新头部数据回调
@@ -463,92 +484,93 @@ public class SmartRefreshModel {
     var refreshHeaderCallback: () -> Unit = {
         =>
     } //刷新时的回调
-    var refreshHeaderCallbackState: Bool = true
+    @Publish var refreshHeaderCallbackState: Bool = true
     var refreshBottomCallback: () -> Unit = {
         =>
     } //刷新时的回调
-    var refreshBottomCallbackState: Bool = false
-    var disableContentWhenRefresh: Bool = false //下拉过程是否支持列表滚动
-    var disableContentWhenLoading: Bool = false //上拉过程是否支持列表滚动
-    var enableLoadMoreWhenContentNotFull: Bool = false //在内容不满一页的时候，是否可以上拉加载更多
-    var headerTriggerRate: Int32 = 1
-    var refreshFinishStopDuration: Duration = 1000 * Duration.millisecond
-    var enableScrollContentWhenLoaded: Bool = true //是否在加载完成之后滚动内容显示新数据
+    @Publish var refreshBottomCallbackState: Bool = false
+    @Publish var disableContentWhenRefresh: Bool = false //下拉过程是否支持列表滚动
+    @Publish var disableContentWhenLoading: Bool = false //上拉过程是否支持列表滚动
+    @Publish var enableLoadMoreWhenContentNotFull: Bool = false //在内容不满一页的时候，是否可以上拉加载更多
+    @Publish var headerTriggerRate: Int32 = 1
+    @Publish var refreshFinishStopDuration: Duration = 1000 * Duration.millisecond
+    @Publish var enableScrollContentWhenLoaded: Bool = true //是否在加载完成之后滚动内容显示新数据
 
     //waveSwipe
-    var downYOffset: Float64 = 0.0
-    var fixedContent: Bool = true
-    var oldFixedContent: Bool = true
-    var waterDropYTopCoordinate = 0
-    var waterDropYMiddleCoordinate = 400
-    var waterDropYBottomCoordinate = 600
+    @Publish var downYOffset: Float64 = 0.0
+    @Publish var fixedContent: Bool = true
+    @Publish var oldFixedContent: Bool = true
+    @Publish var waterDropYTopCoordinate = 0
+    @Publish var waterDropYMiddleCoordinate = 400
+    @Publish var waterDropYBottomCoordinate = 600
+
     //classics
-    var classicsSpinnerStyle: ClassicsSpinnerStyleEnum = ClassicsSpinnerStyleEnum.FIXEDBEHIND
-    var drawableSize: Int32 = 100
-    var drawableArrow: Bool = true
-    var drawableArrowSize: Int32 = 100
-    var drawableProgress: Bool = true
-    var drawableProgressSize: Int32 = 50
-    var drawableMarginRight: Int32 = 130
-    var timeShowState: Bool = true
-    var headerRefreshId: Int32 = 0
-    var bottomRefreshId: Int32 = -1
-    var backgroundShadowColor: Color = Color.GRAY
-    var refreshHeaderPullDown: String = "下拉刷新"
-    var refreshHeaderRelease: String = "释放刷新"
-    var refreshHeaderRefreshing: String = "正在刷新"
-    var refreshHeaderRefreshFinish: String = "完成刷新"
-    var refreshHeaderFailed: String = "刷新失败"
-    var textSizeTitle: Int32 = 30 //标题文字大小
-    var textSizeTime: Int32 = 22 //设置时间文字大小
-    var textTimeMarginTop: Int32 = 10 //设置上边距
+    @Publish var classicsSpinnerStyle: Int64 = 2 //ClassicsSpinnerStyleEnum.FIXEDBEHIND
+    @Publish var drawableSize: Int32 = 100
+    @Publish var drawableArrow: Bool = true
+    @Publish var drawableArrowSize: Int32 = 100
+    @Publish var drawableProgress: Bool = true
+    @Publish var drawableProgressSize: Int64 = 50
+    @Publish var drawableMarginRight: Float64 = 130.0
+    @Publish var timeShowState: Bool = true
+    @Publish var headerRefreshId: ?Timer = Option<Timer>.None
+    @Publish var bottomRefreshId: ?Timer = Option<Timer>.None
+    @Publish var backgroundShadowColor: Color = Color.GRAY
+    @Publish var refreshHeaderPullDown: String = "下拉刷新"
+    @Publish var refreshHeaderRelease: String = "释放刷新"
+    @Publish var refreshHeaderRefreshing: String = "正在刷新"
+    @Publish var refreshHeaderRefreshFinish: String = "完成刷新"
+    @Publish var refreshHeaderFailed: String = "刷新失败"
+    @Publish var textSizeTitle: Length = 30.lpx //标题文字大小
+    @Publish var textSizeTime: Length = 22.lpx //设置时间文字大小
+    @Publish var textTimeMarginTop: Float64 = 10.0 //设置上边距
 
     //storeHouse
-    var textColor: UInt32 = 0xE4080A
+    @Publish var textColor: UInt32 = 0xE4080A
 
     //materialRefresh
     var progressBackgroundColorSchemeResource: Array<Color> = [Color(0x0856E6), Color(0xE4080A),Color(0x7DDA58)]
 
     //bottom
-    var footerHeight: Float64 = 210.0 //实际头部高度
-    var initFooterHeight: Float64 = 210.0
-    var firstArriveBottomEdgeOffsetY: Float64 = 0.0
-    var dragArriveBottomEdgeState: Bool = true
-    var dragDirection: Bool = true //true：下拉  false上拉
-    var initScrollerYOffset: Float64 = 0.0
-    var tempTitleHeight: Float64 = initHeaderHeight
-    var tempDownY: Float64 = -1.0
-    var titleName: String = ''
-    var expand: Bool = false
-    var flyRefreshHeaderIsShow: Bool = false
-    var scrollerEndYOffset: Float64 = 0.0 //和scrollerEndState结合使用
-    var scrollerEndState: Bool = false //和scrollerEndYOffset结合使用
-    var srlHeaderInsetStart: Int32 = 0 //Header的起始偏移量
-    var srlFooterInsetStart: Int32 = 0 //Footer的起始偏移量
-    var enableRefresh: Bool = true; //是否开启下拉刷新功能（默认true）
-    var enableLoadMore: Bool = true; //是否开启上拉加载功能（默认true）
-    var dragRate: Float64 = 0.8 //显示拖动高度/真实拖动高度（默认0.5，阻尼效果）
-    var headerMaxDragRate: Float64 = 0.8 //阻尼效果（默认0.8，要求<=1）
-    var footerMaxDragRate: Float64 = 0.8 //Footer阻尼效果（默认0.8，要求<=1）
+    @Publish var footerHeight: Float64 = 210.0 //实际头部高度
+    @Publish var initFooterHeight: Float64 = 210.0
+    @Publish var firstArriveBottomEdgeOffsetY: Float64 = 0.0
+    @Publish var dragArriveBottomEdgeState: Bool = true
+    @Publish var dragDirection: Bool = true //true：下拉  false上拉
+    @Publish var initScrollerYOffset: Float64 = 0.0
+    @Publish var tempTitleHeight: Float64 = 200.0
+    @Publish var tempDownY: Float64 = -1.0
+    @Publish var titleName: String = ''
+    @Publish var expand: Bool = false
+    @Publish var flyRefreshHeaderIsShow: Bool = false
+    @Publish var scrollerEndYOffset: Float64 = 0.0 //和scrollerEndState结合使用
+    @Publish var scrollerEndState: Bool = false //和scrollerEndYOffset结合使用
+    @Publish var srlHeaderInsetStart: Int32 = 0 //Header的起始偏移量
+    @Publish var srlFooterInsetStart: Int32 = 0 //Footer的起始偏移量
+    @Publish var enableRefresh: Bool = true; //是否开启下拉刷新功能（默认true）
+    @Publish var enableLoadMore: Bool = true; //是否开启上拉加载功能（默认true）
+    @Publish var dragRate: Float64 = 0.8 //显示拖动高度/真实拖动高度（默认0.5，阻尼效果）
+    @Publish var headerMaxDragRate: Float64 = 0.8 //阻尼效果（默认0.8，要求<=1）
+    @Publish var footerMaxDragRate: Float64 = 0.8 //Footer阻尼效果（默认0.8，要求<=1）
 
     //bottomClassics
-    var classicsBottomSpinnerStyle: ClassicsSpinnerStyleEnum = ClassicsSpinnerStyleEnum.FIXEDBEHIND
-    var classicsBottomDrawableArrow: Bool = true
-    var classicsBottomDrawableSize: Int32 = 100
-    var classicsBottomDrawableArrowSize: Int32 = 100
-    var classicsBottomDrawableMarginRight: Int32 = 130
-    var classicsBottomRefreshPullDown: String = "上拉刷新"
-    var classicsBottomRefreshRelease: String = "释放刷新"
-    var classicsBottomRefreshRefreshing: String = "正在刷新"
-    var classicsBottomRefreshFailed: String = "刷新失败"
-    var classicsBottomTextSizeTitle: Int32 = 30 //标题文字大小
-    var classicsBottomTextSizeTime: Int32 = 22 //设置时间文字大小
-    var classicsBottomAccentColor: Color = Color.WHITE
-    var footerTriggerRate: Int32 = 1
+    @Publish var classicsBottomSpinnerStyle: Int64 = 0 //ClassicsSpinnerStyleEnum.FIXEDBEHIND
+    @Publish var classicsBottomDrawableArrow: Bool = true
+    @Publish var classicsBottomDrawableSize: Int32 = 100
+    @Publish var classicsBottomDrawableArrowSize: Int32 = 100
+    @Publish var classicsBottomDrawableMarginRight: Int32 = 130
+    @Publish var classicsBottomRefreshPullDown: String = "上拉刷新"
+    @Publish var classicsBottomRefreshRelease: String = "释放刷新"
+    @Publish var classicsBottomRefreshRefreshing: String = "正在刷新"
+    @Publish var classicsBottomRefreshFailed: String = "刷新失败"
+    @Publish var classicsBottomTextSizeTitle: Int32 = 30 //标题文字大小
+    @Publish var classicsBottomTextSizeTime: Int32 = 22 //设置时间文字大小
+    @Publish var classicsBottomAccentColor: Color = Color.WHITE
+    @Publish var footerTriggerRate: Int32 = 1
 
-    var refreshPosition: RefreshPositionEnum = RefreshPositionEnum.TOPANDBOTTOM
-    var headerIsRefresh: Bool = true
-    var footerIsRefresh: Bool = true
+    @Publish var refreshPosition: Int64 = 0 // TOP = 0, BOTTOM = 1, TOPANDBOTTOM = 2
+    @Publish var headerIsRefresh: Bool = true
+    @Publish var footerIsRefresh: Bool = true
 
     func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshModel {
         this.enableScrollContentWhenLoaded = enableScrollContentWhenLoaded
@@ -583,7 +605,7 @@ public class SmartRefreshModel {
         return classicsBottomAccentColor
     }
 
-    func setClassicsBottomSpinnerStyle(classicsBottomSpinnerStyle: ClassicsSpinnerStyleEnum): SmartRefreshModel {
+    func setClassicsBottomSpinnerStyle(classicsBottomSpinnerStyle: Int64): SmartRefreshModel {
         this.classicsBottomSpinnerStyle = classicsBottomSpinnerStyle
         return this
     }
@@ -701,21 +723,21 @@ public class SmartRefreshModel {
         return drawableProgress
     }
 
-    public func setDrawableProgressSize(drawableProgressSize: Int32): SmartRefreshModel {
+    public func setDrawableProgressSize(drawableProgressSize: Int64): SmartRefreshModel {
         this.drawableProgressSize = drawableProgressSize
         return this
     }
 
-    func setClassicsSpinnerStyle(classicsSpinnerStyle: ClassicsSpinnerStyleEnum): SmartRefreshModel {
+    func setClassicsSpinnerStyle(classicsSpinnerStyle: Int64): SmartRefreshModel {
         this.classicsSpinnerStyle = classicsSpinnerStyle
         return this
     }
 
-    public func setDrawableMarginRight(drawableMarginRight: Int32): SmartRefreshModel {
+    public func setDrawableMarginRight(drawableMarginRight: Float64): SmartRefreshModel {
         this.drawableMarginRight = drawableMarginRight
         return this
     }
-    public func getDrawableMarginRight(): Int32 {
+    public func getDrawableMarginRight(): Float64 {
         return drawableMarginRight
     }
 
@@ -738,16 +760,16 @@ public class SmartRefreshModel {
         return this
     }
 
-    public func setTextTimeMarginTop(textTimeMarginTop: Int32): SmartRefreshModel {
+    public func setTextTimeMarginTop(textTimeMarginTop: Float64): SmartRefreshModel {
         this.textTimeMarginTop = textTimeMarginTop
         return this
     }
-    public func setTextSizeTitle(textSizeTitle: Int32): SmartRefreshModel {
+    public func setTextSizeTitle(textSizeTitle: Length): SmartRefreshModel {
         this.textSizeTitle = textSizeTitle
         return this
     }
 
-    public func setTextSizeTime(textSizeTime: Int32): SmartRefreshModel {
+    public func setTextSizeTime(textSizeTime: Length): SmartRefreshModel {
         this.textSizeTime = textSizeTime
         return this
     }
@@ -843,19 +865,18 @@ public class SmartRefreshModel {
     }
 
     func isFinishRefresh(): Bool {
-        var value: Bool = false
-        match (refreshState) {
-            case REFRESHSTATE.REFRESHING => value = true
-            case _ => value = false
+        return if(refreshState ==1) {
+             true
+        } else {
+            false
         }
-        return value
     }
 
-    func getState(): REFRESHSTATE {
+    func getState(): Int64 {
         return refreshState
     }
 
-    func isFinishLoadMore(): REFRESHSTATE {
+    func isFinishLoadMore(): Int64 {
         return refreshState
     }
 
@@ -906,26 +927,8 @@ public class SmartRefreshModel {
         return backgroundShadowColor
     }
 
-    func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshModel {
+    public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshModel {
         this.backgroundShadowColor = backgroundShadowColor
-        return this
-    }
-
-    public func getHeaderRefreshId(): Int32 {
-        return headerRefreshId
-    }
-
-    public func setHeaderRefreshId(headerRefreshId: Int32): SmartRefreshModel {
-        this.headerRefreshId = headerRefreshId
-        return this
-    }
-
-    public func getBottomRefreshId(): Int32 {
-        return bottomRefreshId
-    }
-
-    public func setBottomRefreshId(bottomRefreshId: Int32): SmartRefreshModel {
-        this.bottomRefreshId = bottomRefreshId
         return this
     }
 
@@ -938,22 +941,21 @@ public class SmartRefreshModel {
         return this
     }
 
-    func getRefreshPosition(): RefreshPositionEnum {
+    func getRefreshPosition(): Int64 {
         return refreshPosition
     }
 
-    func setRefreshPosition(refreshPosition: RefreshPositionEnum): SmartRefreshModel {
+    func setRefreshPosition(refreshPosition: Int64): SmartRefreshModel {
         this.refreshPosition = refreshPosition
-        match (this.refreshPosition) {
-            case RefreshPositionEnum.TOP =>
-                headerIsRefresh = true
-                footerIsRefresh = false
-            case RefreshPositionEnum.BOTTOM =>
-                headerIsRefresh = false
-                footerIsRefresh = true
-            case _ =>
-                headerIsRefresh = true
-                footerIsRefresh = true
+        if (refreshPosition == 0) {
+            headerIsRefresh = true
+            footerIsRefresh = false
+        } else if (refreshPosition == 1) {
+            headerIsRefresh = false
+            footerIsRefresh = true
+        } else {
+            headerIsRefresh = true
+            footerIsRefresh = true
         }
         return this
     }
@@ -979,7 +981,7 @@ public class SmartRefreshModel {
         return lastRefreshTime
     }
 
-    func setBackgroundColor(color: Color): SmartRefreshModel { //设置主题色
+    public func setBackgroundColor(color: Color): SmartRefreshModel { //设置主题色
         this.backgroundColor = color
         return this
     }

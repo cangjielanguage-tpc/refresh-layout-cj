@@ -79,7 +79,7 @@ class MaterialRefreshSample {
 
     func build() {
         Column() {
-            SmartRefresh(model: model, header: testHeader, mainab: testMain, footer: testFooter)
+            SmartRefresh(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
     }
 }

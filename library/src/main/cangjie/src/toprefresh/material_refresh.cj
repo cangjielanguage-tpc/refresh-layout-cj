@@ -3,15 +3,12 @@
  */
 package smartrefresh.toprefresh
 
-import ohos.base.*
-import ohos.component.*
-import ohos.state_manage.*
 import ohos.state_macro_manage.*
-import ohos.display.*
 import std.math.*
 import std.sync.*
 import std.time.*
 import ohos.hilog.*
+import ohos.prompt_action.*
 
 /**
  * Created on 2024/8/21
@@ -21,19 +18,15 @@ public class Material {
     @Link
     var model: SmartRefreshModel
     @State
-    var refreshData: MaterialSimpleModel = MaterialSimpleModel()
+    var refreshData: MaterialSimpleModel = MaterialSimpleModel().initDate()
     @State
     var refresh: Bool = false
     @State
     var refreshState: Bool = false
     //拖拽变量
-    private var dragRefreshData: MaterialSimpleModel = MaterialSimpleModel()
+    private var dragRefreshData: MaterialSimpleModel = MaterialSimpleModel().initDate()
     private var dragPathCmd: String = ''
-    private var isInit: Bool = false
-    private var lastYOffset: Float64 = 0.0
-    private var intervalID: Float64 = 0.0
-    private var EnglishMonth: Array<String> = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct',
-        'Oct', 'Dec']
+
     // 刷新条的颜色
     private var refreshColor: Array<Color> = []
     private var latestIndex: Int64 = 0
@@ -64,21 +57,23 @@ public class Material {
     }
 
     func shadowCommand(): Unit {
-        Hilog.info(0x0000, "meterialpage", "height:${model.headerHeight}")
-        if (model.headerHeight < model.initHeaderHeight || model.refreshState == REFRESHSTATE.REFRESHING) {
+        //Hilog.info(0x0000, "meterialpage", "height:${model.headerHeight}")
+        if (model.headerHeight < model.initHeaderHeight || model.refreshState == 2) {
+            Hilog.info(0x0000, "meterialpage", "height:model.refreshState == 2")
             let height: Float64 = model.headerHeight * multiple3
             shadowCommands = "M0 0 L0 ${height} L ${screenWidth} ${height} L ${screenWidth} 0 Z"
         }
-        if (model.headerHeight >= model.initHeaderHeight && model.refreshState == REFRESHSTATE.TOREFRESH) {
+        if (model.headerHeight >= model.initHeaderHeight && model.refreshState == 1) {
+            Hilog.info(0x0000, "meterialpage", "height:model.refreshState == 1")
             let height: Float64 = model.initHeaderHeight * multiple3
             shadowCommands = "M0 0 L0 ${height}C0 ${height} ${(screenWidth / 2)} ${(height + (model.headerHeight - model.initHeaderHeight) * 0.9 * multiple3)} ${screenWidth} ${height} L ${screenWidth} ${height} L ${screenWidth} 0 Z"
         }
     }
 
     func draw(): Unit {
-        Timer.once(20 * Duration.millisecond) {
-            =>
-            if (model.refreshState == REFRESHSTATE.TOREFRESH) {
+        model.headerRefreshId = Timer.repeatDuring(model.refreshDuration,  0 * Duration.millisecond, 50 * Duration.millisecond, {=>
+            if (model.refreshState == 1) {
+                Hilog.info(0x0000, "meterialpage", "height:${model.headerHeight}")
                 var increase_distanceToAngle: Float64 = 360.0 * model.headerHeight / 150.0
                 let reduce_distanceToAngle: Float64 = 135.0 * model.headerHeight / 150.0
                 if (increase_distanceToAngle > (reduce_distanceToAngle + 300.0)) {
@@ -115,10 +110,11 @@ public class Material {
             onDraw()
             shadowCommand()
             refresh = !refresh
-        }
+        }, style:CatchupStyle.Burst)
     }
 
     func onDraw(): Unit {
+        Hilog.info(0x0000, "meterialpage", "onDraw：${refreshData.isSpinning}")
         // 动态绘制
         if (refreshData.isSpinning) {
             //刷新条的颜色控制
@@ -139,7 +135,7 @@ public class Material {
                 refreshData.angleFlag = 1
             }
             // 增量时间
-            let deltaTime = DateTime.now().nanosecond - refreshData.lastTimeAnimated;
+            let deltaTime = DateTime.now().toUnixTimeStamp().toNanoseconds() - refreshData.lastTimeAnimated;
             let deltaNormalized = Float64(deltaTime) * refreshData.spinSpeed / 1000000000.0;
             refreshData.mInitprogress += deltaNormalized
             if (refreshData.mInitprogress > 360.0) {
@@ -150,7 +146,7 @@ public class Material {
             refreshData.startY = refreshData.circleRadius - (refreshData.radius * cos(radian))
             // 计算需要额外绘制的角度
             updateBarLength(deltaTime)
-            refreshData.lastTimeAnimated = DateTime.now().nanosecond
+            refreshData.lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
             // 计算坐标
             calculation()
             refreshData.targetAngle = refreshData.mInitprogress + Float64(refreshData.barExtraLength) + refreshData.
@@ -203,64 +199,89 @@ public class Material {
             refreshData.pausedTimeWithoutGrowing += deltaTimeInMilliSeconds
         }
     }
-    func getTopMarginValue(): Float64 {
-        return if (model.headerHeight < model.initHeaderHeight || (model.headerHeight - model.initHeaderHeight) < 48.0) {
-            48.0
+
+    func getTopMarginValue(): Int64 {
+        return if (model.headerHeight < model.initHeaderHeight) {
+            Int64(model.headerHeight - model.initHeaderHeight)
         } else {
-            model.headerHeight - model.initHeaderHeight
+            if ((model.headerHeight - model.initHeaderHeight) < 48.0) {
+                Int64(model.headerHeight - model.initHeaderHeight)
+            } else {
+                48
+            }
         }
     }
 
     func build() {
         Flex() {
-            if (refresh) {
-                Text("0").visibility(Visibility.None)
-            } else {
-                Text("1").visibility(Visibility.None)
-            }
-            if (model.refreshState == REFRESHSTATE.REFRESHING) { //松开过后的刷新样式
+            if (model.refreshState == 2) { //松开过后的刷新样式
                 Stack(Alignment.Start) {
-                    Path().commands(shadowCommands).fill(model.accentColor)
+                    Path()
+                    .commands(shadowCommands)
+                    .fill(model.accentColor)
                     Path() //外圆的轨道
-                        .strokeWidth(3).stroke(model.backgroundColor).commands("M0 80 A 80 80, 0, 1, 1, 0 79.99").
-                        width(100.percent).height(100.percent).fill(Color.WHITE).margin(
-                        left: Length(Int64(screenWidth / 6)),
-                        top: Length(Int64(((model.headerHeight / 2.0 - 70.0) * 3.0 + 45.0)))
-                    )
+                        .strokeWidth(3)
+                        .stroke(model.backgroundColor)
+                        .commands("M0 80 A 80 80, 0, 1, 1, 0 79.99")
+                        .width(100.percent)
+                        .height(100.percent)
+                        .fill(Color.WHITE)
+                        .margin(left: Int64(screenWidth / 6), top: Int64((model.headerHeight / 2.0 - 70.0) * 3.0 + 45.0))
                     Path() //内圆的轨道
-                        .strokeWidth(5).fillOpacity(0).stroke(refreshData.barColor).commands(refreshData.svgPath).
-                        width(100.percent).height(100.percent).zIndex(2).margin(left: Int64(screenWidth / 6 - 35),
-                        top: Int64((model.headerHeight / 2.0 - 70.0) * 3.0 + 60.0)).opacity(1)
+                        .strokeWidth(5)
+                        .fillOpacity(0)
+                        .stroke(refreshData.barColor)
+                        .commands(refreshData.svgPath)
+                        .width(100.percent)
+                        .height(100.percent)
+                        .zIndex(2)
+                        .margin(left: Int64(screenWidth / 6 - 35), top: Int64((model.headerHeight / 2.0 - 70.0) * 3.0 + 60.0))
+                        .opacity(1)
                 }
-            } else if (model.refreshState == REFRESHSTATE.TOREFRESH) {
+            } else if (model.refreshState == 1) {
                 if (model.headerHeight > (model.initHeaderHeight * 3.0 / 4.0)) {
-                    //
                     Stack(Alignment.Start) {
-                        Path().commands(shadowCommands).fill(model.getBackgroundColor())
-
+                        Path()
+                            .commands(shadowCommands)
+                            .fill(model.getBackgroundColor())
                         Path() //外圆的轨道
-                            .strokeWidth(3).stroke(4).commands("M0 70 A 80 80, 0, 1, 1, 0 69.99").width(50).height(50).
-                            margin(left: (Float64(screenWidth) / 6.0), top: getTopMarginValue()).fill(Color.WHITE)
+                            .strokeWidth(3)
+                            .stroke(4)
+                            .commands("M0 70 A 80 80, 0, 1, 1, 0 69.99")
+                            .width(50)
+                            .height(50)
+                            .margin(left: Int64(screenWidth / 6), top: getTopMarginValue())
+                            .fill(Color.WHITE)
                         Path() //内圆的轨道
-                            .strokeWidth(refreshData.barWidth).fillOpacity(0).stroke(Color.BLUE).commands(dragPathCmd).
-                            width(50).height(50).zIndex(2).margin(top: getTopMarginValue(), left: 185.0).opacity(1)
+                            .strokeWidth(refreshData.barWidth)
+                            .fillOpacity(0)
+                            .stroke(Color.BLUE)
+                            .commands(dragPathCmd)
+                            .width(50)
+                            .height(50)
+                            .zIndex(2)
+                            .margin(top: getTopMarginValue(), left: 185)
+                            .opacity(1)
                         if (arrowAngleFlag == 1.0) {
                             Path() //箭头轨道
                                 .strokeWidth(3).fillOpacity(0).stroke(Color.BLUE).commands(arrowPathCmd).width(50).
-                                height(50).zIndex(2).margin(top: getTopMarginValue(), left: 185.0).opacity(1)
+                                height(50).zIndex(2).margin(top: getTopMarginValue(), left: 185).opacity(1)
                         }
                     }
                 }
             }
         }.backgroundColor(Color.WHITE).width(100.percent).height(100.percent)
     }
+
 }
 
+
+@Observed
 public class MaterialSimpleModel {
     //画笔宽度
-    var barWidth: Float64 = 5.0;
+    @Publish var barWidth: Float64 = 5.0;
     //轮圈宽度
-    var rimWidth: Float64 = 5.0
+    @Publish var rimWidth: Float64 = 5.0
     //画笔颜色
     var barColor: Color = Color(0X5588FF)
     // 大/小角度弧标志  0为小角度
@@ -282,7 +303,7 @@ public class MaterialSimpleModel {
     // 逆时针顺时针标志 1表示顺时针
     var directionFlag: UInt32 = 1
     // svg路径
-    var svgPath: String = "";
+    @Publish var svgPath: String = "";
     // 绘制终点的X轴坐标
     var endX: Float64 = 0.0;
     //绘制终点的Y轴坐标
@@ -293,7 +314,7 @@ public class MaterialSimpleModel {
     // 目标进度值
     var mTargetProgress: Float64 = 1.0
     // 进度值
-    var mProgress: String = "0";
+    @Publish var mProgress: String = "0";
     // 起始角度
     var mInitprogress: Float64 = 0.0
     //轮圈颜色
@@ -324,7 +345,7 @@ public class MaterialSimpleModel {
     //var intervalID: ?Timer
 
     //初始化
-    init() {
+    func initDate(): MaterialSimpleModel {
         radius = circleRadius - barWidth
         startX = 0.0 //circleRadius
         startY = barWidth
@@ -347,10 +368,8 @@ public class MaterialSimpleModel {
                 maxAngle = mTargetProgress * 360.0
             }
         }
-        lastTimeAnimated = DateTime.now().nanosecond
-        //      if (intervalID != Option<Timer>.None) {
-        //        intervalID.
-        //      }
+        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+        return this
     }
 
     func setCircleRadius(circleRadius: Float64): MaterialSimpleModel {
@@ -448,7 +467,7 @@ public class MaterialSimpleModel {
 
     // Puts the view on spin mode
     func spin(): Unit {
-        lastTimeAnimated = DateTime.now().nanosecond
+        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
         isSpinning = true
     }
 
@@ -469,7 +488,7 @@ public class MaterialSimpleModel {
         }
         mTargetProgress = min(progress * 360.0, 360.0)
         mInitprogress = mTargetProgress
-        lastTimeAnimated = DateTime.now().nanosecond
+        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
     }
 
     func spinning(): Bool {
