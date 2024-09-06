@@ -470,17 +470,17 @@ public class SmartRefreshModel {
     @Publish var latestYOffset: Float64 = 0.0
     @Publish var refreshState: Int64 = 0 //刷新状态 | 0 NONE | 1 TOREFRESH | 2 REFRESHING | 3 REFRESHFINISH
     @Publish var zHeaderIndex: Int32 = 2 //首部zIndex
-    @Publish var zMainIndex: Int32 = 2;
-    @Publish var zFooterIndex: Int32 = 2;
+    @Publish var zMainIndex: Int32 = 2
+    @Publish var zFooterIndex: Int32 = 2
     @Publish  var backgroundColor: Color = Color.GRAY //主题色
     var accentColor: Color = Color.WHITE //内容颜色
     @Publish var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
     var refreshHeaderDataCallback: () -> Unit = {
         =>
-    }; //刷新头部数据回调
+    } //刷新头部数据回调
     var refreshBottomDataCallback: () -> Unit = {
         =>
-    }; //刷新头部数据回调
+    } //刷新头部数据回调
     var refreshHeaderCallback: () -> Unit = {
         =>
     } //刷新时的回调
@@ -547,8 +547,8 @@ public class SmartRefreshModel {
     @Publish var scrollerEndState: Bool = false //和scrollerEndYOffset结合使用
     @Publish var srlHeaderInsetStart: Int32 = 0 //Header的起始偏移量
     @Publish var srlFooterInsetStart: Int32 = 0 //Footer的起始偏移量
-    @Publish var enableRefresh: Bool = true; //是否开启下拉刷新功能（默认true）
-    @Publish var enableLoadMore: Bool = true; //是否开启上拉加载功能（默认true）
+    @Publish var enableRefresh: Bool = true //是否开启下拉刷新功能（默认true）
+    @Publish var enableLoadMore: Bool = true //是否开启上拉加载功能（默认true）
     @Publish var dragRate: Float64 = 0.8 //显示拖动高度/真实拖动高度（默认0.5，阻尼效果）
     @Publish var headerMaxDragRate: Float64 = 0.8 //阻尼效果（默认0.8，要求<=1）
     @Publish var footerMaxDragRate: Float64 = 0.8 //Footer阻尼效果（默认0.8，要求<=1）
@@ -1325,7 +1325,7 @@ public class SmartRefreshModel {
      */
     public func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshModel {
         this.zHeaderIndex = zHeaderIndex
-        return this;
+        return this
     }
 
     /**
@@ -1337,7 +1337,7 @@ public class SmartRefreshModel {
      */
     public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshModel {
         this.zFooterIndex = zFooterIndex
-        return this;
+        return this
     }
 
     /**
@@ -1349,7 +1349,7 @@ public class SmartRefreshModel {
      */
     public func setZMainIndex(zMainIndex: Int32): SmartRefreshModel {
         this.zMainIndex = zMainIndex
-        return this;
+        return this
     }
 
     /**
@@ -1361,7 +1361,7 @@ public class SmartRefreshModel {
      */
     public func setFooterHeight(footerHeight: Float64): SmartRefreshModel {
         this.footerHeight = footerHeight
-        return this;
+        return this
     }
 
     /**
@@ -1373,7 +1373,7 @@ public class SmartRefreshModel {
      */
     public func setCurrentMouseX(currentMouseX: Float64): SmartRefreshModel {
         this.currentMouseX = currentMouseX
-        return this;
+        return this
     }
 
     /**
@@ -1382,7 +1382,7 @@ public class SmartRefreshModel {
      * @return Float64 x coordinate value
      */
     public func getCurrentMouseX(): Float64 {
-        return currentMouseX;
+        return currentMouseX
     }
 
     /**

@@ -85,8 +85,8 @@ class MaterialRefreshSample {
 }
 
 class ThemeParam {
-    var index: Int64 = 0;
-    var name: String = "";
+    var index: Int64 = 0
+    var name: String = ""
 
     init(index: Int64, name: String) {
         this.index = index

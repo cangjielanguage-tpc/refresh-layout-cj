@@ -106,8 +106,8 @@ public class Classics {
                 classicsSimple.angleFlag = 1.0
             }
             // 增量时间
-            let deltaTime = DateTime.now().toUnixTimeStamp().toNanoseconds() - classicsSimple.lastTimeAnimated;
-            let deltaNormalized = Float64(deltaTime) * classicsSimple.spinSpeed / 1000000000.0;
+            let deltaTime = DateTime.now().toUnixTimeStamp().toNanoseconds() - classicsSimple.lastTimeAnimated
+            let deltaNormalized = Float64(deltaTime) * classicsSimple.spinSpeed / 1000000000.0
             classicsSimple.mInitprogress += deltaNormalized
             if (classicsSimple.mInitprogress > 360.0) {
                 classicsSimple.mInitprogress -= 360.0
@@ -133,29 +133,29 @@ public class Classics {
     func updateBarLength(deltaTimeInMilliSeconds: Int64): Unit {
         // 到达最大小最小角的保持时间
         if (classicsSimple.pausedTimeWithoutGrowing >= classicsSimple.pauseGrowingTime) {
-            classicsSimple.timeStartGrowing += Float64(deltaTimeInMilliSeconds)
+            classicsSimple.timeStartGrowing += deltaTimeInMilliSeconds
             // 计算递增递减
             if (classicsSimple.timeStartGrowing > classicsSimple.barSpinCycleTime) {
                 classicsSimple.timeStartGrowing -= classicsSimple.barSpinCycleTime
-                classicsSimple.pausedTimeWithoutGrowing = 0.0
+                classicsSimple.pausedTimeWithoutGrowing = 0
                 // 递增递减切换
                 classicsSimple.barGrowingFromFront = !classicsSimple.barGrowingFromFront
             }
-            let distance = cos((classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1.0) * Float64.PI) /
-                2.0 + 0.5;
+            let distance = cos(Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * Float64.PI) /
+                2.0 + 0.5
             // 目标角度
-            let destLength = (classicsSimple.maxAngle - classicsSimple.minAngle);
+            let destLength = (classicsSimple.maxAngle - classicsSimple.minAngle)
             if (classicsSimple.barGrowingFromFront) {
                 // 递增
                 classicsSimple.barExtraLength = distance * destLength
             } else {
                 //递减
-                let newLength = destLength * (1.0 - distance);
+                let newLength = destLength * (1.0 - distance)
                 classicsSimple.mInitprogress += (classicsSimple.barExtraLength - newLength)
                 classicsSimple.barExtraLength = newLength
             }
         } else {
-            classicsSimple.pausedTimeWithoutGrowing += Float64(deltaTimeInMilliSeconds)
+            classicsSimple.pausedTimeWithoutGrowing += deltaTimeInMilliSeconds
         }
     }
 
@@ -280,7 +280,7 @@ func testLog(msg: Int64, mode: SmartRefreshModel): Int64 {
 public class ClassicsSimpleModel {
     //画笔宽度
     @Publish
-    var barWidth: Float64 = 5.0;
+    var barWidth: Float64 = 5.0
     //轮圈宽度
     @Publish
     var rimWidth: Float64 = 5.0
@@ -359,16 +359,16 @@ public class ClassicsSimpleModel {
     //圆弧处在最大或者最小角度时，保持当时状态的时间，简而言之，当圆弧为的角度为 barLength
     // 或者 barMaxLength 时，都会在 pauseGrowingTime 这个时间后才会继续变化，最大向最小变化，最小向最大变化，可以理解为 delayTime
     @Publish
-    var pauseGrowingTime: Float64 = 200.0
+    var pauseGrowingTime: Int64 = 200
     // 圆弧 递增/递减 已经经历时间
     @Publish
-    var timeStartGrowing: Float64 = 0.0
+    var timeStartGrowing: Int64 = 0
     //圆弧 从最小到最大/从最大到最小 的总时间
     @Publish
-    var barSpinCycleTime: Float64 = 460.0
+    var barSpinCycleTime: Int64 = 460
     // 圆弧在 最大/最小 角度保持的时间
     @Publish
-    var pausedTimeWithoutGrowing: Float64 = 0.0
+    var pausedTimeWithoutGrowing: Int64 = 0
     //上一次绘制的时间
     @Publish
     var lastTimeAnimated: Int64 = DateTime.now().toUnixTimeStamp().toNanoseconds()
@@ -517,7 +517,7 @@ public class ClassicsSimpleModel {
             temp = 0.0
         }
         if (temp == mTargetProgress) {
-            return;
+            return
         }
         mTargetProgress = min(temp * 360.0, 360.0)
         mInitprogress = mTargetProgress

@@ -135,8 +135,8 @@ public class Material {
                 refreshData.angleFlag = 1
             }
             // 增量时间
-            let deltaTime = DateTime.now().toUnixTimeStamp().toNanoseconds() - refreshData.lastTimeAnimated;
-            let deltaNormalized = Float64(deltaTime) * refreshData.spinSpeed / 1000000000.0;
+            let deltaTime = DateTime.now().toUnixTimeStamp().toNanoseconds() - refreshData.lastTimeAnimated
+            let deltaNormalized = Float64(deltaTime) * refreshData.spinSpeed / 1000000000.0
             refreshData.mInitprogress += deltaNormalized
             if (refreshData.mInitprogress > 360.0) {
                 refreshData.mInitprogress -= 360.0
@@ -183,15 +183,15 @@ public class Material {
                 refreshData.barGrowingFromFront = !refreshData.barGrowingFromFront
             }
             let distance = cos(Float64(refreshData.timeStartGrowing / refreshData.barSpinCycleTime + 1) * Float64.PI) /
-                2.0 + 0.5;
+                2.0 + 0.5
             // 目标角度
-            let destLength = (refreshData.maxAngle - refreshData.minAngle);
+            let destLength = (refreshData.maxAngle - refreshData.minAngle)
             if (refreshData.barGrowingFromFront) {
                 // 递增
                 refreshData.barExtraLength = distance * destLength
             } else {
                 //递减
-                let newLength = destLength * (1.0 - distance);
+                let newLength = destLength * (1.0 - distance)
                 refreshData.mInitprogress += (refreshData.barExtraLength - newLength)
                 refreshData.barExtraLength = newLength
             }
@@ -279,7 +279,7 @@ public class Material {
 @Observed
 public class MaterialSimpleModel {
     //画笔宽度
-    @Publish var barWidth: Float64 = 5.0;
+    @Publish var barWidth: Float64 = 5.0
     //轮圈宽度
     @Publish var rimWidth: Float64 = 5.0
     //画笔颜色
@@ -303,18 +303,18 @@ public class MaterialSimpleModel {
     // 逆时针顺时针标志 1表示顺时针
     var directionFlag: UInt32 = 1
     // svg路径
-    @Publish var svgPath: String = "";
+    @Publish var svgPath: String = ""
     // 绘制终点的X轴坐标
-    var endX: Float64 = 0.0;
+    var endX: Float64 = 0.0
     //绘制终点的Y轴坐标
-    var endY: Float64 = 0.0;
+    var endY: Float64 = 0.0
     //起始位置
-    var startX: Float64 = 0.0;
-    var startY: Float64 = 0.0;
+    var startX: Float64 = 0.0
+    var startY: Float64 = 0.0
     // 目标进度值
     var mTargetProgress: Float64 = 1.0
     // 进度值
-    @Publish var mProgress: String = "0";
+    @Publish var mProgress: String = "0"
     // 起始角度
     var mInitprogress: Float64 = 0.0
     //轮圈颜色
@@ -477,14 +477,14 @@ public class MaterialSimpleModel {
             mInitprogress = 0.0
             isSpinning = false
         }
-        var progress = initProgress;
+        var progress = initProgress
         if (initProgress > 1.0) {
             progress = initProgress - 1.0
         } else if (initProgress < 0.0) {
             progress = 0.0
         }
         if (progress == mTargetProgress) {
-            return;
+            return
         }
         mTargetProgress = min(progress * 360.0, 360.0)
         mInitprogress = mTargetProgress
