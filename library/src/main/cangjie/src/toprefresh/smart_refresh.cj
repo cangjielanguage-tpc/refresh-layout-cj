@@ -572,125 +572,296 @@ public class SmartRefreshModel {
     @Publish var headerIsRefresh: Bool = true
     @Publish var footerIsRefresh: Bool = true
 
+    /**
+     * Sets whether scrolling is possible during loading
+     *
+     * @param enableScrollContentWhenLoaded whenLoaded Whether to scroll during loading true: Yes false: No
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshModel {
         this.enableScrollContentWhenLoaded = enableScrollContentWhenLoaded
         return this
     }
 
+    /**
+     * Set the pause time after refreshing
+     *
+     * @param refreshFinishStopDuration pause time
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): SmartRefreshModel {
         this.refreshFinishStopDuration = refreshFinishStopDuration
         return this
     }
 
+    /**
+     * Gets the pause time after the refresh is complete
+     *
+     * @return Duration pause time
+     */
     public func getRefreshFinishStopDuration(): Duration {
         return refreshFinishStopDuration
     }
 
+    /**
+     * Sets the trigger rate of the header component
+     *
+     * @param headerTriggerRate trigger rate
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     func setHeaderTriggerRate(headerTriggerRate: Int32): SmartRefreshModel {
         this.headerTriggerRate = headerTriggerRate
         return this
     }
 
+    /**
+     * Set the trigger rate of the foot component
+     *
+     * @param footerTriggerRate trigger rate
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     func setFooterTriggerRate(footerTriggerRate: Int32): SmartRefreshModel {
         this.footerTriggerRate = footerTriggerRate
         return this
     }
 
+    /**
+     * Set the accent color of the foot component
+     *
+     * @param classicsBottomAccentColor accent color
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     func setClassicsBottomAccentColor(classicsBottomAccentColor: Color): SmartRefreshModel {
         this.classicsBottomAccentColor = classicsBottomAccentColor
         return this
     }
 
+    /**
+     * Gets the accent color of the foot component
+     *
+     * @return Color accent color
+     */
     func getClassicsBottomAccentColor(): Color {
         return classicsBottomAccentColor
     }
 
+    /**
+     * Gets the value corresponding to the foot pull style
+     *
+     * @param classicsBottomSpinnerStyle The value corresponding to the pull style
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     func setClassicsBottomSpinnerStyle(classicsBottomSpinnerStyle: Int64): SmartRefreshModel {
         this.classicsBottomSpinnerStyle = classicsBottomSpinnerStyle
         return this
     }
 
+    /**
+     * Sets whether to draw the arrow for the foot
+     *
+     * @param classicsBottomDrawableArrow whether to draw the arrow true: Yes; false: no
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setClassicsBottomDrawableArrow(classicsBottomDrawableArrow: Bool): SmartRefreshModel {
         this.classicsBottomDrawableArrow = classicsBottomDrawableArrow
         return this
     }
 
+    /**
+     * Gets the arrow for whether to draw the foot
+     *
+     * @return Bool whether to draw the arrow true: Yes; false: no
+     */
     public func getClassicsBottomDrawableArrow(): Bool {
         return classicsBottomDrawableArrow
     }
 
+    /**
+     * Sets the size of the foot draw
+     *
+     * @param classicsBottomDrawableSize drawing size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setClassicsBottomDrawableSize(classicsBottomDrawableSize: Int32): SmartRefreshModel {
         this.classicsBottomDrawableSize = classicsBottomDrawableSize
         return this
     }
 
+    /**
+     * Sets the drawing size of the foot arrow
+     *
+     * @param classicsBottomDrawableArrowSize drawing size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setClassicsBottomDrawableArrowSize(classicsBottomDrawableArrowSize: Int32): SmartRefreshModel {
         this.classicsBottomDrawableArrowSize = classicsBottomDrawableArrowSize
         return this
     }
 
+    /**
+     * Set the right inner margin of the foot drawing
+     *
+     * @param classicsBottomDrawableMarginRight right inner margin
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setClassicsBottomDrawableMarginRight(classicsBottomDrawableMarginRight: Int32): SmartRefreshModel {
         this.classicsBottomDrawableMarginRight = classicsBottomDrawableMarginRight
         return this
     }
 
+    /**
+     * Set the prompts in the foot load drag
+     *
+     * @param classicsBottomRefreshPullDown prompts message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshFooterPullDown(classicsBottomRefreshPullDown: String): SmartRefreshModel {
         this.classicsBottomRefreshPullDown = classicsBottomRefreshPullDown
         return this
     }
 
+    /**
+     * Set the prompt for foot release
+     *
+     * @param classicsBottomRefreshRelease prompts message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshFooterRelease(classicsBottomRefreshRelease: String): SmartRefreshModel {
         this.classicsBottomRefreshRelease = classicsBottomRefreshRelease
         return this
     }
 
+    /**
+     * Set the foot loading prompt
+     *
+     * @param classicsBottomRefreshRefreshing prompts message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshFooterRefreshing(classicsBottomRefreshRefreshing: String): SmartRefreshModel {
         this.classicsBottomRefreshRefreshing = classicsBottomRefreshRefreshing
         return this
     }
 
+    /**
+     * Set a foot loading failure message
+     *
+     * @param classicsBottomRefreshFailed prompts message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setFefreshFooterFailed(classicsBottomRefreshFailed: String): SmartRefreshModel {
         this.classicsBottomRefreshFailed = classicsBottomRefreshFailed
         return this
     }
 
+    /**
+     * Sets the text size of the foot title information
+     *
+     * @param classicsBottomTextSizeTitle text size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setFooterTextSizeTitle(classicsBottomTextSizeTitle: Int32): SmartRefreshModel {
         this.classicsBottomTextSizeTitle = classicsBottomTextSizeTitle
         return this
     }
 
+    /**
+     * Set the text size of the foot time message
+     *
+     * @param classicsBottomTextSizeTime text size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setFooterTextSizeTime(classicsBottomTextSizeTime: Int32): SmartRefreshModel {
         this.classicsBottomTextSizeTime = classicsBottomTextSizeTime
         return this
     }
 
+    /**
+     * Sets whether more content can be triggered when it is not full
+     *
+     * @param enableLoadMoreWhenContentNotFull whether more content can be triggered when it is not full
+     *                                         true: Yes; false: no
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setEnableLoadMoreWhenContentNotFull(enableLoadMoreWhenContentNotFull: Bool): SmartRefreshModel {
         this.enableLoadMoreWhenContentNotFull = enableLoadMoreWhenContentNotFull
         return this
     }
 
+    /**
+     * Gets whether more content can be triggered when it is not full
+     *
+     * @return Bool whether more content can be triggered when it is not full true: Yes; false: no
+     */
     public func getEnableLoadMoreWhenContentNotFull(): Bool {
         return enableLoadMoreWhenContentNotFull
     }
 
+    /**
+     * Set whether the content can be modified during refresh
+     *
+     * @param disableContentWhenLoading whether the content can be modified during refresh true: Yes; false: no
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDisableContentWhenRefresh(disableContentWhenRefresh: Bool): SmartRefreshModel {
         this.disableContentWhenRefresh = disableContentWhenRefresh
         return this
     }
 
+    /**
+     * Get whether the content can be modified during refresh
+     *
+     * @return Bool whether the content can be modified during refresh true: Yes; false: no
+     */
     public func getDisableContentWhenRefresh(): Bool {
         return disableContentWhenRefresh
     }
 
+    /**
+     * Sets whether content can be modified during loading
+     *
+     * @param disableContentWhenLoading whether content can be modified during loading true: Yes; false: no
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDisableContentWhenLoading(disableContentWhenLoading: Bool): SmartRefreshModel {
         this.disableContentWhenLoading = disableContentWhenLoading
         return this
     }
 
+    /**
+     * Gets whether content can be modified during loading
+     *
+     * @return Bool whether content can be modified during loading true: Yes; false: no
+     */
     public func getDisableContentWhenLoading(): Bool {
         return disableContentWhenLoading
     }
 
+    /**
+     * Sets the drawing size of the arrow
+     *
+     * @param drawableArrowSize drawing size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDrawableArrowSize(drawableArrowSize: Int32): SmartRefreshModel {
         if (this.drawableSize < this.drawableArrowSize) {
             this.drawableArrowSize = this.drawableSize
@@ -700,105 +871,253 @@ public class SmartRefreshModel {
         return this
     }
 
+    /**
+     * Sets the drawing size
+     *
+     * @param drawableSize drawing size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDrawableSize(drawableSize: Int32): SmartRefreshModel {
         this.drawableSize = drawableSize
         return this
     }
 
+    /**
+     * Sets whether to draw arrow marks
+     *
+     * @param drawableArrow whether to draw arrow marks true: Yes; false: no
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDrawableArrow(drawableArrow: Bool): SmartRefreshModel {
         this.drawableArrow = drawableArrow
         return this
     }
 
+    /**
+     * Gets whether to draw arrow marks
+     *
+     * @return Bool whether to draw arrow marks true: Yes; false: no
+     */
     public func getDrawableArrow(): Bool {
         return drawableArrow
     }
 
+    /**
+     * Sets whether to draw a progress bar
+     *
+     * @param drawableProgress whether to draw a progress bar true: Yes; false: no
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDrawableProgress(drawableProgress: Bool): SmartRefreshModel {
         this.drawableProgress = drawableProgress
         return this
     }
 
+    /**
+     * Gets whether to draw a progress bar
+     *
+     * @return Bool whether to draw a progress bar true: Yes; false: no
+     */
     public func getDrawableProgress(): Bool {
         return drawableProgress
     }
 
+    /**
+     * Sets the size of the drawing progress bar
+     *
+     * @param drawableProgressSize drawing size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDrawableProgressSize(drawableProgressSize: Int64): SmartRefreshModel {
         this.drawableProgressSize = drawableProgressSize
         return this
     }
 
+    /**
+     * Sets the value for the classic drop-down style
+     *
+     * @param classicsSpinnerStyle the value for the classic drop-down style
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     func setClassicsSpinnerStyle(classicsSpinnerStyle: Int64): SmartRefreshModel {
         this.classicsSpinnerStyle = classicsSpinnerStyle
         return this
     }
 
+    /**
+     * Sets the right margin of the drawing
+     *
+     * @param drawableMarginRight right margin
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDrawableMarginRight(drawableMarginRight: Float64): SmartRefreshModel {
         this.drawableMarginRight = drawableMarginRight
         return this
     }
+
+    /**
+     * Gets the right margin of the drawing
+     *
+     * @return Float64 right margin
+     */
     public func getDrawableMarginRight(): Float64 {
         return drawableMarginRight
     }
 
+    /**
+     * Set accent color
+     *
+     * @param accentColor accent color
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setAccentColor(accentColor: Color): SmartRefreshModel {
         this.accentColor = accentColor
         return this
     }
 
+    /**
+     * Get accent color
+     *
+     * @return Color accent color
+     */
     public func getAccentColor(): Color {
         return accentColor
     }
 
+    /**
+     * Set the progress bar background color scheme resource
+     *
+     * @param resource color array
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshModel {
         progressBackgroundColorSchemeResource = resource
         return this
     }
 
+    /**
+     * Set text color
+     *
+     * @param textColor text color
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setTextColor(textColor: UInt32): SmartRefreshModel {
         this.textColor = textColor
         return this
     }
 
+    /**
+     * Set the top margin of the title prompt
+     *
+     * @param textTimeMarginTop top margin
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setTextTimeMarginTop(textTimeMarginTop: Float64): SmartRefreshModel {
         this.textTimeMarginTop = textTimeMarginTop
         return this
     }
+
+    /**
+     * Sets the text size of the title prompt
+     *
+     * @param textSizeTitle text size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setTextSizeTitle(textSizeTitle: Length): SmartRefreshModel {
         this.textSizeTitle = textSizeTitle
         return this
     }
 
+    /**
+     * Set the text size of the time prompt
+     *
+     * @param textSizeTime text size
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setTextSizeTime(textSizeTime: Length): SmartRefreshModel {
         this.textSizeTime = textSizeTime
         return this
     }
 
+    /**
+     * Set the prompt message when you drop down to let go
+     *
+     * @param refreshHeaderRelease prompt message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshHeaderRelease(refreshHeaderRelease: String): SmartRefreshModel {
         this.refreshHeaderRelease = refreshHeaderRelease
         return this
     }
 
+    /**
+     * Set the prompt for the drop-down
+     *
+     * @param refreshHeaderPullDown prompt message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshHeaderPullDown(refreshHeaderPullDown: String): SmartRefreshModel {
         this.refreshHeaderPullDown = refreshHeaderPullDown
         return this
     }
 
+    /**
+     * Set the prompt when refreshing
+     *
+     * @param refreshHeaderRefreshing prompt message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshHeaderRefreshing(refreshHeaderRefreshing: String): SmartRefreshModel {
         this.refreshHeaderRefreshing = refreshHeaderRefreshing
         return this
     }
 
+    /**
+     * Set the refreshing end prompt
+     *
+     * @param refreshHeaderRefreshFinish prompt message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshHeaderRefreshFinish(refreshHeaderRefreshFinish: String): SmartRefreshModel {
         this.refreshHeaderRefreshFinish = refreshHeaderRefreshFinish
         return this
     }
 
+    /**
+     * Set the failure to refresh error message
+     *
+     * @param refreshHeaderFailed prompt message
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshHeaderFailed(refreshHeaderFailed: String): SmartRefreshModel {
         this.refreshHeaderFailed = refreshHeaderFailed
         return this
     }
 
+    /**
+     * Set the drag rate
+     *
+     * @param dragRate drag rate
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setDragRate(dragRate: Float64): SmartRefreshModel {
         if (this.headerMaxDragRate <= dragRate) {
             this.dragRate = this.headerMaxDragRate
@@ -807,6 +1126,13 @@ public class SmartRefreshModel {
         return this
     }
 
+    /**
+     * Sets the maximum drag rate for the header assembly
+     *
+     * @param headerDragRate drag rate
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setHeaderMaxDragRate(headerDragRate: Float64): SmartRefreshModel {
         if (1.0 <= headerDragRate) {
             this.headerMaxDragRate
@@ -815,6 +1141,13 @@ public class SmartRefreshModel {
         return this
     }
 
+    /**
+     * Sets the maximum drag rate of the foot assembly
+     *
+     * @param footerDragRate drag rate
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setFooterMaxDragRate(footerDragRate: Float64): SmartRefreshModel {
         if (1.0 <= footerDragRate) {
             this.footerMaxDragRate = 1.0
@@ -823,47 +1156,107 @@ public class SmartRefreshModel {
         return this
     }
 
+    /**
+     * Set the rebound duration
+     *
+     * @param duration rebound duration
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setReboundDuration(duration: Duration): SmartRefreshModel {
         this.refreshDuration = duration
         return this
     }
 
+    /**
+     * Set whether to refresh by drop-down
+     *
+     * @param enableRefresh drop-down refreshed status true: can be refreshed. false: cannot be refreshed
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setEnableRefresh(enableRefresh: Bool): SmartRefreshModel {
         this.enableRefresh = enableRefresh
         return this
     }
 
+    /**
+     * Get whether to refresh by drop-down
+     *
+     * @return Bool drop-down refreshed status true: can be refreshed. false: cannot be refreshed
+     */
     public func getEnableRefresh(): Bool {
         return enableRefresh
     }
 
+    /**
+     * Sets whether more can be loaded
+     *
+     * @param enableLoadMore load more states true: it can be loaded. false: it cannot be loaded
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setEnableLoadMore(enableLoadMore: Bool): SmartRefreshModel {
         this.enableLoadMore = enableLoadMore
         return this
     }
 
+    /**
+     * Gets whether more can be loaded
+     *
+     * @return Bool load more states true: it can be loaded. false: it cannot be loaded
+     */
     public func getEnableLoadMore(): Bool {
         return enableLoadMore
     }
 
+    /**
+     * Sets the starting offset of the header assembly
+     *
+     * @param srlHeaderInsetStart offset value
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setSrlHeaderInsetStart(srlHeaderInsetStart: Int32): SmartRefreshModel {
         this.srlHeaderInsetStart = srlHeaderInsetStart
         return this
     }
 
+    /**
+     * Gets the starting offset of the header assembly
+     *
+     * @return Int32 offset value
+     */
     public func getSrlHeaderInsetStart(): Int32 {
         return srlHeaderInsetStart
     }
 
+    /**
+     * Sets the starting offset of the foot assembly
+     *
+     * @param srlFooterInsetStart offset value
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setSrlFooterInsetStart(srlFooterInsetStart: Int32): SmartRefreshModel {
         this.srlFooterInsetStart = srlFooterInsetStart
         return this
     }
 
+    /**
+     * Gets the starting offset of the foot assembly
+     *
+     * @return Int32 offset value
+     */
     public func getSrlFooterInsetStart(): Int32 {
         return srlFooterInsetStart
     }
 
+    /**
+     * Whether refresh is complete
+     *
+     * @return Bool Whether refresh is complete true: complete. false: Incomplete
+     */
     func isFinishRefresh(): Bool {
         return if(refreshState ==1) {
              true
@@ -872,79 +1265,190 @@ public class SmartRefreshModel {
         }
     }
 
+    /**
+     * Get refresh status
+     *
+     * @return Int64 refresh status
+     */
     func getState(): Int64 {
         return refreshState
     }
 
+    /**
+     * Gets the load completion status
+     *
+     * @return Int64 load completion status
+     */
     func isFinishLoadMore(): Int64 {
         return refreshState
     }
 
+    /**
+     * Gets the travel distance of the drop-down in the y direction
+     *
+     * @return Float64 travel distance
+     */
     public func getDownYOffset(): Float64 {
         return downYOffset
     }
 
+    /**
+     * Set whether to extend
+     *
+     * @param expand whether to extend true: yes false: No
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setExpand(expand: Bool): SmartRefreshModel {
         this.expand = expand
         return this
     }
 
+    /**
+     * Set title name
+     *
+     * @param titleName title name
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setTitleName(titleName: String): SmartRefreshModel {
         this.titleName = titleName
         return this
     }
 
+    /**
+     * Sets the zIndex of the header component
+     *
+     * @param zHeaderIndex priority value
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshModel {
         this.zHeaderIndex = zHeaderIndex
         return this;
     }
 
+    /**
+     * Sets the zIndex of the foot component
+     *
+     * @param zFooterIndex priority value
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshModel {
         this.zFooterIndex = zFooterIndex
         return this;
     }
 
+    /**
+     * Sets the zIndex
+     *
+     * @param zMainIndex priority value
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setZMainIndex(zMainIndex: Int32): SmartRefreshModel {
         this.zMainIndex = zMainIndex
         return this;
     }
 
+    /**
+     * Set the height of the foot assembly
+     *
+     * @param footerHeight height value
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setFooterHeight(footerHeight: Float64): SmartRefreshModel {
         this.footerHeight = footerHeight
         return this;
     }
 
+    /**
+     * Set the X-axis coordinates of the touch point in the drop down
+     *
+     * @param currentMouseX x coordinate value
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setCurrentMouseX(currentMouseX: Float64): SmartRefreshModel {
         this.currentMouseX = currentMouseX
         return this;
     }
 
+    /**
+     * Get the X-axis coordinates of the touch point in the drop down
+     *
+     * @return Float64 x coordinate value
+     */
     public func getCurrentMouseX(): Float64 {
         return currentMouseX;
     }
 
+    /**
+     * Gets the background shadow color
+     *
+     * @return Color background shadow color
+     */
     func getBackgroundShadowColor(): Color {
         return backgroundShadowColor
     }
 
+    /**
+     * Sets the background shadow color
+     *
+     * @param backgroundShadowColor background shadow color
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshModel {
         this.backgroundShadowColor = backgroundShadowColor
         return this
     }
 
+    /**
+     * Get whether to display time information
+     *
+     * @return Bool whether to display true: displays false: does not display
+     */
     public func getTimeShowState(): Bool {
         return timeShowState
     }
 
+    /**
+     * Set whether to display time information
+     *
+     * @param timeShowState whether to display true: displays false: does not display
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setTimeShowState(timeShowState: Bool): SmartRefreshModel {
         this.timeShowState = timeShowState
         return this
     }
 
+    /**
+     * Gets the refreshed position
+     *
+     * @return Int64 the value corresponding to the position
+     *                  0 indicates the top drop-down refresh
+     *                  1 indicates the bottom pull-up to load more
+     *                  2 means top and bottom together
+     */
     func getRefreshPosition(): Int64 {
         return refreshPosition
     }
 
+    /**
+     * Sets the refreshed position
+     *
+     * @param refreshPosition the value corresponding to the position
+     *                          0 indicates the top drop-down refresh
+     *                          1 indicates the bottom pull-up to load more
+     *                          2 means top and bottom together
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     func setRefreshPosition(refreshPosition: Int64): SmartRefreshModel {
         this.refreshPosition = refreshPosition
         if (refreshPosition == 0) {
@@ -960,16 +1464,33 @@ public class SmartRefreshModel {
         return this
     }
 
+    /**
+     * Get whether to fix the content
+     *
+     * @return Bool whether to fix the content true: yes false: No
+     */
     public func getFixedContent(): Bool {
         return fixedContent
     }
 
+    /**
+     * Set whether to fix the content and restrict the ability to swipe the list when refreshing
+     *
+     * @param fixedContent whether to fix the content true: yes false: No
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setFixedContent(fixedContent: Bool): SmartRefreshModel {
         this.fixedContent = fixedContent
         return this
     }
 
-    public func getOffset(): Float64 { //下拉偏移量，标准为1
+    /**
+     * Gets the pull-down offset, standard 1
+     *
+     * @return Float64 pull-down offset
+     */
+    public func getOffset(): Float64 {
         if (headerHeight > initHeaderHeight) {
             return Float64(headerHeight / initHeaderHeight)
         } else {
@@ -977,85 +1498,197 @@ public class SmartRefreshModel {
         }
     }
 
-    public func getLastRefreshTime(): DateTime { //获取上次刷新时间
+    /**
+     * Gets the last refresh time
+     *
+     * @return DateTime last refresh time
+     */
+    public func getLastRefreshTime(): DateTime {
         return lastRefreshTime
     }
 
-    public func setBackgroundColor(color: Color): SmartRefreshModel { //设置主题色
+    /**
+     * Set background color
+     *
+     * @param color background color
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
+    public func setBackgroundColor(color: Color): SmartRefreshModel {
         this.backgroundColor = color
         return this
     }
 
-    public func setRefreshHeaderDataCallback(callback: () -> Unit): SmartRefreshModel { //设置头部刷新时的回调
+    /**
+     * Sets the callback for data refresh of the header component
+     *
+     * @param callback callback method
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
+    public func setRefreshHeaderDataCallback(callback: () -> Unit): SmartRefreshModel {
         this.refreshHeaderDataCallback = callback
         return this
     }
 
-    public func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshModel { //设置头部刷新时的回调
+    /**
+     * Sets the callback for data refresh of the foot component
+     *
+     * @param callback callback method
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
+    public func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshModel {
         this.refreshBottomDataCallback = callback
         return this
     }
 
+    /**
+     * Sets the callback for the refresh of the header component
+     *
+     * @param callback callback method
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshHeaderCallback(callback: () -> Unit): SmartRefreshModel { //设置头部刷新时的回调
         this.refreshHeaderCallback = callback
         return this
     }
 
-    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshModel { //设置尾部刷新时的回调
+    /**
+     * Sets the callback for the refresh of the foot component
+     *
+     * @param callback callback method
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
+    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshModel {
         this.refreshBottomCallback = callback
         return this
     }
 
+    /**
+     * Get background color
+     *
+     * @return Color background color
+     */
     func getBackgroundColor(): Color {
         return backgroundColor
     }
 
+    /**
+     * Set whether to enable refresh on the screen
+     *
+     * @param initRefreshing whether to enable refresh on the screen true: enable false: disable
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setNoInit(initRefreshing: Bool): SmartRefreshModel {
         this.initRefreshing = initRefreshing
         return this
     }
 
+    /**
+     * Set the reset time for refresh
+     *
+     * @param toRefreshDuration reset time
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setToRefreshDuration(toRefreshDuration: Duration): SmartRefreshModel {
         this.toRefreshDuration = toRefreshDuration
         return this
     }
 
+    /**
+     * Get the reset time for refresh
+     *
+     * @return Duration reset time
+     */
     public func getToRefreshDuration(): Duration {
         return toRefreshDuration
     }
 
+    /**
+     * Set refresh duration
+     *
+     * @param refreshDuration refresh duration
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setRefreshDuration(refreshDuration: Duration): SmartRefreshModel {
         this.refreshDuration = refreshDuration
         return this
     }
 
+    /**
+     * Get refresh duration
+     *
+     * @return Duration refresh duration
+     */
     public func getRefreshDuration(): Duration {
         return refreshDuration
     }
 
+    /**
+     * Set the initial height of the foot assembly
+     *
+     * @param initFooterHeight initial height
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshModel {
         this.initFooterHeight = initFooterHeight
         return this
     }
 
+    /**
+     * Get the initial height of the foot assembly
+     *
+     * @return Float64 initial height
+     */
     public func getInitFooterHeight(): Float64 {
         return initFooterHeight
     }
 
+    /**
+     * Set the initial height of the header assembly
+     *
+     * @param initHeaderHeight initial height
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshModel {
         this.initHeaderHeight = initHeaderHeight
         return this
     }
 
+    /**
+     * Get the initial height of the header assembly
+     *
+     * @return Float64 initial height
+     */
     public func getInitHeaderHeight(): Float64 {
         return initHeaderHeight
     }
 
+    /**
+     * Sets the height of the head assembly
+     *
+     * @param headerHeight height value
+     *
+     * @return SmartRefreshModel Current SmartRefreshModel instance object
+     */
     public func setHeaderHeight(headerHeight: Float64): SmartRefreshModel {
         this.headerHeight = headerHeight
         return this
     }
 
+    /**
+     * Gets the height of the head assembly
+     *
+     * @return Float64 height value
+     */
     public func getHeaderHeight(): Float64 {
         return headerHeight
     }
