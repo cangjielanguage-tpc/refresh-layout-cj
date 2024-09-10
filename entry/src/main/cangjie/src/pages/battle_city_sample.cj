@@ -8,6 +8,7 @@ internal import ohos.component.*
 internal import ohos.state_manage.*
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
+internal import cj_res_entry.app
 
 /**
  * Created on 2024/8/22
@@ -81,8 +82,45 @@ class BattleCitySample {
 
     func build() {
         Column() {
-            this.testMain()
-        }.backgroundColor(0xdddddd)
+//            Flex() {
+//            Stack(Alignment.Start) {
+//              if (true) {
+//                Row() {
+//                  Image(@r(app.media.classicsRefreshing)).width(50).height(50)
+//                    .rotate(
+//                    x: 0.0,
+//                    y: 0.0,
+//                    z: 1.0,
+//                    centerX: 50.percent,
+//                    centerY: 50.percent,
+//                    angle: 0.0
+//                  )
+//                }.margin(left:100)
+//              } else {
+//                Path() //圆的轨道
+//                  .commands("classicsSimple.svgPath")
+//                  .strokeWidth(5)
+//                  .fillOpacity(0)
+//                  .width(100)
+//                  .height(200)
+//                  .stroke(Color.RED)
+//                  .margin(left: 50.0, top: 50.0)
+//              }
+//
+//              Column() {
+//                Row() {
+//                  Text("刷新中")
+//                    .fontSize(30)
+//                    .height(50)
+//                    .margin(top: 30, left :50)
+//                    .fontColor(Color.BLUE)
+//                }
+//
+//              }.width(70.percent).alignItems(HorizontalAlign.Center).margin(left:80.0, top : 90.0)
+//            }.width(100.percent).height(100.percent)
+//                }.backgroundColor(Color.GRAY).width(100.percent)
+            Path().commands("M0 0 L0 500 L 500 500 L 500 0 Z").fill(Color.RED)
+        }
     }
 }
 
