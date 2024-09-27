@@ -211,13 +211,13 @@ public class Classics {
                         Row() {
                             Text(model.refreshHeaderRefreshing).fontSize(30).height(50).margin(
                                 top: calculateTopPosition(), left: model.drawableMarginRight).fontColor(
-                                model.getAccentColor())
+                                model.getAccentColor()).maxLines(2).textOverflow(TextOverflow.Ellipsis)
                         }
                         if (model.getTimeShowState()) {
                             Row() {
                                 Text("更新于${information}").fontSize(model.textSizeTime).align(Alignment.Center).height(
                                     50).margin(top: calculateTopPosition(), left: model.drawableMarginRight).fontColor(
-                                    model.getAccentColor())
+                                    model.getAccentColor()).maxLines(2).textOverflow(TextOverflow.Ellipsis)
                             }.width(100.percent)
                         }
                     }.width(70.percent).alignItems(HorizontalAlign.Center).margin(left: 80.0,
@@ -240,13 +240,14 @@ public class Classics {
                                 } else {
                                     model.refreshHeaderRelease
                                 }).fontSize(model.textSizeTitle).height(50).fontColor(model.getAccentColor()).margin(
-                                    top: calculateTopPosition(), left: model.drawableMarginRight)
+                                    top: calculateTopPosition(), left: model.drawableMarginRight).maxLines(2).
+                                    textOverflow(TextOverflow.Ellipsis)
                             }
                             if (model.getTimeShowState()) {
                                 Row() {
                                     Text("更新于${information}").fontSize(model.textSizeTime).fontColor(
                                         model.getAccentColor()).height(50).margin(top: calculateTopPosition(),
-                                        left: model.drawableMarginRight)
+                                        left: model.drawableMarginRight).maxLines(2).textOverflow(TextOverflow.Ellipsis)
                                 }
                             }
                         }.width(70.percent).alignItems(HorizontalAlign.Center).margin(left: 80.0,
@@ -256,7 +257,8 @@ public class Classics {
             } else if (model.refreshState == 3) {
                 Row() {
                     Text(model.refreshHeaderRefreshFinish).fontSize(40).fontColor(model.getAccentColor()).margin(
-                        top: 60.0, left: px2vp(Int64(screenWidth / 3).px).getOrThrow().value)
+                        top: 60.0, left: px2vp(Int64(screenWidth / 3).px).getOrThrow().value).maxLines(2).textOverflow(
+                        TextOverflow.Ellipsis)
                 }.alignItems(VerticalAlign.Center)
             }
         }.backgroundColor(model.getBackgroundShadowColor()).width(100.percent)
