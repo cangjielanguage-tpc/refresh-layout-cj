@@ -998,7 +998,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshModel {
+    func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshModel {
         progressBackgroundColorSchemeResource = resource
         return this
     }
@@ -1010,7 +1010,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setTextColor(textColor: UInt32): SmartRefreshModel {
+    func setTextColor(textColor: UInt32): SmartRefreshModel {
         this.textColor = textColor
         return this
     }
@@ -1118,7 +1118,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setDragRate(dragRate: Float64): SmartRefreshModel {
+    func setDragRate(dragRate: Float64): SmartRefreshModel {
         if (this.headerMaxDragRate <= dragRate) {
             this.dragRate = this.headerMaxDragRate
         }
@@ -1133,7 +1133,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setHeaderMaxDragRate(headerDragRate: Float64): SmartRefreshModel {
+    func setHeaderMaxDragRate(headerDragRate: Float64): SmartRefreshModel {
         if (1.0 <= headerDragRate) {
             this.headerMaxDragRate
         }
@@ -1148,23 +1148,11 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setFooterMaxDragRate(footerDragRate: Float64): SmartRefreshModel {
+    func setFooterMaxDragRate(footerDragRate: Float64): SmartRefreshModel {
         if (1.0 <= footerDragRate) {
             this.footerMaxDragRate = 1.0
         }
         this.footerMaxDragRate = footerDragRate
-        return this
-    }
-
-    /**
-     * Set the rebound duration
-     *
-     * @param duration rebound duration
-     *
-     * @return SmartRefreshModel Current SmartRefreshModel instance object
-     */
-    public func setReboundDuration(duration: Duration): SmartRefreshModel {
-        this.refreshDuration = duration
         return this
     }
 
@@ -1196,7 +1184,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setEnableLoadMore(enableLoadMore: Bool): SmartRefreshModel {
+    func setEnableLoadMore(enableLoadMore: Bool): SmartRefreshModel {
         this.enableLoadMore = enableLoadMore
         return this
     }
@@ -1206,7 +1194,7 @@ public class SmartRefreshModel {
      *
      * @return Bool load more states true: it can be loaded. false: it cannot be loaded
      */
-    public func getEnableLoadMore(): Bool {
+    func getEnableLoadMore(): Bool {
         return enableLoadMore
     }
 
@@ -1217,7 +1205,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setSrlHeaderInsetStart(srlHeaderInsetStart: Int32): SmartRefreshModel {
+    func setSrlHeaderInsetStart(srlHeaderInsetStart: Int32): SmartRefreshModel {
         this.srlHeaderInsetStart = srlHeaderInsetStart
         return this
     }
@@ -1227,7 +1215,7 @@ public class SmartRefreshModel {
      *
      * @return Int32 offset value
      */
-    public func getSrlHeaderInsetStart(): Int32 {
+    func getSrlHeaderInsetStart(): Int32 {
         return srlHeaderInsetStart
     }
 
@@ -1238,7 +1226,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setSrlFooterInsetStart(srlFooterInsetStart: Int32): SmartRefreshModel {
+    func setSrlFooterInsetStart(srlFooterInsetStart: Int32): SmartRefreshModel {
         this.srlFooterInsetStart = srlFooterInsetStart
         return this
     }
@@ -1248,7 +1236,7 @@ public class SmartRefreshModel {
      *
      * @return Int32 offset value
      */
-    public func getSrlFooterInsetStart(): Int32 {
+    func getSrlFooterInsetStart(): Int32 {
         return srlFooterInsetStart
     }
 
@@ -1299,7 +1287,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setExpand(expand: Bool): SmartRefreshModel {
+    func setExpand(expand: Bool): SmartRefreshModel {
         this.expand = expand
         return this
     }
@@ -1311,7 +1299,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setTitleName(titleName: String): SmartRefreshModel {
+    func setTitleName(titleName: String): SmartRefreshModel {
         this.titleName = titleName
         return this
     }
@@ -1323,7 +1311,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshModel {
+    func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshModel {
         this.zHeaderIndex = zHeaderIndex
         return this
     }
@@ -1335,7 +1323,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshModel {
+    func setZFooterHeight(zFooterIndex: Int32): SmartRefreshModel {
         this.zFooterIndex = zFooterIndex
         return this
     }
@@ -1347,7 +1335,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setZMainIndex(zMainIndex: Int32): SmartRefreshModel {
+    func setZMainIndex(zMainIndex: Int32): SmartRefreshModel {
         this.zMainIndex = zMainIndex
         return this
     }
@@ -1359,7 +1347,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setFooterHeight(footerHeight: Float64): SmartRefreshModel {
+    func setFooterHeight(footerHeight: Float64): SmartRefreshModel {
         this.footerHeight = footerHeight
         return this
     }
@@ -1469,7 +1457,7 @@ public class SmartRefreshModel {
      *
      * @return Bool whether to fix the content true: yes false: No
      */
-    public func getFixedContent(): Bool {
+    func getFixedContent(): Bool {
         return fixedContent
     }
 
@@ -1480,7 +1468,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setFixedContent(fixedContent: Bool): SmartRefreshModel {
+    func setFixedContent(fixedContent: Bool): SmartRefreshModel {
         this.fixedContent = fixedContent
         return this
     }
@@ -1538,7 +1526,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshModel {
+    func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshModel {
         this.refreshBottomDataCallback = callback
         return this
     }
@@ -1562,7 +1550,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshModel {
+    func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshModel {
         this.refreshBottomCallback = callback
         return this
     }
@@ -1595,7 +1583,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setToRefreshDuration(toRefreshDuration: Duration): SmartRefreshModel {
+    func setToRefreshDuration(toRefreshDuration: Duration): SmartRefreshModel {
         this.toRefreshDuration = toRefreshDuration
         return this
     }
@@ -1605,7 +1593,7 @@ public class SmartRefreshModel {
      *
      * @return Duration reset time
      */
-    public func getToRefreshDuration(): Duration {
+    func getToRefreshDuration(): Duration {
         return toRefreshDuration
     }
 
@@ -1617,7 +1605,11 @@ public class SmartRefreshModel {
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
     public func setRefreshDuration(refreshDuration: Duration): SmartRefreshModel {
-        this.refreshDuration = refreshDuration
+        if(refreshDuration <= Duration.Zero) {
+            this.refreshDuration = 1 * Duration.millisecond
+        } else {
+            this.refreshDuration = refreshDuration
+        }
         return this
     }
 
@@ -1637,7 +1629,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshModel {
+    func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshModel {
         this.initFooterHeight = initFooterHeight
         return this
     }
@@ -1647,7 +1639,7 @@ public class SmartRefreshModel {
      *
      * @return Float64 initial height
      */
-    public func getInitFooterHeight(): Float64 {
+    func getInitFooterHeight(): Float64 {
         return initFooterHeight
     }
 

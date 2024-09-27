@@ -8,6 +8,7 @@ internal import ohos.component.*
 internal import ohos.state_manage.*
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
+import std.time.*
 
 /**
  * Created on 2024/8/22
@@ -40,6 +41,7 @@ class MaterialRefreshSample {
             this.model.setAccentColor(Color.GREEN)
         } else if (selectColorParam == this.arr[2].name) {
             this.model.setAccentColor(Color.BLUE)
+            this.model.setRefreshDuration(-100 * Duration.millisecond)
         } else {
             this.model.setAccentColor(Color(0xFFA500))
         }
