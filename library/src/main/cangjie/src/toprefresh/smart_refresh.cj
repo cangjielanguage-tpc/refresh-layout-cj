@@ -863,7 +863,7 @@ public class SmartRefreshModel {
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
     public func setDrawableArrowSize(drawableArrowSize: Int32): SmartRefreshModel {
-        if (this.drawableSize < this.drawableArrowSize) {
+        if (drawableArrowSize <= 0 || drawableArrowSize > 300 || this.drawableSize < this.drawableArrowSize) {
             this.drawableArrowSize = this.drawableSize
         } else {
             this.drawableArrowSize = drawableArrowSize
