@@ -57,14 +57,11 @@ public class Material {
     }
 
     func shadowCommand(): Unit {
-        //Hilog.info(0x0000, "meterialpage", "height:${model.headerHeight}")
         if (model.headerHeight < model.initHeaderHeight || model.refreshState == 2) {
-            Hilog.info(0x0000, "meterialpage", "height:model.refreshState == 2")
             let height: Float64 = model.headerHeight * multiple3
             shadowCommands = "M0 0 L0 ${height} L ${screenWidth} ${height} L ${screenWidth} 0 Z"
         }
         if (model.headerHeight >= model.initHeaderHeight && model.refreshState == 1) {
-            Hilog.info(0x0000, "meterialpage", "height:model.refreshState == 1")
             let height: Float64 = model.initHeaderHeight * multiple3
             shadowCommands = "M0 0 L0 ${height}C0 ${height} ${(screenWidth / 2)} ${(height + (model.headerHeight - model.initHeaderHeight) * 0.9 * multiple3)} ${screenWidth} ${height} L ${screenWidth} ${height} L ${screenWidth} 0 Z"
         }

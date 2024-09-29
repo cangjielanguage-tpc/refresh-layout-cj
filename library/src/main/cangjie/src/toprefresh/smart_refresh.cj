@@ -669,7 +669,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setClassicsBottomDrawableArrow(classicsBottomDrawableArrow: Bool): SmartRefreshModel {
+    func setClassicsBottomDrawableArrow(classicsBottomDrawableArrow: Bool): SmartRefreshModel {
         this.classicsBottomDrawableArrow = classicsBottomDrawableArrow
         return this
     }
@@ -690,7 +690,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setClassicsBottomDrawableSize(classicsBottomDrawableSize: Int32): SmartRefreshModel {
+    func setClassicsBottomDrawableSize(classicsBottomDrawableSize: Int32): SmartRefreshModel {
         this.classicsBottomDrawableSize = classicsBottomDrawableSize
         return this
     }
@@ -702,7 +702,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setClassicsBottomDrawableArrowSize(classicsBottomDrawableArrowSize: Int32): SmartRefreshModel {
+    func setClassicsBottomDrawableArrowSize(classicsBottomDrawableArrowSize: Int32): SmartRefreshModel {
         this.classicsBottomDrawableArrowSize = classicsBottomDrawableArrowSize
         return this
     }
@@ -714,7 +714,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setClassicsBottomDrawableMarginRight(classicsBottomDrawableMarginRight: Int32): SmartRefreshModel {
+    func setClassicsBottomDrawableMarginRight(classicsBottomDrawableMarginRight: Int32): SmartRefreshModel {
         this.classicsBottomDrawableMarginRight = classicsBottomDrawableMarginRight
         return this
     }
@@ -726,7 +726,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setRefreshFooterPullDown(classicsBottomRefreshPullDown: String): SmartRefreshModel {
+    func setRefreshFooterPullDown(classicsBottomRefreshPullDown: String): SmartRefreshModel {
         this.classicsBottomRefreshPullDown = classicsBottomRefreshPullDown
         return this
     }
@@ -738,7 +738,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setRefreshFooterRelease(classicsBottomRefreshRelease: String): SmartRefreshModel {
+    func setRefreshFooterRelease(classicsBottomRefreshRelease: String): SmartRefreshModel {
         this.classicsBottomRefreshRelease = classicsBottomRefreshRelease
         return this
     }
@@ -750,7 +750,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setRefreshFooterRefreshing(classicsBottomRefreshRefreshing: String): SmartRefreshModel {
+    func setRefreshFooterRefreshing(classicsBottomRefreshRefreshing: String): SmartRefreshModel {
         this.classicsBottomRefreshRefreshing = classicsBottomRefreshRefreshing
         return this
     }
@@ -762,7 +762,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setFefreshFooterFailed(classicsBottomRefreshFailed: String): SmartRefreshModel {
+    func setFefreshFooterFailed(classicsBottomRefreshFailed: String): SmartRefreshModel {
         this.classicsBottomRefreshFailed = classicsBottomRefreshFailed
         return this
     }
@@ -774,7 +774,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setFooterTextSizeTitle(classicsBottomTextSizeTitle: Int32): SmartRefreshModel {
+    func setFooterTextSizeTitle(classicsBottomTextSizeTitle: Int32): SmartRefreshModel {
         this.classicsBottomTextSizeTitle = classicsBottomTextSizeTitle
         return this
     }
@@ -786,7 +786,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setFooterTextSizeTime(classicsBottomTextSizeTime: Int32): SmartRefreshModel {
+    func setFooterTextSizeTime(classicsBottomTextSizeTime: Int32): SmartRefreshModel {
         this.classicsBottomTextSizeTime = classicsBottomTextSizeTime
         return this
     }
@@ -799,7 +799,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setEnableLoadMoreWhenContentNotFull(enableLoadMoreWhenContentNotFull: Bool): SmartRefreshModel {
+    func setEnableLoadMoreWhenContentNotFull(enableLoadMoreWhenContentNotFull: Bool): SmartRefreshModel {
         this.enableLoadMoreWhenContentNotFull = enableLoadMoreWhenContentNotFull
         return this
     }
@@ -878,7 +878,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setDrawableSize(drawableSize: Int32): SmartRefreshModel {
+    func setDrawableSize(drawableSize: Int32): SmartRefreshModel {
         this.drawableSize = drawableSize
         return this
     }
@@ -998,7 +998,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshModel {
+    public func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshModel {
         progressBackgroundColorSchemeResource = resource
         return this
     }
@@ -1359,7 +1359,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setCurrentMouseX(currentMouseX: Float64): SmartRefreshModel {
+    func setCurrentMouseX(currentMouseX: Float64): SmartRefreshModel {
         this.currentMouseX = currentMouseX
         return this
     }
@@ -1650,7 +1650,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    public func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshModel {
+    func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshModel {
         this.initHeaderHeight = initHeaderHeight
         return this
     }
