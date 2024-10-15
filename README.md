@@ -46,7 +46,8 @@
 │          ├─cangjie
 │          │  └─src
 │          │      ├─bottomrefresh
-│          │      └─toprefresh
+│          │      ├─toprefresh
+│          │      └─utils
 │          └─resources
 └─hvigor
 ```
@@ -64,6 +65,7 @@
 - smartrefresh src main resources 资源文件目录
 - smartrefresh src main cangjie src bottomrefresh 尾部组件目录
 - smartrefresh src main cangjie src toprefresh 主体组件和头部组件目录
+- smartrefresh src main cangjie src utils 通用方法和枚举类目录
 - hvigor 构建工具目录
 
 ### 接口说明

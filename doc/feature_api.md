@@ -860,6 +860,101 @@ func testFooter() { /** 尾部组件 **/ }
 SmartRefresh(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
 ```
 
+#### 1.3 BezierRadar 组件控制器类
+
+```cangjie
+@Observed
+public class SmartRefreshForBezierRadarModel {
+    /**
+     * 刷新开始时自动触发该方法，适合传入数据请求的方法
+     *
+     * @param callback 要触发的方法
+     * @return SmartRefreshForBezierRadarModel 当前实例对象
+     */
+    public func setRefreshHeaderStartCallback(callback: () -> Unit): SmartRefreshForBezierRadarModel 
+    
+    /**
+     * 结束头部刷新动画，一般在获取刷新数据完成之后调用
+     */
+    public func stopRefreshHeader(): Unit 
+}
+```
+
+#### 1.4 BezierRadar 自定义组件
+
+```cangjie
+// 创建组件控制器对象
+@State var refreshModel: SmartRefreshForBezierRadarModel = SmartRefreshForBezierRadarModel()
+
+@Builder
+func testHeader() { /** 头部组件 **/ }
+
+@Builder
+func testMain() { /** 列表主体 **/ }
+
+@Builder
+func testFooter() { /** 尾部组件 **/ }
+
+/**
+ * SmartRefreshForBezierRadar 自定义组件
+ *
+ * @param model 组件控制器对象
+ * @param header 头部组件 需使用@Builder修饰
+ * @param mainContent 列表主体 需使用@Builder修饰
+ * @param footer 尾部组件 需使用@Builder修饰
+ */
+SmartRefreshForBezierRadar(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
+```
+
+#### 1.5 SmartRefreshForGameModel 组件控制器类
+
+```cangjie
+@Observed
+public class SmartRefreshForGameModel {
+    /**
+     * 设置游戏背景颜色
+     *
+     * @param Color 背景要修改的颜色
+     * @return SmartRefreshForGameModel 当前实例对象
+     */
+    public func setBackgroundColor(color: Color): SmartRefreshForGameModel 
+    
+    /**
+     * 设置游戏背景颜色
+     * 
+     * @return Color 返回当前背景的颜色
+     */
+    public func getBackgroundColor(): Color
+}
+```
+
+#### 1.6 SmartRefreshForGame自定义组件
+
+```cangjie
+// 创建组件控制器对象
+@State var refreshModel: SmartRefreshForGameModel = SmartRefreshForGameModel()
+
+@Builder
+func testHeader() { /** 头部组件 **/ }
+
+@Builder
+func testMain() { /** 列表主体 **/ }
+
+@Builder
+func testFooter() { /** 尾部组件 **/ }
+
+/**
+ * SmartRefreshForGame 自定义组件
+ *
+ * @param model 组件控制器对象
+ * @param header 头部组件 需使用@Builder修饰
+ * @param mainContent 列表主体 需使用@Builder修饰
+ * @param footer 尾部组件 需使用@Builder修饰
+ */
+SmartRefreshForBezierRadar(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
+```
+
+
 ### 2 头部下拉刷新组件
 
 #### 2.1 Classics样式
@@ -897,9 +992,68 @@ func testHeader() {
 }
 ```
 
-#### 2.3 xxx样式
+#### 2.3 BezierRadar样式
 ```cangjie
+// 创建组件控制器对象
+@State var refreshModel: SmartRefreshForBezierRadarModel = SmartRefreshForBezierRadarModel()
 
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+@Builder
+func testHeader() {
+    /**
+     * BezierRadar样式头部组件
+     *
+     * @param smartModel 组件控制器对象
+     */
+    BezierRadar(smartModel: refreshModel)
+}
+```
+
+#### 2.4 WaterSwipe样式
+```cangjie
+// 创建组件控制器对象
+@State var refreshModel: SmartRefreshModel = SmartRefreshModel()
+
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+@Builder
+func testHeader() {
+    /**
+     * WaterSwipe样式头部组件
+     *
+     * @param refreshModel 组件控制器对象
+     * @param pullRefreshImage 刷新用图片
+     */
+    WaterSwipe(model: smartModel, pullRefreshImage: @r(app.media.ic_loading))
+}
+```
+
+#### 2.5 WaveSwipe样式
+```cangjie
+// 创建组件控制器对象
+@State var refreshModel: SmartRefreshModel = SmartRefreshModel()
+
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+@Builder
+func testHeader() {
+    /**
+     * WaveSwipe样式头部组件
+     *
+     * @param refreshModel 组件控制器对象
+     */
+    WaveSwipe(model: refreshModel)
+}
+```
+
+#### 2.6 BattleCity样式
+```cangjie
+// 创建组件控制器对象
+@State var refreshModel: SmartRefreshForGameModel = SmartRefreshForGameModel()
+
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+@Builder
+func testHeader() {
+	BattleCity(model: model, pullRefreshImage1: @r(app.media.plan_diren_b), pullRefreshImage2: @r(app.media.zidan_b), pullRefreshImage3: @r(app.media.plan_me_b))
+}
 ```
 
 ### 3 底部上拉加载组件
