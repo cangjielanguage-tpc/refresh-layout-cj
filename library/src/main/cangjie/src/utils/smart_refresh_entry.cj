@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights resvered.
  */
-package smartrefresh.toprefresh
+package smartrefresh.utils
 
 import ohos.base.*
 import ohos.component.*
@@ -19,14 +19,14 @@ class SmartRefreshEntry {
     var initHeaderHeight: Int32 = 150 //标准头部高度
     var initFooterHeight: Int32 = 150
     var downY: Int32 = 0
-    var scrollLocation: LOCATION = LOCATION.HEAD
+    var scrollLocation: RefreshLocationEnum = RefreshLocationEnum.HEAD
     var refreshDuration: Int32 = 5000 //刷新态持续时间
     var toRefreshDuration: Int32 = 250 //
     var refreshTimeOut: Int32 = 0
     var refreshInterval: Int32 = 0
     var initValue: Bool = false
     var latestYOffset: Int32 = 0
-    var refreshState: REFRESHSTATE = REFRESHSTATE.NONE //刷新状态
+    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE //刷新状态
     var zIndex: Int32 = 2 //首部zIndex
     var backgroundColor: Color = Color.GRAY //主题色
     var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
