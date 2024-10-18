@@ -68,10 +68,8 @@ public class SmartRefreshForGame {
                     if (!modelGame.isNotifyFinish) {
                         modelGame.refreshCallback()
                     }
-                    if (intervalId4.isSome()) {
-                        intervalId4.getOrThrow().cancel()
-                        intervalId4 = Option<Timer>.None
-                    }
+                    intervalId4?.cancel()
+                    intervalId4 = Option<Timer>.None
                 }
             })
         }
@@ -93,10 +91,8 @@ public class SmartRefreshForGame {
                 modelGame.refreshState = 0
                 marginTop = -modelGame.initHeaderHeight
                 modelGame.isNotifyFinish = false
-                if (intervalId.isSome()) {
-                    intervalId.getOrThrow().cancel()
-                    intervalId = Option<Timer>.None
-                }
+                intervalId?.cancel()
+                intervalId = Option<Timer>.None
             }
         })
     }
@@ -144,10 +140,8 @@ public class SmartRefreshForGame {
                                         } else {
                                             that.marginTop = 0.0 - that.modelGame.initHeaderHeight
                                             that.modelGame.refreshState = 0
-                                            if (intervalId3.isSome()) {
-                                                intervalId3.getOrThrow().cancel()
-                                                intervalId3 = Option<Timer>.None
-                                            }
+                                            intervalId3?.cancel()
+                                            intervalId3 = Option<Timer>.None
                                         }
                                     }
                                 )
@@ -169,10 +163,8 @@ public class SmartRefreshForGame {
                                                 if (!this.modelGame.isNotifyFinish) {
                                                     this.modelGame.refreshCallback()
                                                 }
-                                                if (intervalId2.isSome()) {
-                                                    intervalId2.getOrThrow().cancel()
-                                                    intervalId2 = Option<Timer>.None
-                                                }
+                                                intervalId2?.cancel()
+                                                intervalId2 = Option<Timer>.None
                                             }
                                         }
                                     )
