@@ -5,6 +5,14 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
+internal import ohos.base.*
+internal import ohos.component.*
+internal import ohos.state_manage.*
+internal import ohos.display.*
+import ohos.state_macro_manage.*
+import std.time.*
+import std.sync.*
+import std.math.{abs, pow}
 
 @Entry
 @Component

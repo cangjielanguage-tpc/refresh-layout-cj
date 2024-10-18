@@ -20,7 +20,7 @@ public class WaveSwipe {
     @Link
     var model: SmartRefreshModel
     @State
-    var refreshData: WaveSwipeModel = WaveSwipeModel().initDate();
+    var refreshData: WaveSwipeModel = WaveSwipeModel().initDate()
     private var touchMoveHeight: Float64 = 0.0
     @State
     var pathCmd: String = ""
@@ -62,7 +62,7 @@ public class WaveSwipe {
     private var ArrowRadius: Float64 = 30.0
     private var arrowAngle: Float64 = 45.0
     private var arrowPathCmd: String = ""
-    private var arrowAngleFlag: Float64 = 0.0
+    private var arrowAngleFlag: Int8 = 0
     private var arrowPositionStartX: Float64 = 65.0
     private var arrowPositionStartY: Float64 = 150.0
     private var arrowDragDown_TopPointEndX: Float64 = 0.0
@@ -95,12 +95,11 @@ public class WaveSwipe {
             var arrowTopRadian: Float64 = 0.0
             var arrowBottomRadian: Float64 = 0.0
             if ((increase_distanceToAngle - reduce_distanceToAngle) < 180.0) {
-                this.arrowAngleFlag = 0.0
+                this.arrowAngleFlag = 0
             } else {
                 arrowTopRadian = (increase_distanceToAngle - this.arrowAngle - 10.0) * Float64.PI / 180.0
-
                 arrowBottomRadian = (increase_distanceToAngle - this.arrowAngle * 3.0 - 10.0) * Float64.PI / 180.0
-                this.arrowAngleFlag = 1.0
+                this.arrowAngleFlag = 1
             }
             let increaseRadian = increase_distanceToAngle * Float64.PI / 180.0
             let reduceRadian = reduce_distanceToAngle * Float64.PI / 180.0
@@ -115,21 +114,25 @@ public class WaveSwipe {
                 arrowBottomRadian))
             this.arrowDragDown_BottomPointEndY = this.dragRefreshData.startY + (this.ArrowRadius * sin(
                 arrowBottomRadian))
-            if (this.arrowAngleFlag == 0.0) {
-                this.dragPathCmd = "M${this.dragRefreshData.endX} ${this.dragRefreshData.endY} A ${this.dragRefreshData.radius} ${this.dragRefreshData.radius}, 0, ${this.arrowAngleFlag}, ${this.dragRefreshData.directionFlag}, ${this.dragRefreshData.startX} ${this.dragRefreshData.startY}"
+            // 箭头角度滞后
+            if (arrowAngleFlag == 0) {
+                dragPathCmd = "M${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
             } else {
-                this.dragPathCmd = "M ${this.dragRefreshData.endX} ${this.dragRefreshData.endY} A ${this.dragRefreshData.radius} ${this.dragRefreshData.radius}, 0, ${this.arrowAngleFlag}, ${this.dragRefreshData.directionFlag}, ${this.dragRefreshData.startX} ${this.dragRefreshData.startY} L ${this.arrowDragDown_TopPointEndX} ${this.arrowDragDown_TopPointEndY}L ${this.dragRefreshData.startX} ${this.dragRefreshData.startY} L ${this.arrowDragDown_BottomPointEndX} ${this.arrowDragDown_BottomPointEndY}"
+                dragPathCmd = "M ${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY} L${arrowDragDown_TopPointEndX} ${arrowDragDown_TopPointEndY}L ${dragRefreshData.startX} ${dragRefreshData.startY} L ${arrowDragDown_BottomPointEndX} ${arrowDragDown_BottomPointEndY}"
             }
         }
     }
 
+    // 先放大圆，在放大颈部，更好控制刷新条
+    // 减少移动绘制
     func dropMoveDraw() {
-        model.headerRefreshId = Timer.repeatDuring(
-            model.refreshDuration,
+        model.headerRefreshId = Timer.repeat(
             0 * Duration.millisecond,
-            30 * Duration.millisecond,
+            50 * Duration.millisecond,
             {
                 =>
+                    spawn(Main) {
+
                 let screenWidth = this.screenWidth
                 let bottomLineWidth = 100.0
                 this.touchMoveHeight = this.model.downYOffset
@@ -189,51 +192,51 @@ public class WaveSwipe {
                         A ${this.dragBottomCircleRadius} ${this.dragBottomCircleRadius} 0, 1, 0,
                           ${this.fiveOffsetX} ${this.fourOffsetY} Z"""
                     }
-                    let VerticalDistanceY = sqrt(
-                        this.dragBottomCircleRadius * this.dragBottomCircleRadius - (bottomLineWidth / 2.0) * (bottomLineWidth /
-                        2.0))
+                    var sqrtTmp: Float64 = this.dragBottomCircleRadius * this.dragBottomCircleRadius -
+                        (bottomLineWidth / 2.0) * (bottomLineWidth / 2.0)
+                    if (sqrtTmp < 0.0) {
+                        sqrtTmp = 0.0
+                    }
+                    let VerticalDistanceY = sqrt(sqrtTmp)
                     this.arrowDraw(this.fiveOffsetX - 50.0, this.fourOffsetY + VerticalDistanceY)
                 }
                 if (this.model.refreshState == 2 && this.model.waterDropYTopCoordinate < 500) {
                     this.model.waterDropYTopCoordinate += 40
                     this.model.waterDropYMiddleCoordinate += 20
                     this.model.waterDropYBottomCoordinate += 20
-                    this.pathCmd = """
-                        M${Float64(screenWidth) / 2.0 - this.dragBottomCircleRadius} ${this.model.waterDropYMiddleCoordinate}
-                        L${Float64(screenWidth) / 2.0} ${this.model.waterDropYTopCoordinate}
-                        L${Float64(screenWidth) / 2.0 + this.dragBottomCircleRadius} ${this.model.waterDropYMiddleCoordinate}
-                        M${Float64(screenWidth) / 2.0 + this.dragBottomCircleRadius} ${this.model.waterDropYMiddleCoordinate}
-                        A ${this.dragBottomCircleRadius} ${this.dragBottomCircleRadius} 0, 1, 1,
-                        ${Float64(screenWidth) / 2.0 - this.dragBottomCircleRadius} ${this.model.waterDropYMiddleCoordinate} Z"""
-                    this.dragPathCmd = "M ${this.dragRefreshData.endX + this.arrowDragUpXOffset} ${this.dragRefreshData.endY + Float64(this.model.waterDropYMiddleCoordinate) - this.arrowDragUpYOffset} A ${this.dragRefreshData.radius} ${this.dragRefreshData.radius}, 0, ${this.arrowAngleFlag}, ${this.dragRefreshData.directionFlag}, ${this.dragRefreshData.startX + this.arrowDragUpXOffset} ${this.dragRefreshData.startY + Float64(this.model.waterDropYMiddleCoordinate) - this.arrowDragUpYOffset} L ${this.arrowDragDown_TopPointEndX + this.arrowDragUpXOffset} ${this.arrowDragDown_TopPointEndY + Float64(this.model.waterDropYMiddleCoordinate) - this.arrowDragUpYOffset}L ${this.dragRefreshData.startX + this.arrowDragUpXOffset} ${this.dragRefreshData.startY + Float64(this.model.waterDropYMiddleCoordinate) - this.arrowDragUpYOffset} L ${this.arrowDragDown_BottomPointEndX + this.arrowDragUpXOffset} ${this.arrowDragDown_BottomPointEndY + Float64(this.model.waterDropYMiddleCoordinate) - this.arrowDragUpYOffset}"
+                    pathCmd = """
+                        M${Float64(screenWidth) / 2.0 - dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
+                        L${Float64(screenWidth) / 2.0} ${model.waterDropYTopCoordinate}
+                        L${Float64(screenWidth) / 2.0 + dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
+                        M${Float64(screenWidth) / 2.0 + dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
+                        A ${dragBottomCircleRadius} ${dragBottomCircleRadius} 0, 1, 1,
+                        ${Float64(screenWidth) / 2.0 - dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate} Z"""
+
+                    dragPathCmd = "M ${dragRefreshData.endX + arrowDragUpXOffset} ${dragRefreshData.endY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX + arrowDragUpXOffset} ${dragRefreshData.startY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} L ${arrowDragDown_TopPointEndX + arrowDragUpXOffset} ${arrowDragDown_TopPointEndY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset}L ${dragRefreshData.startX + arrowDragUpXOffset} ${dragRefreshData.startY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} L ${arrowDragDown_BottomPointEndX + arrowDragUpXOffset} ${arrowDragDown_BottomPointEndY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset}"
+
                     if (this.model.waterDropYTopCoordinate > 459 && this.model.waterDropYTopCoordinate < 500) {
                         this.dragUpFlag = false
-                        this.drawIntervalId = Timer.repeatDuring(
-                            model.refreshDuration,
-                            0 * Duration.millisecond,
-                            20 * Duration.millisecond,
-                            {
-                                => this.onDraw()
-                            },
-                            style: CatchupStyle.Burst
-                        )
+                        pathCmd = ""
+                        dragPathCmd = ""
                         Timer.once(model.refreshDuration) {
                             =>
                             this.dragUpFlag = true
-                            this.pathCmd = 'M0 0 L0 0 Z'
-                            drawIntervalId?.cancel()
-                            drawIntervalId = Option<Timer>.None
                         }
                     }
                 }
+                if (!dragUpFlag && model.refreshState == 2) {
+                    onDraw()
+                }
                 this.refresh = !this.refresh
+
+                    }
             },
             style: CatchupStyle.Burst
         )
     }
 
     protected override func aboutToAppear() {
-        this.model.setInitHeaderHeight(200.0).setZHeaderIndex(99).setZMainIndex(-1)
+        this.model.setInitHeaderHeight(200.0)
         this.model.setHeaderHeight(200.0)
         this.refreshData.setBarColor(Color.BLACK).setCircleRadius(50.0).initDate()
         this.model.setRefreshHeaderCallback({=> this.dropMoveDraw()})
@@ -245,37 +248,36 @@ public class WaveSwipe {
 
     func build() {
         Flex() {
-            if (this.model.refreshState == 1) {
+            if (model.refreshState == 1) {
                 Stack(Alignment.Center) {
-                    Path().width(100.percent).height(100.percent).strokeWidth(2).stroke(this.model.backgroundColor).
-                        commands(this.pathCmd).fill(this.model.backgroundColor)
-                    Path().commands(this.dragPathCmd).width(100.percent).height(100.percent).strokeWidth(3).fill(
-                        this.model.backgroundColor).stroke(Color.WHITE)
+                    Path()
+                        .width(100.percent).height(100.percent).strokeWidth(2).stroke(Color.BLUE).commands(
+                        this.pathCmd).fill(Color.BLUE)
                 }
-            } else if (this.model.refreshState == 2) {
+            } else if (model.refreshState == 2) {
                 if (this.dragUpFlag) {
                     Stack() {
-                        Path().width(100.percent).height(100.percent).strokeWidth(2).stroke(this.model.backgroundColor).
-                            commands(this.pathCmd).fill(this.model.backgroundColor).antiAlias(true)
+                        Path()
+                            .width(100.percent).height(100.percent).strokeWidth(2).stroke(Color.BLUE).commands(
+                            this.pathCmd).fill(Color.BLUE).antiAlias(true)
                         Path().commands(this.dragPathCmd).width(100.percent).height(100.percent).strokeWidth(3).fill(
-                            this.model.backgroundColor).stroke(Color.WHITE)
+                            Color.TRANSPARENT).stroke(Color.WHITE)
                     }
                 } else {
                     Stack() {
-                        Path().strokeWidth(2).stroke(this.model.backgroundColor).commands(
-                            "M70 70 A 70 70 0 1 1 70 69.9").width(100.percent).height(100.percent).fill(
-                            this.model.backgroundColor).zIndex(10).margin(
+                        Path()
+                            .strokeWidth(2).stroke(Color.BLUE).commands("M70 70 A 70 70 0 1 1 70 69.9")
+                            .width(100.percent).height(100.percent).fill(Color.BLUE).margin(
                             left: px2vp(Int64(screenWidth).px).getOrThrow().value, top: getTopMarginValue1())
-                        Path().strokeWidth(this.refreshData.barWidth).stroke(Color.WHITE).commands(
-                            this.refreshData.svgPath).fill(this.model.backgroundColor).width(100.percent).height(
-                            100.percent).zIndex(20).margin(
+                        Path()
+                            .strokeWidth(3).stroke(Color.WHITE).commands(refreshData.svgPath).fill(
+                            Color.TRANSPARENT).width(100.percent).height(100.percent).margin(
                             left: px2vp(Int64(this.screenWidth - 140).px).getOrThrow().value + 10.0,
-                            top: getTopMarginValue2()
-                        )
+                            top: getTopMarginValue2())
                     }
                 }
             }
-        }.backgroundColor(Color.WHITE).width(100.percent).height(100.percent)
+        }.width(100.percent)
     }
 
     func getTopMarginValue1(): Float64 {
@@ -336,12 +338,12 @@ public class WaveSwipe {
             }
             let distance = cos(
                 (Float64(this.refreshData.timeStartGrowing) / Float64(this.refreshData.barSpinCycleTime) + 1.0) * Float64.
-                PI) / 2.0 + 0.5;
-            let destLength = (this.refreshData.maxAngle - this.refreshData.minAngle);
+                PI) / 2.0 + 0.5
+            let destLength = (this.refreshData.maxAngle - this.refreshData.minAngle)
             if (this.refreshData.barGrowingFromFront) {
                 this.refreshData.barExtraLength = distance * destLength
             } else {
-                let newLength = destLength * (1.0 - distance);
+                let newLength = destLength * (1.0 - distance)
                 this.refreshData.progress += (this.refreshData.barExtraLength - newLength)
                 this.refreshData.barExtraLength = newLength
             }
@@ -358,7 +360,7 @@ public class WaveSwipeModel {
     @Publish
     var rimWidth: Float64 = 5.0
     var barColor: Color = Color(0X5588FF)
-    var angleFlag: UInt32 = 0
+    var angleFlag: Int8 = 0
     var minAngle: Float64 = 16.0
     var maxAngle: Float64 = 270.0
     var circleRadius: Float64 = 60.0
@@ -366,7 +368,7 @@ public class WaveSwipeModel {
     var barExtraLength: Float64 = 0.0
     var targetAngle: Float64 = 0.0
     var barGrowingFromFront: Bool = true
-    var directionFlag: Float64 = 1.0
+    var directionFlag: Int8 = 1
     @Publish
     var svgPath: String = ""
     var endX: Float64 = 0.0
@@ -397,12 +399,13 @@ public class WaveSwipeModel {
         let closureRadian = 359.99 * Float64.PI / 180.0
         let closureX = this.circleRadius + (this.radius * sin(closureRadian))
         this.closureY = this.circleRadius - (this.radius * cos(closureRadian))
-        this.rimSvgPath = "M${this.startX} ${this.startY} A ${this.radius} ${this.radius}, 0, 1, ${this.directionFlag}, ${closureX} ${this.closureY}Z"
+        this.rimSvgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, 1, ${directionFlag}, ${closureX} ${closureY}Z"
+        
         if (this.isSpinning) {
             let radian = this.minAngle * Float64.PI / 180.0
             this.endX = this.circleRadius + (this.radius * sin(radian))
             this.endY = this.circleRadius - (this.radius * cos(radian))
-            this.svgPath = "M${this.startX} ${this.startY} A ${this.radius} ${this.radius}, 0, ${this.angleFlag}, ${this.directionFlag}, ${this.endX} ${this.endY}"
+            this.svgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, ${angleFlag}, ${directionFlag}, ${endX} ${endY}"
         } else {
             if (this.mTargetProgress == 1.0) {
                 this.maxAngle = 359.99
@@ -533,7 +536,7 @@ public class WaveSwipeModel {
             tempProgress = progress
         }
         if (tempProgress == this.mTargetProgress) {
-            return;
+            return
         }
         this.mTargetProgress = min(tempProgress * 360.0, 360.0)
         this.progress = this.mTargetProgress
