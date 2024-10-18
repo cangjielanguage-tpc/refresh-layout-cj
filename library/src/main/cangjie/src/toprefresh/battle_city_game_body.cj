@@ -117,24 +117,16 @@ public class AirplaneGameBody {
                     if (!isGameOver) {
                         index++
                     } else {
-                        if (timeOutBullet.isSome()) {
-                            timeOutBullet.getOrThrow().cancel()
-                            timeOutBullet = Option<Timer>.None
-                        }
-                        if (timeOutPlain.isSome()) {
-                            timeOutPlain.getOrThrow().cancel()
-                            timeOutPlain = Option<Timer>.None
-                        }
-                    }
-                } else {
-                    if (timeOutBullet.isSome()) {
-                        timeOutBullet.getOrThrow().cancel()
+                        timeOutBullet?.cancel()
                         timeOutBullet = Option<Timer>.None
-                    }
-                    if (timeOutPlain.isSome()) {
-                        timeOutPlain.getOrThrow().cancel()
+                        timeOutPlain?.cancel()
                         timeOutPlain = Option<Timer>.None
                     }
+                } else {
+                    timeOutBullet?.cancel()
+                    timeOutBullet = Option<Timer>.None
+                    timeOutPlain?.cancel()
+                    timeOutPlain = Option<Timer>.None
                 }
             }
         )
@@ -167,10 +159,8 @@ public class AirplaneGameBody {
                         getEnemyInitHeight()
                     )
                     enemyPlainList.append(temp)
-                    if (timeOutPlain.isSome()) {
-                        timeOutPlain.getOrThrow().cancel()
-                        timeOutPlain = Option<Timer>.None
-                    }
+                    timeOutPlain?.cancel()
+                    timeOutPlain = Option<Timer>.None
                 }
             }
             var i: Int64 = 0
@@ -195,10 +185,8 @@ public class AirplaneGameBody {
                         myPlainY + (myPlainSize / 2.0) - (bulletSize / 2.0)
                     )
                     bulletList.append(temp)
-                    if (timeOutBullet.isSome()) {
-                        timeOutBullet.getOrThrow().cancel()
-                        timeOutBullet = Option<Timer>.None
-                    }
+                    timeOutBullet?.cancel()
+                    timeOutBullet = Option<Timer>.None
                 }
             }
             var i: Int64 = 0
@@ -253,14 +241,10 @@ public class AirplaneGameBody {
             var centerDistance = sqrt(pow((a1 - a2), 2) + pow((b1 - b2), 2))
             if (centerDistance <= (myPlainSize / 2.0 + enemyPlainSize / 5.0)) {
                 isGameOver = true
-                if (timeOutBullet.isSome()) {
-                    timeOutBullet.getOrThrow().cancel()
-                    timeOutBullet = Option<Timer>.None
-                }
-                if (timeOutPlain.isSome()) {
-                    timeOutPlain.getOrThrow().cancel()
-                    timeOutPlain = Option<Timer>.None
-                }
+                timeOutBullet?.cancel()
+                timeOutBullet = Option<Timer>.None
+                timeOutPlain?.cancel()
+                timeOutPlain = Option<Timer>.None
                 this.tipText = this.model.textGameOver
                 enemyPlainList = ObservedArrayList<BulletModel>()
                 bulletList = ObservedArrayList<BulletModel>()
