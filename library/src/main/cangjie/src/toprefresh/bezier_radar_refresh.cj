@@ -66,10 +66,8 @@ public class BezierRadar {
     func stopDraw(): Unit {
         smartModel.refreshHeaderFinishState = true
         refreshGenerationId = 0
-        if (drawTimer != Option<Timer>.None) {
-            drawTimer.getOrThrow().cancel()
-            drawTimer = Option<Timer>.None
-        }
+        drawTimer?.cancel()
+        drawTimer = Option<Timer>.None
     }
 
     func initConfig(): Unit {
@@ -225,9 +223,21 @@ public class BezierRadarModel {
     let pointNumber: Int64 = 7
 
     func initData(): BezierRadarModel {
-        mDotRadius = vp2px(Length(7.0, unitType: LengthType.vp)).getOrThrow().value
-        mRadarRadius = vp2px(Length(20.0, unitType: LengthType.vp)).getOrThrow().value
-        mRadarCircle = vp2px(Length(7.0, unitType: LengthType.vp)).getOrThrow().value
+        mDotRadius = if (let Some(v) <- vp2px(Length(7.0, unitType: LengthType.vp))) {
+        	v.value
+        } else {
+        	0.0
+        }
+        mRadarRadius = if (let Some(v) <- vp2px(Length(20.0, unitType: LengthType.vp))) {
+        	v.value
+        } else {
+        	0.0
+        }
+        mRadarCircle = if (let Some(v) <- vp2px(Length(7.0, unitType: LengthType.vp))) {
+        	v.value
+        } else {
+        	0.0
+        }
         mRadarScale = 1.0
         waveArray.concat(Array<Float64>(20, item: 0.0))
         return this
@@ -238,18 +248,42 @@ public class BezierRadarModel {
             canvas.clearRect(0, 0, mWidth, mHeight)
             canvas.beginPath()
             canvas.moveTo(0, 0)
-            canvas.lineTo(0.0, px2vp(Length(mWaveTop, unitType: LengthType.px)).getOrThrow().value)
+            canvas.lineTo(0.0, if (let Some(v) <- px2vp(Length(mWaveTop, unitType: LengthType.px))) {
+                v.value
+            } else {
+                0.0
+            })
 
             var cpx = 0.0
-            var cpy = px2vp(Length((mWaveTop + mWaveHeight), unitType: LengthType.px)).getOrThrow().value
+            var cpy = if (let Some(v) <- px2vp(Length((mWaveTop + mWaveHeight), unitType: LengthType.px))) {
+                v.value
+            } else {
+                0.0
+            }
 
-            var x = px2vp(Length(width, unitType: LengthType.px)).getOrThrow().value
-            var y = px2vp(Length(mWaveTop, unitType: LengthType.px)).getOrThrow().value
+            var x = if (let Some(v) <- px2vp(Length(width, unitType: LengthType.px))) {
+                v.value
+            } else {
+                0.0
+            }
+            var y = if (let Some(v) <- px2vp(Length(mWaveTop, unitType: LengthType.px))) {
+                v.value
+            } else {
+                0.0
+            }
 
             if (mWaveOffsetX >= 0.0) {
-                cpx = px2vp(Length(mWaveOffsetX, unitType: LengthType.px)).getOrThrow().value
+                cpx = if (let Some(v) <- px2vp(Length(mWaveOffsetX, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                }
             } else {
-                cpx = px2vp(Length((width / 2), unitType: LengthType.px)).getOrThrow().value
+                cpx = if (let Some(v) <- px2vp(Length((width / 2), unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                }
             }
             canvas.quadraticCurveTo(cpx, cpy, x, y)
 
@@ -291,9 +325,23 @@ public class BezierRadarModel {
                     var endAngle: Float64 = Float64.PI * 2.0
 
                     canvas.beginPath()
-                    canvas.arc(px2vp(Length(x, unitType: LengthType.px)).getOrThrow().value,
-                        px2vp(Length(y, unitType: LengthType.px)).getOrThrow().value,
-                        px2vp(Length(radius, unitType: LengthType.px)).getOrThrow().value, startAngle, endAngle)
+                    canvas.arc(
+                        if (let Some(v) <- px2vp(Length(x, unitType: LengthType.px))) {
+                            v.value
+                        } else {
+                            0.0
+                        },
+                        if (let Some(v) <- px2vp(Length(y, unitType: LengthType.px))) {
+                            v.value
+                        } else {
+                            0.0
+                        },
+                        if (let Some(v) <- px2vp(Length(radius, unitType: LengthType.px))) {
+                            v.value
+                        } else {
+                            0.0
+                        },
+                        startAngle, endAngle)
                     canvas.fill()
                 }
             }
@@ -307,34 +355,95 @@ public class BezierRadarModel {
             canvas.fillStyle(mAccentColor)
             canvas.strokeStyle(mAccentColor)
             canvas.beginPath()
-            canvas.arc(px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(Float64(height) / location, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(radius, unitType: LengthType.px)).getOrThrow().value, 0.0, Float64.PI * 2.0)
+            canvas.arc(
+                if (let Some(v) <- px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(Float64(height) / location, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(radius, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                0.0, Float64.PI * 2.0)
             canvas.fill()
             canvas.beginPath()
-            canvas.arc(px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(Float64(height) / location, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(radius + circle, unitType: LengthType.px)).getOrThrow().value, 0.0, Float64.PI * 2.0)
+            canvas.arc(
+                if (let Some(v) <- px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(Float64(height) / location, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(radius + circle, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                0.0, Float64.PI * 2.0)
             canvas.stroke()
             canvas.strokeStyle(mRadarFillColor)
             canvas.fillStyle(mRadarFillColor)
             canvas.beginPath()
             canvas.arc(
-                px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(Float64(height) / location, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(radius, unitType: LengthType.px)).getOrThrow().value,
+                if (let Some(v) <- px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(Float64(height) / location, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(radius, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
                 (-90.0) * Float64.PI / 180.0,
                 (-90.0 + mRadarAngle) * Float64.PI / 180.0
             )
-            canvas.lineTo(px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(Float64(height) / location, unitType: LengthType.px)).getOrThrow().value)
+            canvas.lineTo(
+                if (let Some(v) <- px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(Float64(height) / location, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                })
             canvas.fill()
             radius = radius + circle
             canvas.beginPath()
             canvas.arc(
-                px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(Float64(height) / location, unitType: LengthType.px)).getOrThrow().value,
-                px2vp(Length(radius, unitType: LengthType.px)).getOrThrow().value,
+                if (let Some(v) <- px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(Float64(height) / location, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
+                if (let Some(v) <- px2vp(Length(radius, unitType: LengthType.px))) {
+                    v.value
+                } else {
+                    0.0
+                },
                 (-90.0) * Float64.PI / 180.0,
                 (-90.0 + mRadarAngle) * Float64.PI / 180.0
             )
@@ -348,9 +457,21 @@ public class BezierRadarModel {
                 canvas.fillStyle(mAccentColor)
                 canvas.beginPath()
                 canvas.arc(
-                    px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px)).getOrThrow().value,
-                    px2vp(Length(Float64(height) / location, unitType: LengthType.px)).getOrThrow().value,
-                    px2vp(Length(mRippleRadius, unitType: LengthType.px)).getOrThrow().value,
+                    if (let Some(v) <- px2vp(Length(Float64(width) / 2.0, unitType: LengthType.px))) {
+                        v.value
+                    } else {
+                        0.0
+                    },
+                    if (let Some(v) <- px2vp(Length(Float64(height) / location, unitType: LengthType.px))) {
+                        v.value
+                    } else {
+                        0.0
+                    },
+                    if (let Some(v) <- px2vp(Length(mRippleRadius, unitType: LengthType.px))) {
+                        v.value
+                    } else {
+                        0.0
+                    },
                     Float64.PI - (Float64.PI / 7.0),
                     Float64.PI * 2.0 + Float64.PI / 7.0
                 )

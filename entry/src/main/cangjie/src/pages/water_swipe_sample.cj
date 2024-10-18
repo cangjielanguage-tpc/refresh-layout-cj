@@ -10,33 +10,33 @@ import smartrefresh.toprefresh.*
 @Component
 class WaterSwipeSample {
     @State
-    var model: SmartRefreshModel = SmartRefreshModel()
+    var smartModel: SmartRefreshModel = SmartRefreshModel().setBackgroundShadowColor(Color.WHITE)
     let arr: Array<String> = ['默认主题', '橙色主题', '红色主题', '绿色主题', '蓝色主题', '默认主题', '橙色主题',
         '红色主题', '绿色主题', '蓝色主题']
 
     func pickColor(SelectColorParam: String): Unit {
         PromptAction.showToast(message: SelectColorParam)
-        model.setBackgroundShadowColor(Color.WHITE)
+        smartModel.setBackgroundShadowColor(Color.WHITE)
         if (SelectColorParam == this.arr[0]) {
-            this.model.setBackgroundColor(Color.BLACK)
+            this.smartModel.setBackgroundColor(Color.BLACK)
         }
         if (SelectColorParam == this.arr[1]) {
-            this.model.setBackgroundColor(Color(0xFFA500))
+            this.smartModel.setBackgroundColor(Color(0xFFA500))
         }
         if (SelectColorParam == this.arr[2]) {
-            this.model.setBackgroundColor(Color.RED)
+            this.smartModel.setBackgroundColor(Color.RED)
         }
         if (SelectColorParam == this.arr[3]) {
-            this.model.setBackgroundColor(Color.GREEN)
+            this.smartModel.setBackgroundColor(Color.GREEN)
         }
         if (SelectColorParam == this.arr[4]) {
-            this.model.setBackgroundColor(Color.BLUE)
+            this.smartModel.setBackgroundColor(Color.BLUE)
         }
     }
 
     @Builder
     func testHeader() {
-        WaterSwipe(model: model, pullRefreshImage: @r(app.media.ic_loading))
+        WaterSwipe(model: smartModel, pullRefreshImage: @r(app.media.ic_loading))
     }
 
     @Builder
@@ -67,7 +67,7 @@ class WaterSwipeSample {
 
     func build() {
         Column() {
-            SmartRefresh(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
+            SmartRefresh(model: smartModel, header: testHeader, mainContent: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
     }
 }
