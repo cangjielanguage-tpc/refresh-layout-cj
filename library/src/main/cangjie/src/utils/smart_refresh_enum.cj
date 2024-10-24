@@ -84,3 +84,26 @@ public enum SpinnerStyleEnum {
         return !(this == that)
     }
 }
+
+public enum StoreHouseDemandEnum {
+    | DEMAND_C
+    | DEMAND_I
+    | DEMAND_T
+    | DEMAND_N
+    | DEMAND_E
+
+    public operator func ==(that: StoreHouseDemandEnum): Bool {
+        match ((this, that)) {
+            case (DEMAND_C, DEMAND_C) => true
+            case (DEMAND_I, DEMAND_I) => true
+            case (DEMAND_T, DEMAND_T) => true
+            case (DEMAND_N, DEMAND_N) => true
+            case (DEMAND_E, DEMAND_E) => true
+            case _ => false
+        }
+    }
+
+    public operator func !=(that: StoreHouseDemandEnum): Bool {
+        return !(this == that)
+    }
+}
