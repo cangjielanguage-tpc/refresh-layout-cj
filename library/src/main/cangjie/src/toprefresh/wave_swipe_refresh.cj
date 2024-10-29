@@ -236,8 +236,8 @@ public class WaveSwipe {
     }
 
     protected override func aboutToAppear() {
-        this.model.setInitHeaderHeight(200.0)
-        this.model.setHeaderHeight(200.0)
+//        this.model.setInitHeaderHeight(200.0)
+//        this.model.setHeaderHeight(200.0)
         this.refreshData.setBarColor(Color.BLACK).setCircleRadius(50.0).initDate()
         this.model.setRefreshHeaderCallback({=> this.dropMoveDraw()})
         if (this.model.initRefreshing) {
@@ -251,27 +251,27 @@ public class WaveSwipe {
             if (model.refreshState == 1) {
                 Stack(Alignment.Center) {
                     Path()
-                        .width(100.percent).height(100.percent).strokeWidth(2).stroke(Color.BLUE).commands(
-                        this.pathCmd).fill(Color.BLUE)
+                        .width(100.percent).height(100.percent).strokeWidth(2).stroke(model.backgroundColor).commands(
+                        this.pathCmd).fill(model.backgroundColor)
                 }
             } else if (model.refreshState == 2) {
                 if (this.dragUpFlag) {
                     Stack() {
                         Path()
-                            .width(100.percent).height(100.percent).strokeWidth(2).stroke(Color.BLUE).commands(
-                            this.pathCmd).fill(Color.BLUE).antiAlias(true)
+                            .width(100.percent).height(100.percent).strokeWidth(2).stroke(model.backgroundColor).commands(
+                            this.pathCmd).fill(model.backgroundColor).antiAlias(true)
                         Path().commands(this.dragPathCmd).width(100.percent).height(100.percent).strokeWidth(3).fill(
-                            Color.TRANSPARENT).stroke(Color.WHITE)
+                            model.backgroundColor).stroke(Color.WHITE)
                     }
                 } else {
                     Stack() {
                         Path()
-                            .strokeWidth(2).stroke(Color.BLUE).commands("M70 70 A 70 70 0 1 1 70 69.9")
-                            .width(100.percent).height(100.percent).fill(Color.BLUE).margin(
+                            .strokeWidth(2).stroke(model.backgroundColor).commands("M70 70 A 70 70 0 1 1 70 69.9")
+                            .width(100.percent).height(100.percent).fill(model.backgroundColor).margin(
                             left: px2vp(Int64(screenWidth).px).getOrThrow().value, top: getTopMarginValue1())
                         Path()
                             .strokeWidth(3).stroke(Color.WHITE).commands(refreshData.svgPath).fill(
-                            Color.TRANSPARENT).width(100.percent).height(100.percent).margin(
+                            model.backgroundColor).width(100.percent).height(100.percent).margin(
                             left: px2vp(Int64(this.screenWidth - 140).px).getOrThrow().value + 10.0,
                             top: getTopMarginValue2())
                     }
