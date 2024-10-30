@@ -191,13 +191,13 @@ public class WaterSwipe {
                 Stack(Alignment.Center) {
                         Stack(Alignment.Center) {
                             Path().width(100.percent).height(this.model.headerHeight).commands(this.bottomWaterCmd).fill(
-                                Color.GRAY)
+                                model.backgroundColor)
                             Path().width(100.percent).height(this.model.headerHeight).commands(this.middleWaterCmd).fill(
-                                Color.GRAY)
+                                model.backgroundColor)
                             Path().width(100.percent).height(this.model.headerHeight).commands(this.waterTopPathCmd).
-                                fill(Color.GRAY)
+                                fill(model.backgroundColor)
                             Path().width(100.percent).height(this.model.headerHeight).commands(this.dragPathCmd).
-                                strokeWidth(3).fill(Color.GRAY).stroke(Color.WHITE).margin(top: 0.0,
+                                strokeWidth(3).fill(model.backgroundColor).stroke(Color.WHITE).margin(top: 0.0,
                                 left: 0.0)
                         }
                 }.width(100.percent).height(100.percent)
@@ -206,7 +206,7 @@ public class WaterSwipe {
                     Text(model.refreshHeaderRefreshFinish).fontSize(40).visibility(Visibility.None)
                 }.alignItems(VerticalAlign.Center)
             }
-        }.width(100.percent).height(100.percent)
+        }.width(100.percent).height(100.percent).backgroundColor(model.backgroundShadowColor)
     }
 }
 
