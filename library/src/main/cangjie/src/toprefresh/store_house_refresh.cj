@@ -145,7 +145,7 @@ public class StoreHouse {
                         ForEach(
                             storeHouseModel.pathValueArray,
                             itemGeneratorFunc: {
-                                item: String, index: Int64 => Path().commands(item).stroke(Color.RED).strokeWidth(3)
+                                item: String, index: Int64 => Path().commands(item).stroke(smartModel.textColor).strokeWidth(3)
                             }
                         )
                         Path().commands(whiteIndexCommandStr).stroke(Color.WHITE).strokeWidth(3)
@@ -158,7 +158,7 @@ public class StoreHouse {
                         ForEach(
                             storeHouseModel.pathValueArray,
                             itemGeneratorFunc: {
-                                item: String, index: Int64 => Path().commands(item).stroke(Color.RED).strokeWidth(3).
+                                item: String, index: Int64 => Path().commands(item).stroke(Color.GRAY).strokeWidth(3).
                                     rotate(x: 0.0, y: 0.0, z: 1.0, angle: getRotateAngle(index),
                                     centerX: Length(10, unitType: LengthType.percent),
                                     centerY: Length(10, unitType: LengthType.percent)).translate(x: 0.0,
@@ -168,7 +168,7 @@ public class StoreHouse {
                     }
                 }
             }.margin(top: storeHouseModel.margin)
-        }.width(100.percent).height(100.percent)//.backgroundColor(storeHouseModel.backgroundColor)
+        }.width(100.percent).height(100.percent).backgroundColor(smartModel.color)
     }
 
     private func getRotateAngle(item: Int64): Float32 {
