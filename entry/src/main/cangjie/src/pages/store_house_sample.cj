@@ -16,7 +16,7 @@ public class StoreHouseSample {
     var model: SmartRefreshForStoreHouseModel = SmartRefreshForStoreHouseModel()
 
     var arr: Array<String> = ["显示英文信息", "显示中文信息", "显示图标", "显示数字", '显示商标', '红色主题', '绿色主题',
-        '蓝色主题', '橙色主题']
+        '蓝色主题', '字体蓝色主题', '字体绿色主题']
     var arrColor: Array<Color> = [Color.GRAY, Color.GRAY, Color.GRAY, Color.GRAY, Color.GRAY, Color.RED,
         Color.GREEN, Color.BLUE, Color(0xFFA500)]
 
@@ -40,9 +40,15 @@ public class StoreHouseSample {
             model.setDemand(StoreHouseDemandEnum.DEMAND_T)
 
         } else if (selectColor == this.arr[5].trimRight(" ")) {
-
-        } else {
-
+            model.setColor(Color.RED)
+        } else if (selectColor == this.arr[6].trimRight(" ")) {
+            model.setColor(Color.GREEN)
+        } else if (selectColor == this.arr[7].trimRight(" ")) {
+            model.setColor(Color.BLUE)
+        }else if (selectColor == this.arr[8].trimRight(" ")) {
+            model.setTextColor(Color.BLUE)
+        }else if (selectColor == this.arr[9].trimRight(" ")) {
+            model.setTextColor(Color.GREEN)
         }
     }
 
@@ -81,6 +87,6 @@ public class StoreHouseSample {
     func build() {
         Column() {
             SmartRefreshForStoreHouse(smartModel: model, header: testHeader, mainContent: testMain, footer: testFooter)
-        }.backgroundColor(0xdddddd)
+        }.backgroundColor(Color(0xffffff))
     }
 }

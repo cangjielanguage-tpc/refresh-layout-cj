@@ -345,6 +345,8 @@ public class SmartRefreshForStoreHouseModel {
     var textColor: Color = Color.RED
     @Publish
     var backgroundShadowColor: Color = Color.GRAY
+    @Publish
+    var color: Color = Color.GRAY
 
     @Publish
     var headerHeight: Float64 = 10.0 // 实际头部高度
@@ -467,12 +469,12 @@ public class SmartRefreshForStoreHouseModel {
         return refreshState
     }
 
-    func setColor(color: Color): SmartRefreshForStoreHouseModel {
+    public func setTextColor(color: Color): SmartRefreshForStoreHouseModel {
         this.textColor = color
         return this
     }
 
-    func getColor(): Color {
+    func getTextColor(): Color {
         return textColor
     }
 
@@ -587,5 +589,14 @@ public class SmartRefreshForStoreHouseModel {
 
     func getBackgroundShadowColor(): Color {
         return backgroundShadowColor
+    }
+
+    public func setColor(color: Color): SmartRefreshForStoreHouseModel {
+        this.color = color
+        return this
+    }
+
+    public func getColor(): Color {
+        return color
     }
 }

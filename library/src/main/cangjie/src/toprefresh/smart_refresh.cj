@@ -1650,7 +1650,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshModel {
+    public func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshModel {
         this.initHeaderHeight = initHeaderHeight
         return this
     }
