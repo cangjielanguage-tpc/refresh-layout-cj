@@ -9,6 +9,7 @@ internal import ohos.state_manage.*
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
 import std.time.*
+import smartrefresh.bottomrefresh.*
 
 /**
  * Created on 2024/8/22
@@ -77,6 +78,9 @@ class MaterialRefreshSample {
 
     @Builder
     func testFooter() {
+        Column() {
+            MaterialBottom(model: model)
+        }.width(100.percent).padding(20.lpx)
     }
 
     func build() {
