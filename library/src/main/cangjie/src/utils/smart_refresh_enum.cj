@@ -107,3 +107,22 @@ public enum StoreHouseDemandEnum {
         return !(this == that)
     }
 }
+
+public enum ClassicsSpinnerStyleEnum {
+    | TRANSLATE
+    | SCALE
+    | FIXEDBEHIND
+
+    public operator func ==(that: ClassicsSpinnerStyleEnum): Bool {
+        match ((this, that)) {
+            case (TRANSLATE, TRANSLATE) => true
+            case (SCALE, SCALE) => true
+            case (FIXEDBEHIND, FIXEDBEHIND) => true
+            case _ => false
+        }
+    }
+
+    public operator func !=(that: ClassicsSpinnerStyleEnum): Bool {
+        return !(this == that)
+    }
+}
