@@ -5,8 +5,7 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
-internal import ohos.prompt_action.*
-internal import cj_res_entry.app
+import smartrefresh.bottomrefresh.*
 import std.time.*
 
 @Entry
@@ -32,10 +31,10 @@ public class DropBoxSample {
     var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
     var boxColor: Array<Color> = [Color(0xff6ea9ff), Color(0xff6ea9ff)]
     var alignItems: ItemAlign = ItemAlign.Auto
-
+    var index: Int64 = 0
     protected open func aboutToAppear() {
         model.setBackgroundColor(Color(0xff283645)).setRefreshDuration(7000 * Duration.millisecond)
-        alignItems = ItemAlign.Auto
+        index++
     }
 
     @Builder
@@ -52,7 +51,7 @@ public class DropBoxSample {
                 Text("${theme[i % theme.size].text}").fontSize(30)
                 Text("${theme[i % theme.size].label}").fontSize(20).fontColor(Color.GRAY)
             }
-            .alignItems(HorizontalAlign.Start).margin(101.px)
+            .alignItems(HorizontalAlign.Start).margin(10.lpx)
         }
         .onClick({evt =>
             boxColor = theme[i % theme.size].boxColor
@@ -89,9 +88,9 @@ public class DropBoxSample {
 
     @Builder
     func dropBoxFooter() {
-//        Column() {
-//            DropBoxBottomRefresh(model: model,boxColor: boxColor)
-//        }.width(100.percent).padding(100.percent)
+        Column() {
+            DropBoxBottomRefresh(model: model, boxColor: boxColor)
+        }.width(100.percent).padding(20.lpx)
     }
 
     func build() {
