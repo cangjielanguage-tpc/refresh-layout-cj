@@ -377,7 +377,7 @@ public class SmartRefreshForDropBox {
                 modelDropBox.refreshState = RefreshStateEnum.TO_REFRESH
             }
             if (modelDropBox.refreshState == RefreshStateEnum.REFRESHING && dragOffsetY > 0.0) {
-                footerHeight = modelDropBox.initFooterHeight + pow(dragOffsetY, this.modelDropBox.dragRate)
+                footerHeight = modelDropBox.initFooterHeight + pow(dragOffsetY, modelDropBox.dragRate)
                 modelDropBox.footerHeight = footerHeight
             }
         }
@@ -385,7 +385,7 @@ public class SmartRefreshForDropBox {
 
     func dragUpDirection_UP(downYOffsetParam: Float64) {
         if (modelDropBox.refreshState != RefreshStateEnum.NONE) {
-            if (this.modelDropBox.refreshState == RefreshStateEnum.TO_REFRESH) {
+            if (modelDropBox.refreshState == RefreshStateEnum.TO_REFRESH) {
                 if (downYOffsetParam <= (modelDropBox.initFooterHeight * modelDropBox.footerTriggerRate)) { //未下滑到指定位置则不刷新
                     footerIsVisibleLoadMore = false //小于尾部固定高度时，则隐藏尾部
                     refreshClose(RefreshLocationEnum.HEAD)
@@ -452,8 +452,8 @@ public class SmartRefreshForDropBox {
 public class SmartRefreshForDropBoxModel {
     var scroller: Scroller = Scroller()
     @Publish
-    var headerHeight: Float64 = 10.0
-    var initHeaderHeight: Float64 = 200.0
+    public var headerHeight: Float64 = 10.0
+    public var initHeaderHeight: Float64 = 200.0
 
     var downY: Float64 = 0.0
     var currentMouseX: Float64 = 0.0 //获取下拉中鼠标的X轴坐标
@@ -464,7 +464,7 @@ public class SmartRefreshForDropBoxModel {
     var refreshInterval: Float64 = 0.0
     var initRefreshing: Bool = true
     var latestYOffset: Float64 = 0.0
-    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE
+    public var refreshState: RefreshStateEnum = RefreshStateEnum.NONE
     var zHeaderIndex: Int32 = 2 //首部zIndex
     var zMainIndex: Int32 = 2
     var zFooterIndex: Int32 = 2
@@ -499,7 +499,7 @@ public class SmartRefreshForDropBoxModel {
     var drawableMarginRight: Float64 = 130.0
     var timeShowState: Bool = true
     var headerRefreshId: ?Timer = Option<Timer>.None
-    var bottomRefreshId: ?Timer = Option<Timer>.None
+    public var bottomRefreshId: ?Timer = Option<Timer>.None
     var backgroundShadowColor: Color = Color.GRAY
     var refreshHeaderPullDown: String = "下拉刷新"
     var refreshHeaderRelease: String = "释放刷新"
@@ -514,8 +514,8 @@ public class SmartRefreshForDropBoxModel {
 
     var progressBackgroundColorSchemeResource: Array<Color> = [Color.BLUE, Color.RED, Color.GREEN]
 
-    var footerHeight: Float64 = 210.0 //实际头部高度
-    var initFooterHeight: Float64 = 210.0
+    public var footerHeight: Float64 = 210.0 //实际头部高度
+    public var initFooterHeight: Float64 = 210.0
     var firstArriveBottomEdgeOffsetY: Float64 = 0.0
     var dragArriveBottomEdgeState: Bool = true
     var dragDirection: Bool = true //true：下拉  false上拉
@@ -553,126 +553,126 @@ public class SmartRefreshForDropBoxModel {
     var headerIsRefresh: Bool = true
     var footerIsRefresh: Bool = true
 
-    public func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshForDropBoxModel {
+    func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshForDropBoxModel {
         this.enableScrollContentWhenLoaded = enableScrollContentWhenLoaded
         return this
     }
 
-    public func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): SmartRefreshForDropBoxModel {
+    func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): SmartRefreshForDropBoxModel {
         this.refreshFinishStopDuration = refreshFinishStopDuration
         return this
     }
 
-    public func getRefreshFinishStopDuration(): Duration {
+    func getRefreshFinishStopDuration(): Duration {
         return this.refreshFinishStopDuration
     }
 
-    public func setHeaderTriggerRate(headerTriggerRate: Float64): SmartRefreshForDropBoxModel {
+    func setHeaderTriggerRate(headerTriggerRate: Float64): SmartRefreshForDropBoxModel {
         this.headerTriggerRate = headerTriggerRate
         return this
     }
 
-    public func setFooterTriggerRate(footerTriggerRate: Float64): SmartRefreshForDropBoxModel {
+    func setFooterTriggerRate(footerTriggerRate: Float64): SmartRefreshForDropBoxModel {
         this.footerTriggerRate = footerTriggerRate
         return this
     }
 
-    public func setClassicsBottomAccentColor(classicsBottomAccentColor: Color): SmartRefreshForDropBoxModel {
+    func setClassicsBottomAccentColor(classicsBottomAccentColor: Color): SmartRefreshForDropBoxModel {
         this.classicsBottomAccentColor = classicsBottomAccentColor
         return this
     }
 
-    public func getClassicsBottomAccentColor(): Color {
+    func getClassicsBottomAccentColor(): Color {
         return this.classicsBottomAccentColor
     }
 
-    public func setClassicsBottomSpinnerStyle(classicsBottomSpinnerStyle: ClassicsSpinnerStyleEnum): SmartRefreshForDropBoxModel {
+    func setClassicsBottomSpinnerStyle(classicsBottomSpinnerStyle: ClassicsSpinnerStyleEnum): SmartRefreshForDropBoxModel {
         this.classicsBottomSpinnerStyle = classicsBottomSpinnerStyle
         return this
     }
 
-    public func setClassicsBottomDrawableArrow(classicsBottomDrawableArrow: Bool): SmartRefreshForDropBoxModel {
+    func setClassicsBottomDrawableArrow(classicsBottomDrawableArrow: Bool): SmartRefreshForDropBoxModel {
         this.classicsBottomDrawableArrow = classicsBottomDrawableArrow
         return this
     }
 
-    public func getClassicsBottomDrawableArrow(): Bool {
+    func getClassicsBottomDrawableArrow(): Bool {
         return this.classicsBottomDrawableArrow
     }
 
-    public func setClassicsBottomDrawableSize(classicsBottomDrawableSize: Float64): SmartRefreshForDropBoxModel {
+    func setClassicsBottomDrawableSize(classicsBottomDrawableSize: Float64): SmartRefreshForDropBoxModel {
         this.classicsBottomDrawableSize = classicsBottomDrawableSize
         return this
     }
 
-    public func setClassicsBottomDrawableArrowSize(classicsBottomDrawableArrowSize: Float64): SmartRefreshForDropBoxModel {
+    func setClassicsBottomDrawableArrowSize(classicsBottomDrawableArrowSize: Float64): SmartRefreshForDropBoxModel {
         this.classicsBottomDrawableArrowSize = classicsBottomDrawableArrowSize
         return this
     }
 
-    public func setClassicsBottomDrawableMarginRight(classicsBottomDrawableMarginRight: Float64): SmartRefreshForDropBoxModel {
+    func setClassicsBottomDrawableMarginRight(classicsBottomDrawableMarginRight: Float64): SmartRefreshForDropBoxModel {
         this.classicsBottomDrawableMarginRight = classicsBottomDrawableMarginRight
         return this
     }
 
-    public func setRefreshFooterPullDown(classicsBottomRefreshPullDown: String): SmartRefreshForDropBoxModel {
+    func setRefreshFooterPullDown(classicsBottomRefreshPullDown: String): SmartRefreshForDropBoxModel {
         this.classicsBottomRefreshPullDown = classicsBottomRefreshPullDown
         return this
     }
 
-    public func setRefreshFooterRelease(classicsBottomRefreshRelease: String): SmartRefreshForDropBoxModel {
+    func setRefreshFooterRelease(classicsBottomRefreshRelease: String): SmartRefreshForDropBoxModel {
         this.classicsBottomRefreshRelease = classicsBottomRefreshRelease
         return this
     }
 
-    public func setRefreshFooterRefreshing(classicsBottomRefreshRefreshing: String): SmartRefreshForDropBoxModel {
+    func setRefreshFooterRefreshing(classicsBottomRefreshRefreshing: String): SmartRefreshForDropBoxModel {
         this.classicsBottomRefreshRefreshing = classicsBottomRefreshRefreshing
         return this
     }
 
-    public func setFefreshFooterFailed(classicsBottomRefreshFailed: String): SmartRefreshForDropBoxModel {
+    func setFefreshFooterFailed(classicsBottomRefreshFailed: String): SmartRefreshForDropBoxModel {
         this.classicsBottomRefreshFailed = classicsBottomRefreshFailed
         return this
     }
 
-    public func setFooterTextSizeTitle(classicsBottomTextSizeTitle: Float64): SmartRefreshForDropBoxModel {
+    func setFooterTextSizeTitle(classicsBottomTextSizeTitle: Float64): SmartRefreshForDropBoxModel {
         this.classicsBottomTextSizeTitle = classicsBottomTextSizeTitle
         return this
     }
 
-    public func setFooterTextSizeTime(classicsBottomTextSizeTime: Float64): SmartRefreshForDropBoxModel {
+    func setFooterTextSizeTime(classicsBottomTextSizeTime: Float64): SmartRefreshForDropBoxModel {
         this.classicsBottomTextSizeTime = classicsBottomTextSizeTime
         return this
     }
 
-    public func setEnableLoadMoreWhenContentNotFull(enableLoadMoreWhenContentNotFull: Bool): SmartRefreshForDropBoxModel {
+    func setEnableLoadMoreWhenContentNotFull(enableLoadMoreWhenContentNotFull: Bool): SmartRefreshForDropBoxModel {
         this.enableLoadMoreWhenContentNotFull = enableLoadMoreWhenContentNotFull
         return this
     }
 
-    public func getEnableLoadMoreWhenContentNotFull(): Bool {
+    func getEnableLoadMoreWhenContentNotFull(): Bool {
         return this.enableLoadMoreWhenContentNotFull
     }
 
-    public func setDisableContentWhenRefresh(disableContentWhenRefresh: Bool): SmartRefreshForDropBoxModel {
+    func setDisableContentWhenRefresh(disableContentWhenRefresh: Bool): SmartRefreshForDropBoxModel {
         this.disableContentWhenRefresh = disableContentWhenRefresh
         return this
     }
 
-    public func getDisableContentWhenRefresh(): Bool {
+    func getDisableContentWhenRefresh(): Bool {
         return this.disableContentWhenRefresh
     }
 
-    public func setDisableContentWhenLoading(disableContentWhenLoading: Bool): SmartRefreshForDropBoxModel {
+    func setDisableContentWhenLoading(disableContentWhenLoading: Bool): SmartRefreshForDropBoxModel {
         this.disableContentWhenLoading = disableContentWhenLoading
         return this
     }
 
-    public func getDisableContentWhenLoading(): Bool {
+    func getDisableContentWhenLoading(): Bool {
         return this.disableContentWhenLoading
     }
 
-    public func setDrawableArrowSize(drawableArrowSize: Float64): SmartRefreshForDropBoxModel {
+    func setDrawableArrowSize(drawableArrowSize: Float64): SmartRefreshForDropBoxModel {
         if (this.drawableSize < this.drawableArrowSize) {
             this.drawableArrowSize = this.drawableSize
         } else {
@@ -681,108 +681,108 @@ public class SmartRefreshForDropBoxModel {
         return this
     }
 
-    public func setDrawableSize(drawableSize: Float64): SmartRefreshForDropBoxModel {
+    func setDrawableSize(drawableSize: Float64): SmartRefreshForDropBoxModel {
         this.drawableSize = drawableSize
         return this
     }
 
-    public func setDrawableArrow(drawableArrow: Bool): SmartRefreshForDropBoxModel {
+    func setDrawableArrow(drawableArrow: Bool): SmartRefreshForDropBoxModel {
         this.drawableArrow = drawableArrow
         return this
     }
 
-    public func getDrawableArrow(): Bool {
+    func getDrawableArrow(): Bool {
         return this.drawableArrow
     }
 
-    public func setDrawableProgress(drawableProgress: Bool): SmartRefreshForDropBoxModel {
+    func setDrawableProgress(drawableProgress: Bool): SmartRefreshForDropBoxModel {
         this.drawableProgress = drawableProgress
         return this
     }
 
-    public func getDrawableProgress(): Bool {
+    func getDrawableProgress(): Bool {
         return this.drawableProgress
     }
 
-    public func setDrawableProgressSize(drawableProgressSize: Float64): SmartRefreshForDropBoxModel {
+    func setDrawableProgressSize(drawableProgressSize: Float64): SmartRefreshForDropBoxModel {
         this.drawableProgressSize = drawableProgressSize
         return this
     }
 
-    public func setClassicsSpinnerStyle(classicsSpinnerStyle: ClassicsSpinnerStyleEnum): SmartRefreshForDropBoxModel {
+    func setClassicsSpinnerStyle(classicsSpinnerStyle: ClassicsSpinnerStyleEnum): SmartRefreshForDropBoxModel {
         this.classicsSpinnerStyle = classicsSpinnerStyle
         return this
     }
 
-    public func setDrawableMarginRight(drawableMarginRight: Float64): SmartRefreshForDropBoxModel {
+    func setDrawableMarginRight(drawableMarginRight: Float64): SmartRefreshForDropBoxModel {
         this.drawableMarginRight = drawableMarginRight
         return this
     }
 
-    public func getDrawableMarginRight(): Float64 {
+    func getDrawableMarginRight(): Float64 {
         return this.drawableMarginRight
     }
 
-    public func setAccentColor(accentColor: Color): SmartRefreshForDropBoxModel {
+    func setAccentColor(accentColor: Color): SmartRefreshForDropBoxModel {
         this.accentColor = accentColor
         return this
     }
 
-    public func getAccentColor(): Color {
+    func getAccentColor(): Color {
         return this.accentColor
     }
 
-    public func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshForDropBoxModel {
+    func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshForDropBoxModel {
         this.progressBackgroundColorSchemeResource = resource
         return this
     }
 
-    public func setTextColor(textColor: Color): SmartRefreshForDropBoxModel {
+    func setTextColor(textColor: Color): SmartRefreshForDropBoxModel {
         this.textColor = textColor
         return this
     }
 
-    public func setTextTimeMarginTop(textTimeMarginTop: Float64): SmartRefreshForDropBoxModel {
+    func setTextTimeMarginTop(textTimeMarginTop: Float64): SmartRefreshForDropBoxModel {
         this.textTimeMarginTop = textTimeMarginTop
         return this
     }
 
-    public func setTextSizeTitle(textSizeTitle: Float64): SmartRefreshForDropBoxModel {
+    func setTextSizeTitle(textSizeTitle: Float64): SmartRefreshForDropBoxModel {
         this.textSizeTitle = textSizeTitle
         return this
     }
 
-    public func setTextSizeTime(textSizeTime: Float64): SmartRefreshForDropBoxModel {
+    func setTextSizeTime(textSizeTime: Float64): SmartRefreshForDropBoxModel {
         this.textSizeTime = textSizeTime
         return this
     }
 
-    public func setRefreshHeaderRelease(refreshHeaderRelease: String): SmartRefreshForDropBoxModel {
+    func setRefreshHeaderRelease(refreshHeaderRelease: String): SmartRefreshForDropBoxModel {
         this.refreshHeaderRelease = refreshHeaderRelease
         return this
     }
 
-    public func setRefreshHeaderPullDown(refreshHeaderPullDown: String): SmartRefreshForDropBoxModel {
+    func setRefreshHeaderPullDown(refreshHeaderPullDown: String): SmartRefreshForDropBoxModel {
         this.refreshHeaderPullDown = refreshHeaderPullDown
         return this
     }
 
-    public func setRefreshHeaderRefreshing(refreshHeaderRefreshing: String): SmartRefreshForDropBoxModel {
+    func setRefreshHeaderRefreshing(refreshHeaderRefreshing: String): SmartRefreshForDropBoxModel {
         this.refreshHeaderRefreshing = refreshHeaderRefreshing
         return this
     }
 
-    public func setRefreshHeaderRefreshFinish(refreshHeaderRefreshFinish: String): SmartRefreshForDropBoxModel {
+    func setRefreshHeaderRefreshFinish(refreshHeaderRefreshFinish: String): SmartRefreshForDropBoxModel {
         this.refreshHeaderRefreshFinish = refreshHeaderRefreshFinish
         return this
     }
 
-    public func setRefreshHeaderFailed(refreshHeaderFailed: String): SmartRefreshForDropBoxModel {
+    func setRefreshHeaderFailed(refreshHeaderFailed: String): SmartRefreshForDropBoxModel {
         this.refreshHeaderFailed = refreshHeaderFailed
         return this
     }
 
-    public func setDragRate(dragRate: Float64): SmartRefreshForDropBoxModel {
+    func setDragRate(dragRate: Float64): SmartRefreshForDropBoxModel {
         var dragRateTemp = dragRate
         if (this.headerMaxDragRate <= dragRate) {
             dragRateTemp = this.headerMaxDragRate
@@ -791,7 +791,7 @@ public class SmartRefreshForDropBoxModel {
         return this
     }
 
-    public func setHeaderMaxDragRate(headerDragRate: Float64): SmartRefreshForDropBoxModel {
+    func setHeaderMaxDragRate(headerDragRate: Float64): SmartRefreshForDropBoxModel {
         var headerDragRateTemp = dragRate
         if (1.0 <= headerDragRate) {
             headerDragRateTemp = 1.0
@@ -800,7 +800,7 @@ public class SmartRefreshForDropBoxModel {
         return this
     }
 
-    public func setFooterMaxDragRate(footerDragRate: Float64): SmartRefreshForDropBoxModel {
+    func setFooterMaxDragRate(footerDragRate: Float64): SmartRefreshForDropBoxModel {
         var footerDragRateTemp = footerDragRate
         if (1.0 <= footerDragRate) {
             footerDragRateTemp = 1.0
@@ -809,48 +809,48 @@ public class SmartRefreshForDropBoxModel {
         return this
     }
 
-    public func setReboundDuration(duration: Duration): SmartRefreshForDropBoxModel {
+    func setReboundDuration(duration: Duration): SmartRefreshForDropBoxModel {
         this.refreshDuration = duration
         return this
     }
 
-    public func setEnableRefresh(enableRefresh: Bool): SmartRefreshForDropBoxModel {
+    func setEnableRefresh(enableRefresh: Bool): SmartRefreshForDropBoxModel {
         this.enableRefresh = enableRefresh
         return this
     }
 
-    public func getEnableRefresh(): Bool {
+    func getEnableRefresh(): Bool {
         return this.enableRefresh
     }
 
-    public func setEnableLoadMore(enableLoadMore: Bool): SmartRefreshForDropBoxModel {
+    func setEnableLoadMore(enableLoadMore: Bool): SmartRefreshForDropBoxModel {
         this.enableLoadMore = enableLoadMore
         return this
     }
 
-    public func getEnableLoadMore(): Bool {
+    func getEnableLoadMore(): Bool {
         return this.enableLoadMore
     }
 
-    public func setSrlHeaderInsetStart(srlHeaderInsetStart: Float64): SmartRefreshForDropBoxModel {
+    func setSrlHeaderInsetStart(srlHeaderInsetStart: Float64): SmartRefreshForDropBoxModel {
         this.srlHeaderInsetStart = srlHeaderInsetStart
         return this
     }
 
-    public func getSrlHeaderInsetStart(): Float64 {
+    func getSrlHeaderInsetStart(): Float64 {
         return this.srlHeaderInsetStart
     }
 
-    public func setSrlFooterInsetStart(srlFooterInsetStart: Float64): SmartRefreshForDropBoxModel {
+    func setSrlFooterInsetStart(srlFooterInsetStart: Float64): SmartRefreshForDropBoxModel {
         this.srlFooterInsetStart = srlFooterInsetStart
         return this
     }
 
-    public func getSrlFooterInsetStart(): Float64 {
+    func getSrlFooterInsetStart(): Float64 {
         return this.srlFooterInsetStart
     }
 
-    public func isFinishRefresh(): Bool {
+    func isFinishRefresh(): Bool {
         if (refreshState == RefreshStateEnum.REFRESHING) {
             return true
         } else {
@@ -858,98 +858,98 @@ public class SmartRefreshForDropBoxModel {
         }
     }
 
-    public func getState(): RefreshStateEnum {
+    func getState(): RefreshStateEnum {
         return this.refreshState
     }
 
-    public func isFinishLoadMore(): RefreshStateEnum {
+    func isFinishLoadMore(): RefreshStateEnum {
         return this.refreshState
     }
 
-    public func getDownYOffset(): Float64 {
+    func getDownYOffset(): Float64 {
         return this.downYOffset
     }
 
-    public func setExpand(expand: Bool): SmartRefreshForDropBoxModel {
+    func setExpand(expand: Bool): SmartRefreshForDropBoxModel {
         this.expand = expand
         return this
     }
 
-    public func setTitleName(titleName: String): SmartRefreshForDropBoxModel {
+    func setTitleName(titleName: String): SmartRefreshForDropBoxModel {
         this.titleName = titleName
         return this
     }
 
-    public func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshForDropBoxModel {
+    func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshForDropBoxModel {
         this.zHeaderIndex = zHeaderIndex
         return this
     }
 
-    public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshForDropBoxModel {
+    func setZFooterHeight(zFooterIndex: Int32): SmartRefreshForDropBoxModel {
         this.zFooterIndex = zFooterIndex
         return this
     }
 
-    public func setZMainIndex(zMainIndex: Int32): SmartRefreshForDropBoxModel {
+    func setZMainIndex(zMainIndex: Int32): SmartRefreshForDropBoxModel {
         this.zMainIndex = zMainIndex
         return this
     }
 
-    public func setFooterHeight(footerHeight: Float64): SmartRefreshForDropBoxModel {
+    func setFooterHeight(footerHeight: Float64): SmartRefreshForDropBoxModel {
         this.footerHeight = footerHeight
         return this
     }
 
-    public func setCurrentMouseX(currentMouseX: Float64): SmartRefreshForDropBoxModel {
+    func setCurrentMouseX(currentMouseX: Float64): SmartRefreshForDropBoxModel {
         this.currentMouseX = currentMouseX
         return this
     }
 
-    public func getCurrentMouseX(): Float64 {
+    func getCurrentMouseX(): Float64 {
         return this.currentMouseX
     }
 
-    public func getBackgroundShadowColor(): Color {
+    func getBackgroundShadowColor(): Color {
         return this.backgroundShadowColor
     }
 
-    public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshForDropBoxModel {
+    func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshForDropBoxModel {
         this.backgroundShadowColor = backgroundShadowColor
         return this
     }
 
-    public func getHeaderRefreshId(): ?Timer {
+    func getHeaderRefreshId(): ?Timer {
         return this.headerRefreshId
     }
 
-    public func setHeaderRefreshId(headerRefreshId: Timer): SmartRefreshForDropBoxModel {
+    func setHeaderRefreshId(headerRefreshId: Timer): SmartRefreshForDropBoxModel {
         this.headerRefreshId = headerRefreshId
         return this
     }
 
-    public func getBottomRefreshId(): ?Timer {
+    func getBottomRefreshId(): ?Timer {
         return this.bottomRefreshId
     }
 
-    public func setBottomRefreshId(bottomRefreshId: Timer): SmartRefreshForDropBoxModel {
+    func setBottomRefreshId(bottomRefreshId: Timer): SmartRefreshForDropBoxModel {
         this.bottomRefreshId = bottomRefreshId
         return this
     }
 
-    public func getTimeShowState(): Bool {
+    func getTimeShowState(): Bool {
         return this.timeShowState
     }
 
-    public func setTimeShowState(timeShowState: Bool): SmartRefreshForDropBoxModel {
+    func setTimeShowState(timeShowState: Bool): SmartRefreshForDropBoxModel {
         this.timeShowState = timeShowState
         return this
     }
 
-    public func getRefreshPosition(): RefreshPositionEnum {
+    func getRefreshPosition(): RefreshPositionEnum {
         return this.refreshPosition
     }
 
-    public func setRefreshPosition(refreshPosition: RefreshPositionEnum): SmartRefreshForDropBoxModel {
+    func setRefreshPosition(refreshPosition: RefreshPositionEnum): SmartRefreshForDropBoxModel {
         this.refreshPosition = refreshPosition
         if (this.refreshPosition == RefreshPositionEnum.TOP) {
             this.headerIsRefresh = true
@@ -966,16 +966,16 @@ public class SmartRefreshForDropBoxModel {
         return this
     }
 
-    public func getFixedContent(): Bool {
+    func getFixedContent(): Bool {
         return this.fixedContent
     }
 
-    public func setFixedContent(fixedContent: Bool): SmartRefreshForDropBoxModel {
+    func setFixedContent(fixedContent: Bool): SmartRefreshForDropBoxModel {
         this.fixedContent = fixedContent
         return this
     }
 
-    public func getOffset(): Float64 { //下拉偏移量，标准为1
+    func getOffset(): Float64 { //下拉偏移量，标准为1
         if (this.headerHeight > this.initHeaderHeight) {
             return this.headerHeight / this.initHeaderHeight
         } else {
@@ -983,7 +983,7 @@ public class SmartRefreshForDropBoxModel {
         }
     }
 
-    public func getLastRefreshTime(): DateTime { //获取上次刷新时间
+    func getLastRefreshTime(): DateTime { //获取上次刷新时间
         return this.lastRefreshTime
     }
 
@@ -992,12 +992,12 @@ public class SmartRefreshForDropBoxModel {
         return this
     }
 
-    public func setRefreshHeaderDataCallback(callback: () -> Unit): SmartRefreshForDropBoxModel { //设置头部刷新时的回调
+    func setRefreshHeaderDataCallback(callback: () -> Unit): SmartRefreshForDropBoxModel { //设置头部刷新时的回调
         this.refreshHeaderDataCallback = callback
         return this
     }
 
-    public func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshForDropBoxModel { //设置头部刷新时的回调
+    func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshForDropBoxModel { //设置头部刷新时的回调
         this.refreshBottomDataCallback = callback
         return this
     }
@@ -1012,21 +1012,21 @@ public class SmartRefreshForDropBoxModel {
         return this
     }
 
-    public func getBackgroundColor(): Color {
+    func getBackgroundColor(): Color {
         return this.backgroundColor
     }
 
-    public func setNoInit(initRefreshing: Bool): SmartRefreshForDropBoxModel {
+    func setNoInit(initRefreshing: Bool): SmartRefreshForDropBoxModel {
         this.initRefreshing = initRefreshing
         return this
     }
 
-    public func setToRefreshDuration(toRefreshDuration: Duration): SmartRefreshForDropBoxModel {
+    func setToRefreshDuration(toRefreshDuration: Duration): SmartRefreshForDropBoxModel {
         this.toRefreshDuration = toRefreshDuration
         return this
     }
 
-    public func getToRefreshDuration(): Duration {
+    func getToRefreshDuration(): Duration {
         return this.toRefreshDuration
     }
 
@@ -1035,34 +1035,34 @@ public class SmartRefreshForDropBoxModel {
         return this
     }
 
-    public func getRefreshDuration(): Duration {
+    func getRefreshDuration(): Duration {
         return this.refreshDuration
     }
 
-    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshForDropBoxModel {
+    func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshForDropBoxModel {
         this.initFooterHeight = initFooterHeight
         return this
     }
 
-    public func getInitFooterHeight(): Float64 {
+    func getInitFooterHeight(): Float64 {
         return this.initFooterHeight
     }
 
-    public func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshForDropBoxModel {
+    func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshForDropBoxModel {
         this.initHeaderHeight = initHeaderHeight
         return this
     }
 
-    public func getInitHeaderHeight(): Float64 {
+    func getInitHeaderHeight(): Float64 {
         return this.initHeaderHeight
     }
 
-    public func setHeaderHeight(headerHeight: Float64): SmartRefreshForDropBoxModel {
+    func setHeaderHeight(headerHeight: Float64): SmartRefreshForDropBoxModel {
         this.headerHeight = headerHeight
         return this
     }
 
-    public func getHeaderHeight(): Float64 {
+    func getHeaderHeight(): Float64 {
         return this.headerHeight
     }
 }
