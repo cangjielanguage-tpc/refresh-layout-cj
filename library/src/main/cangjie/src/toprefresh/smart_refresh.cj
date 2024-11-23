@@ -457,8 +457,8 @@ public class SmartRefresh {
 @Observed
 public class SmartRefreshModel {
     let scroller: Scroller = Scroller()
-    @Publish var headerHeight: Float64 = 10.0 //实际头部高度
-    @Publish var initHeaderHeight: Float64 = 200.0 //标准头部高度
+    @Publish public var headerHeight: Float64 = 10.0 //实际头部高度
+    @Publish public var initHeaderHeight: Float64 = 200.0 //标准头部高度
 
     @Publish var downY: Float64 = 0.0
     @Publish var currentMouseX: Float64 = 0.0 //获取下拉中鼠标的X轴坐标
@@ -468,13 +468,13 @@ public class SmartRefreshModel {
     @Publish var refreshTimeOut: ?Timer = Option<Timer>.None
     @Publish var initRefreshing: Bool = true
     @Publish var latestYOffset: Float64 = 0.0
-    @Publish var refreshState: Int64 = 0 //刷新状态 | 0 NONE | 1 TOREFRESH | 2 REFRESHING | 3 REFRESHFINISH
+    @Publish public var refreshState: Int64 = 0 //刷新状态 | 0 NONE | 1 TOREFRESH | 2 REFRESHING | 3 REFRESHFINISH
     @Publish var zHeaderIndex: Int32 = 2 //首部zIndex
     @Publish var zMainIndex: Int32 = 2
     @Publish var zFooterIndex: Int32 = 2
-    @Publish  var backgroundColor: Color = Color.GRAY //主题色
+    @Publish public var backgroundColor: Color = Color.GRAY //主题色
     var accentColor: Color = Color.WHITE //内容颜色
-    @Publish var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
+    @Publish public var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
     var refreshHeaderDataCallback: () -> Unit = {
         =>
     } //刷新头部数据回调
@@ -508,22 +508,22 @@ public class SmartRefreshModel {
     @Publish var classicsSpinnerStyle: Int64 = 2 //ClassicsSpinnerStyleEnum.FIXEDBEHIND
     @Publish var drawableSize: Int32 = 100
     @Publish var drawableArrow: Bool = true
-    @Publish var drawableArrowSize: Int32 = 100
+    @Publish public var drawableArrowSize: Int32 = 100
     @Publish var drawableProgress: Bool = true
     @Publish var drawableProgressSize: Int64 = 50
     @Publish var drawableMarginRight: Float64 = 130.0
     @Publish var timeShowState: Bool = true
     @Publish var headerRefreshId: ?Timer = Option<Timer>.None
-    @Publish var bottomRefreshId: ?Timer = Option<Timer>.None
+    @Publish public var bottomRefreshId: ?Timer = Option<Timer>.None
     @Publish var backgroundShadowColor: Color = Color.GRAY
     @Publish var refreshHeaderPullDown: String = "下拉刷新"
     @Publish var refreshHeaderRelease: String = "释放刷新"
     @Publish var refreshHeaderRefreshing: String = "正在刷新"
-    @Publish var refreshHeaderRefreshFinish: String = "完成刷新"
+    @Publish public var refreshHeaderRefreshFinish: String = "完成刷新"
     @Publish var refreshHeaderFailed: String = "刷新失败"
     @Publish var textSizeTitle: Length = 30.lpx //标题文字大小
     @Publish var textSizeTime: Length = 22.lpx //设置时间文字大小
-    @Publish var textTimeMarginTop: Float64 = 10.0 //设置上边距
+    @Publish public var textTimeMarginTop: Float64 = 10.0 //设置上边距
 
     //storeHouse
     @Publish var textColor: UInt32 = 0xE4080A
@@ -532,8 +532,8 @@ public class SmartRefreshModel {
     var progressBackgroundColorSchemeResource: Array<Color> = [Color(0x0856E6), Color(0xE4080A),Color(0x7DDA58)]
 
     //bottom
-    @Publish var footerHeight: Float64 = 210.0 //实际头部高度
-    @Publish var initFooterHeight: Float64 = 210.0
+    @Publish public var footerHeight: Float64 = 210.0 //实际头部高度
+    @Publish public var initFooterHeight: Float64 = 210.0
     @Publish var firstArriveBottomEdgeOffsetY: Float64 = 0.0
     @Publish var dragArriveBottomEdgeState: Bool = true
     @Publish var dragDirection: Bool = true //true：下拉  false上拉
@@ -554,17 +554,17 @@ public class SmartRefreshModel {
     @Publish var footerMaxDragRate: Float64 = 0.8 //Footer阻尼效果（默认0.8，要求<=1）
 
     //bottomClassics
-    @Publish var classicsBottomSpinnerStyle: Int64 = 0 //ClassicsSpinnerStyleEnum.FIXEDBEHIND
+    @Publish public var classicsBottomSpinnerStyle: Int64 = 0 //ClassicsSpinnerStyleEnum.FIXEDBEHIND
     @Publish var classicsBottomDrawableArrow: Bool = true
     @Publish var classicsBottomDrawableSize: Int32 = 100
-    @Publish var classicsBottomDrawableArrowSize: Int32 = 100
-    @Publish var classicsBottomDrawableMarginRight: Int32 = 130
-    @Publish var classicsBottomRefreshPullDown: String = "上拉刷新"
-    @Publish var classicsBottomRefreshRelease: String = "释放刷新"
-    @Publish var classicsBottomRefreshRefreshing: String = "正在刷新"
+    @Publish public var classicsBottomDrawableArrowSize: Int32 = 100
+    @Publish public var classicsBottomDrawableMarginRight: Int32 = 130
+    @Publish public var classicsBottomRefreshPullDown: String = "上拉刷新"
+    @Publish public var classicsBottomRefreshRelease: String = "释放刷新"
+    @Publish public var classicsBottomRefreshRefreshing: String = "正在刷新"
     @Publish var classicsBottomRefreshFailed: String = "刷新失败"
-    @Publish var classicsBottomTextSizeTitle: Int32 = 30 //标题文字大小
-    @Publish var classicsBottomTextSizeTime: Int32 = 22 //设置时间文字大小
+    @Publish public var classicsBottomTextSizeTitle: Int32 = 30 //标题文字大小
+    @Publish public var classicsBottomTextSizeTime: Int32 = 22 //设置时间文字大小
     @Publish var classicsBottomAccentColor: Color = Color.WHITE
     @Publish var footerTriggerRate: Int32 = 1
 
@@ -646,7 +646,7 @@ public class SmartRefreshModel {
      *
      * @return Color accent color
      */
-    func getClassicsBottomAccentColor(): Color {
+    public func getClassicsBottomAccentColor(): Color {
         return classicsBottomAccentColor
     }
 
@@ -1335,7 +1335,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setZMainIndex(zMainIndex: Int32): SmartRefreshModel {
+    public func setZMainIndex(zMainIndex: Int32): SmartRefreshModel {
         this.zMainIndex = zMainIndex
         return this
     }
@@ -1378,7 +1378,7 @@ public class SmartRefreshModel {
      *
      * @return Color background shadow color
      */
-    func getBackgroundShadowColor(): Color {
+    public func getBackgroundShadowColor(): Color {
         return backgroundShadowColor
     }
 
@@ -1550,7 +1550,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshModel {
+    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshModel {
         this.refreshBottomCallback = callback
         return this
     }
@@ -1629,7 +1629,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshModel {
+    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshModel {
         this.initFooterHeight = initFooterHeight
         return this
     }
