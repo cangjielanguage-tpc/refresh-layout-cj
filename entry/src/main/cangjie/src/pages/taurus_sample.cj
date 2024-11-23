@@ -5,6 +5,7 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
+import smartrefresh.bottomrefresh.*
 
 @Entry
 @Component
@@ -96,10 +97,10 @@ public class TaurusSample {
 
     @Builder
     func testFooter() {
-//        Column() {
-//            TaurusBottomRefresh(model: model)
-//        }
-//        .width(100.percent)
+        Column() {
+            TaurusBottomRefresh(model: model)
+        }
+        .width(100.percent)
     }
 
     func build() {

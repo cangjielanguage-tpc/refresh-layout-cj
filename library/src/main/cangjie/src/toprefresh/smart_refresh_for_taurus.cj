@@ -80,7 +80,7 @@ public class SmartRefreshForTaurus {
         model.bottomRefreshId?.cancel()
         model.bottomRefreshId = Option<Timer>.None
     }
-    
+
     func touchEventFunction(event: TouchEvent) {
         match (event.eventType) {
             case TouchType.Down =>
@@ -333,8 +333,8 @@ public class SmartRefreshForTaurus {
 @Observed
 public class SmartRefreshForTaurusModel {
     var scroller: Scroller = Scroller()
-    var headerHeight: Float64 = 1.0
-    var initHeaderHeight: Float64 = 210.0
+    @Publish public var headerHeight: Float64 = 1.0
+    public var initHeaderHeight: Float64 = 210.0
 
     var downY: Float64= 0.0
     var currentMouseX: Float64 = 0.0
@@ -345,11 +345,11 @@ public class SmartRefreshForTaurusModel {
     var refreshInterval: Float64= 0.0
     var initRefreshing: Bool = true
     var latestYOffset: Float64 = 0.0
-    var refreshState: Int64 = 0
+    public var refreshState: Int64 = 0
     var zHeaderIndex: Int32 = 2
     var zMainIndex: Int32 = 2
     var zFooterIndex: Int32 = 2
-    var backgroundColor: Color = Color.GRAY
+    public var backgroundColor: Color = Color.GRAY
     var lastRefreshTime: DateTime = DateTime.now()
     var refreshCallback: () -> Unit = {
         =>
@@ -371,11 +371,11 @@ public class SmartRefreshForTaurusModel {
     var waterDropYBottomCoordinate: Float64 = 600.0
 
     var timeShowState: Bool = true
-    var headerRefreshId: ?Timer = Option<Timer>.None
-    var bottomRefreshId: ?Timer = Option<Timer>.None
+    public var headerRefreshId: ?Timer = Option<Timer>.None
+    public var bottomRefreshId: ?Timer = Option<Timer>.None
     var backgroundShadowColor: Color = Color.GRAY
 
-    var footerHeight: Float64 = 210.0
+    public var footerHeight: Float64 = 210.0
     var initFooterHeight: Float64 = 210.0
     var firstArriveBottomEdgeOffsetY: Float64 = 0.0
     var dragArriveBottomEdgeState: Bool = true
@@ -394,12 +394,12 @@ public class SmartRefreshForTaurusModel {
     var headerIsRefresh: Bool = true
     var footerIsRefresh: Bool = true
     var accentColor: Color = Color.WHITE
-    
+
     func setAccentColor(accentColor: Color) : SmartRefreshForTaurusModel {
       this.accentColor = accentColor
       return this
     }
-    
+
     func getDownYOffset() : Float64 {
       return this.downYOffset
     }
@@ -419,7 +419,7 @@ public class SmartRefreshForTaurusModel {
       return this;
     }
 
-    func setZFooterHeight(zFooterIndex: Int32): SmartRefreshForTaurusModel {
+    public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshForTaurusModel {
       this.zFooterIndex = zFooterIndex;
       return this;
     }
@@ -501,7 +501,7 @@ public class SmartRefreshForTaurusModel {
       return this
     }
 
-    func getOffset(): Float64{
+    public func getOffset(): Float64{
       if (this.headerHeight > this.initHeaderHeight) {
         return this.headerHeight / this.initHeaderHeight
       } else {
@@ -528,7 +528,7 @@ public class SmartRefreshForTaurusModel {
       return this
     }
 
-    func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshForTaurusModel {
+    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshForTaurusModel {
       this.refreshBottomCallback = callback
       return this
     }
@@ -560,7 +560,7 @@ public class SmartRefreshForTaurusModel {
       return this.refreshDuration
     }
 
-    func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshForTaurusModel {
+    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshForTaurusModel {
       this.initFooterHeight = initFooterHeight
       return this
     }
