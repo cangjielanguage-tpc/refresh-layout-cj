@@ -178,7 +178,7 @@ public class SmartRefreshSecond {
         model.initRefreshing = false
         model.refreshHeaderCallbackState = false
         model.refreshBottomCallbackState = true
-        model.headerRefreshId.getOrThrow().cancel()
+        model.headerRefreshId?.cancel()
         model.headerRefreshId = Option<Timer>.None
     }
 
@@ -337,7 +337,7 @@ public class SmartRefreshSecondModel {
     @Publish
     var headerHeight: Float64 = 1.0 //实际头部高度
     @Publish
-    var initHeaderHeight: Float64 = 200.0 //标准头部高度
+    public var initHeaderHeight: Float64 = 200.0 //标准头部高度
 
     @Publish
     var downY: Float64 = 0.0
@@ -358,7 +358,7 @@ public class SmartRefreshSecondModel {
     @Publish
     var latestYOffset: Float64 = 0.0
 
-    var refreshState: Int64 = 0 //刷新状态 | 0 NONE | 1 TOREFRESH | 2 REFRESHING | 3 REFRESHFINISH
+    public var refreshState: Int64 = 0 //刷新状态 | 0 NONE | 1 TOREFRESH | 2 REFRESHING | 3 REFRESHFINISH
     @Publish
     var zHeaderIndex: Int32 = 2 //首部zIndex
     @Publish
@@ -403,15 +403,15 @@ public class SmartRefreshSecondModel {
     @Publish
     var timeShowState: Bool = true
     @Publish
-    var headerRefreshId: ?Timer = Option<Timer>.None
+    public var headerRefreshId: ?Timer = Option<Timer>.None
     @Publish
     var backgroundShadowColor: Color = Color.WHITE
 
     //bottom
     @Publish
-    var footerHeight: Float64 = 210.0 //实际头部高度
+    public var footerHeight: Float64 = 210.0 //实际头部高度
     @Publish
-    var initFooterHeight: Float64 = 210.0
+    public var initFooterHeight: Float64 = 210.0
     @Publish
     var firstArriveBottomEdgeOffsetY: Float64 = 0.0
     @Publish
@@ -458,7 +458,7 @@ public class SmartRefreshSecondModel {
         return this
     }
 
-    func setFooterHeight(footerHeight: Float64): SmartRefreshSecondModel {
+    public func setFooterHeight(footerHeight: Float64): SmartRefreshSecondModel {
         this.footerHeight = footerHeight
         return this
     }
@@ -540,12 +540,12 @@ public class SmartRefreshSecondModel {
         return this
     }
 
-    func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshSecondModel { //设置尾部刷新时的回调
+    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshSecondModel { //设置尾部刷新时的回调
         this.refreshBottomCallback = callback
         return this
     }
 
-    func getBackgroundColor(): Color {
+    public func getBackgroundColor(): Color {
         return this.backgroundColor
     }
 
@@ -572,7 +572,7 @@ public class SmartRefreshSecondModel {
         return this.refreshDuration
     }
 
-    func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshSecondModel {
+    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshSecondModel {
         this.initFooterHeight = initFooterHeight
         return this
     }
