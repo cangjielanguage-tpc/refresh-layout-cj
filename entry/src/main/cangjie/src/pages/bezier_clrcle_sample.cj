@@ -1,4 +1,3 @@
-
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
  */
@@ -6,6 +5,7 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
+import smartrefresh.bottomrefresh.*
 internal import ohos.prompt_action.*
 internal import cj_res_entry.app
 import ohos.hilog.*
@@ -94,6 +94,9 @@ public class BezierCircleSample {
 
     @Builder
     func testFooter() {
+        Column() {
+            BezierCircleBottom(model: model)
+        }.width(100.percent).padding(20.lpx)
     }
 
     func build() {

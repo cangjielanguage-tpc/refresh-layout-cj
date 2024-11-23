@@ -1085,6 +1085,317 @@ func testFooter() { /** 尾部组件 **/ }
 SmartRefreshSecond(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
 ```
 
+#### 1.11 SmartRefreshForDeliverySample自定义组件
+
+```cangjie
+// 创建组件控制器对象
+@State var modelDelivery: SmartRefreshForDeliverySampleModel = SmartRefreshForDeliverySampleModel()
+
+@Builder
+func header() { /** 头部组件 **/ }
+
+@Builder
+func mainContent() { /** 列表主体 **/ }
+
+@Builder
+func footer() { /** 尾部组件 **/ }
+
+/**
+ * SmartRefreshForDeliverySample 自定义组件
+ *
+ * @param model 组件控制器对象
+ * @param header 头部组件 需使用@Builder修饰
+ * @param mainContent 列表主体 需使用@Builder修饰
+ * @param footer 尾部组件 需使用@Builder修饰
+ */
+SmartRefreshForDeliverySample(modelDelivery: modelDelivery,
+                header: header,
+                mainContent: mainContent,
+                footer: footer)
+```
+
+#### 1.12 SmartRefreshForDeliverySampleModel组件控制器类
+
+```cangjie
+@Observed
+public class SmartRefreshForDeliverySampleModel {
+    /**
+     * 获取下拉偏移量，标准为1
+     *
+     * 
+     * @return Float64 下拉偏移量
+     */
+    public func getOffset(): Float64
+    
+    /**
+     * 设置头部刷新时的回调
+     *
+     * @param callback 回调方法
+     *
+     * @return SmartRefreshForDeliverySampleModel 当前实例对象
+     */
+    public func setRefreshHeaderCallback(callback: () -> Unit): SmartRefreshForDeliverySampleModel
+      
+    /**
+     * 设置背景阴影颜色
+     *
+     * @param backgroundShadowColor 阴影颜色
+     * @return SmartRefreshForDeliverySampleModel 当前实例对象
+     */
+    public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshForDeliverySampleModel
+    
+    /**
+     * 设置Z主索引
+     *
+     * @param zMainIndex 索引
+     * @return SmartRefreshForDeliverySampleModel 当前实例对象
+     */
+    public func setZMainIndex(zMainIndex: Int32): SmartRefreshForDeliverySampleModel
+     
+    /**
+     * 设置背景阴影颜色
+     *
+     * @param backgroundShadowColor 阴影颜色
+     * @return SmartRefreshForDeliverySampleModel 当前实例对象
+     */
+    public func setBackgroundColor(color: Color): SmartRefreshForDeliverySampleModel
+}
+```
+
+#### 1.13 SmartRefreshForDropBox自定义组件
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
+
+@Builder
+func header() { /** 头部组件 **/ }
+
+@Builder
+func mainContent() { /** 列表主体 **/ }
+
+@Builder
+func footer() { /** 尾部组件 **/ }
+
+/**
+ * SmartRefreshForDeliverySample 自定义组件
+ *
+ * @param model 组件控制器对象
+ * @param header 头部组件 需使用@Builder修饰
+ * @param mainContent 列表主体 需使用@Builder修饰
+ * @param footer 尾部组件 需使用@Builder修饰
+ */
+ SmartRefreshForDropBox(
+     modelDropBox: model,
+     header: dropBoxHeader,
+     mainContent: dropBoxMain,
+     footer: dropBoxFooter
+     )
+```
+
+#### 1.14 SmartRefreshForDropBoxModel组件控制器类
+
+```cangjie
+@Observed
+public class SmartRefreshForDropBoxModel {
+    /**
+     * 设置头部刷新时的回调
+     *
+     * @param callback 回调方法
+     *
+     * @return SmartRefreshForDropBoxModel 当前实例对象
+     */
+    public func setRefreshHeaderCallback(callback: () -> Unit): SmartRefreshForDropBoxModel
+          
+    /**
+     * 设置底部刷新时的回调
+     *
+     * @param callback 回调方法
+     *
+     * @return SmartRefreshForDropBoxModel 当前实例对象
+     */
+    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshForDropBoxModel
+    
+    /**
+     * 设置主题颜色
+     *
+     * @param color 要设置的颜色
+     *
+     * @return SmartRefreshForDropBoxModel 当前实例对象
+     */
+    public func setBackgroundColor(color: Color): SmartRefreshForDropBoxModel
+
+	/**
+     * 设置刷新时长
+     *
+     * @param refreshDuration 刷新时长
+     *
+     * @return SmartRefreshForDropBoxModel 当前实例对象
+     */
+	public func setRefreshDuration(refreshDuration: Duration): SmartRefreshForDropBoxModel
+}
+```
+
+#### 1.15 SmartRefreshForFlyRefresh自定义组件
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForFlyRefreshModel = SmartRefreshForFlyRefreshModel()
+
+@Builder
+func header() { /** 头部组件 **/ }
+
+@Builder
+func mainContent() { /** 列表主体 **/ }
+
+@Builder
+func footer() { /** 尾部组件 **/ }
+
+/**
+ * SmartRefreshForDeliverySample 自定义组件
+ *
+ * @param model 组件控制器对象
+ * @param header 头部组件 需使用@Builder修饰
+ * @param mainContent 列表主体 需使用@Builder修饰
+ * @param footer 尾部组件 需使用@Builder修饰
+ */
+ SmartRefreshForFlyRefresh(
+     modelFly: model,
+     header: header,
+     mainContent: mainContent,
+     footer: footer
+ )
+```
+
+#### 1.16 SmartRefreshForFlyRefreshModel组件控制器类
+
+```cangjie
+@Observed
+public class SmartRefreshForGameModel {
+    /**
+     * 设置主题颜色
+     *
+     * @param color 要设置的颜色
+     *
+     * @return SmartRefreshForFlyRefreshModel 当前实例对象
+     */
+    public func setBackgroundColor(color: Color): SmartRefreshForFlyRefreshModel
+
+    /**
+     * 设置刷新时的回调(WaveSwipe、waterSwipe)
+     *
+     * @param callback 回调方法
+     *
+     * @return SmartRefreshForFlyRefreshModel 当前实例对象
+     */
+    public func setRefreshCallback(callback: () -> Unit): SmartRefreshForFlyRefreshModel
+      
+    /**
+     * 设置是否初始化
+     *
+     * @param initRefreshing 初始化设置
+     * @return SmartRefreshForFlyRefreshModel 当前实例对象
+     */
+    public func setNoInit(initRefreshing: Bool): SmartRefreshForFlyRefreshModel
+}
+```
+
+#### 1.17 SmartRefreshForTaurus自定义组件
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
+
+@Builder
+func header() { /** 头部组件 **/ }
+
+@Builder
+func mainContent() { /** 列表主体 **/ }
+
+@Builder
+func footer() { /** 尾部组件 **/ }
+
+/**
+ * SmartRefreshForDeliverySample 自定义组件
+ *
+ * @param model 组件控制器对象
+ * @param header 头部组件 需使用@Builder修饰
+ * @param mainContent 列表主体 需使用@Builder修饰
+ * @param footer 尾部组件 需使用@Builder修饰
+ */
+ SmartRefreshForTaurus(
+     model: model,
+     header: testHeader,
+     mainContent: testMain,
+     footer: testFooter
+ )
+```
+
+#### 1.18 SmartRefreshForTaurusModel组件控制器类
+
+```cangjie
+@Observed
+public class SmartRefreshForGameModel {
+    /**
+     * 设置是否扩展
+     *
+     * @param expand 是否扩展
+     * 
+     * @return SmartRefreshForTaurusModel 当前实例对象
+     */
+    public func setExpand(expand: Bool) : SmartRefreshForTaurusModel
+    
+    /**
+     * 设置标题名称
+     *
+     * @param titleName 标题名称
+     */
+    public func setTitleName(titleName: String)
+      
+    /**
+     * 设置底部高度
+     *
+     * @param zFooterIndex 底部高度
+     * @return SmartRefreshForTaurusModel 当前实例对象
+     */
+     public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshForTaurusModel 
+     
+     /**
+     * 获取下拉偏移量，标准为1
+     *
+     * 
+     * @return Float64 下拉偏移量
+     */
+     public func getOffset(): Float64{
+     
+     /**
+     * 设置背景颜色
+     *
+     * @param Color 背景要修改的颜色
+     * @return SmartRefreshForTaurusModel 当前实例对象
+     */
+     public func setBackgroundColor(color: Color): SmartRefreshForTaurusModel 
+     
+     /**
+     * 设置底部刷新时的回调
+     *
+     * @param callback 回调方法
+     *
+     * @return SmartRefreshForTaurusModel 当前实例对象
+     */
+    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshForTaurusModel
+    
+     /**
+     * 设置底部初始化高度
+     *
+     * @param initFooterHeight 初始化底部高度
+     *
+     * @return SmartRefreshForTaurusModel 当前实例对象
+     */
+    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshForTaurusModel
+}
+```
+
 ### 
 
 ### 2 头部下拉刷新组件
@@ -1232,10 +1543,167 @@ func testHeader() {
 }
 ```
 
+#### 2.10 Delivery样式
+
+```cangjie
+// 创建组件控制器对象
+@State var modelDelivery: SmartRefreshForDeliverySampleModel = SmartRefreshForDeliverySampleModel()
+
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+@Builder
+func deliveryHeader() {
+Delivery(model: modelDelivery)
+}
+```
+
+#### 2.11 DropBox样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
+
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+@Builder
+func dropBoxHeader() {
+	DropBox(model: model, boxColor:boxColor)
+}
+    
+```
+
+#### 2.12 FlyRefreshStylePage样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForFlyRefreshModel = SmartRefreshForFlyRefreshModel()
+
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func header() {
+        FlyRefreshHeader(model: model, pullRefreshImage1: pullRefreshImage1, pullRefreshImage2: pullRefreshImage2,
+            pullRefreshImage3: pullRefreshImage3, pullRefreshImage4: pullRefreshImage4,
+            pullRefreshImage5: pullRefreshImage5, pullRefreshImage6: pullRefreshImage6,
+            pullRefreshImage7: pullRefreshImage7, pullRefreshImage8: pullRefreshImage8)
+    }
+```
+
+#### 2.13 Phoenix样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
+
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+@Builder
+func dropBoxHeader() {
+	DropBox(model: model, boxColor:boxColor)
+}
+```
+
+#### 2.14 Taurus样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
+
+// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func testHeader() {
+        Taurus(model: model)
+    }
+```
+
 ### 3 底部上拉加载组件
 
 #### 3.1 Classics样式
 
 ```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshModel = SmartRefreshModel()
 
+// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func testFooter() {
+        Column() {
+            ClassicsBottom(model: model)
+        }.width(100.percent).padding(20.lpx)
+    }
 ```
+
+#### 3.2 BezierCircle样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshSecondModel = SmartRefreshSecondModel()
+
+// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func testFooter() {
+        Column() {
+            BezierCircleBottom(model: model)
+        }.width(100.percent).padding(20.lpx)
+    }
+```
+
+#### 3.3 DropBox样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
+
+// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func dropBoxFooter() {
+        Column() {
+            DropBoxBottomRefresh(model: model, boxColor: boxColor)
+        }.width(100.percent).padding(20.lpx)
+    }
+```
+
+#### 3.4 Material样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshModel = SmartRefreshModel()
+
+// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func testFooter() {
+        Column() {
+            MaterialBottom(model: model)
+        }.width(100.percent).padding(20.lpx)
+    }
+```
+
+#### 3.5 Phoenix样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
+
+// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func testFooter() {
+        Column() {
+            PhoenixBottomRefresh(model: model, pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
+            pullRefreshImage3: @r(app.media.city))
+        }
+        .width(100.percent)
+    }
+```
+
+#### 3.6 Taurus样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
+
+// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func testFooter() {
+        Column() {
+            TaurusBottomRefresh(model: model)
+        }
+        .width(100.percent)
+    }
+```
+
