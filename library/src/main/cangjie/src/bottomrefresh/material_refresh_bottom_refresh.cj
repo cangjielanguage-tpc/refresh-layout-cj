@@ -36,7 +36,6 @@ public class MaterialBottom{
     private var arrowPathCmd: String = ''
     private var arrowAngleFlag: Float64 = 0.0
     private var screenWidth: Int32 = getDefaultDisplaySync().width
-    private var multiple3: Float64 = 3.0
     var index: Int64 = 0
 
     protected open func aboutToAppear() {
@@ -83,7 +82,7 @@ public class MaterialBottom{
             // 刷新数据
             onDraw()
             refresh = !refresh
-        }, style:CatchupStyle.Burst)
+        })
     }
 
     func onDraw(): Unit {
@@ -182,8 +181,8 @@ public class MaterialBottom{
                         .commands("M0 80 A 80 80, 0, 1, 1, 0 79.99")
                         .width(50.percent)
                         .height(50.percent)
-                        .fill(Color.WHITE)
                         .margin(top: (model.footerHeight / 5.0),left: Float64(screenWidth) / 6.5)
+                        .fill(Color.WHITE)
                     Path() //内圆的轨道
                         .strokeWidth(5)
                         .fillOpacity(0)
@@ -202,9 +201,9 @@ public class MaterialBottom{
                             .strokeWidth(3)
                             .stroke(4)
                             .commands("M0 80 A 80 80, 0, 1, 1, 0 79.99")
+                            .margin(top: (model.footerHeight / 5.0 + 10.0), left:px2vp((Float64(screenWidth) / 2.0).px).getOrThrow().value - 80.0)
                             .width(px2vp(80.px))
                             .height(px2vp(80.px))
-                            .margin(top: (model.footerHeight / 5.0 + 10.0), left:px2vp((Float64(screenWidth) / 2.0).px).getOrThrow().value - 80.0)
                             .fill(Color.WHITE)
                         Path() //内圆的轨道
                             .strokeWidth(refreshData.barWidth)

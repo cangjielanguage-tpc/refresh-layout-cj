@@ -13,6 +13,7 @@ import ohos.base.*
 import ohos.component.*
 import ohos.state_manage.*
 import ohos.state_macro_manage.*
+import ohos.concurrency.launch
 
 @Component
 public class HitBlockGameBody {
@@ -60,7 +61,7 @@ public class HitBlockGameBody {
     var mtx: ReentrantMutex = ReentrantMutex()
 
     func onYStateChange() {
-        synchronized(mtx) {
+        launch {
             if (model.downY < 0.0) {
                 slideOffset = 0.0
             } else if (model.downY > (mScreenHeight - controllerSize)) {
@@ -72,7 +73,7 @@ public class HitBlockGameBody {
     }
 
     func onFinishChange() {
-        synchronized(mtx) {
+        launch {
             if (isNotifyFinish) {
                 if (model.isFinishSuccess) {
                     tipText = model.textLoadingFinish
@@ -84,7 +85,7 @@ public class HitBlockGameBody {
     }
 
     func drawCircle() {
-        synchronized(mtx) {
+        launch {
             if (cx <= blockLeft) {
                 isLeft = false
             }
@@ -123,7 +124,7 @@ public class HitBlockGameBody {
     }
 
     func drawRect() {
-        synchronized(mtx) {
+        launch {
             var column: Float64
             var row: Float64
             var i: Float64 = 0.0
@@ -152,63 +153,57 @@ public class HitBlockGameBody {
     }
 
     protected func checkTouchRacket(y: Float64) {
-        synchronized(mtx) {
-            var flag: Bool = false;
-            var diffVal: Float64 = y - this.slideOffset;
-            if (diffVal >= 0.0 && diffVal <= this.controllerSize) {
-                flag = true
-            }
-            return flag
+        var flag: Bool = false;
+        var diffVal: Float64 = y - this.slideOffset;
+        if (diffVal >= 0.0 && diffVal <= this.controllerSize) {
+            flag = true
         }
+        return flag
     }
 
     func checkTouchBlock(x: Float64, y: Float64): Bool {
-        synchronized(mtx) {
-            var columnX: Float64 = floor((x - floor(blockLeft)) / blockWidth)
-            if (columnX == Float64(blockHorizontalNum)) {
-                columnX = columnX - 1.0
-            } else {
-                columnX = columnX
-            }
-            var rowY: Float64 = floor(y / blockHeight)
-            if (rowY == Float64(blockVerticalNum)) {
-                rowY = rowY - 1.0
-            } else {
-                rowY = rowY
-            }
-            let p: ArrayList<TouchBlock> = ArrayList<TouchBlock>()
-            p.append(TouchBlock(columnX, rowY))
-            var flag: Bool = false
-            for (pointListElement in pointList) {
-                if (pointListElement.x == p[0].x && pointListElement.y == p[0].y) {
-                    flag = true
-                    break
-                }
-            }
-            if (!flag) {
-                pointList.append(p[0])
-                drawRect()
-            }
-            return !flag
+        var columnX: Float64 = floor((x - floor(blockLeft)) / blockWidth)
+        if (columnX == Float64(blockHorizontalNum)) {
+            columnX = columnX - 1.0
+        } else {
+            columnX = columnX
         }
+        var rowY: Float64 = floor(y / blockHeight)
+        if (rowY == Float64(blockVerticalNum)) {
+            rowY = rowY - 1.0
+        } else {
+            rowY = rowY
+        }
+        let p: ArrayList<TouchBlock> = ArrayList<TouchBlock>()
+        p.append(TouchBlock(columnX, rowY))
+        var flag: Bool = false
+        for (pointListElement in pointList) {
+            if (pointListElement.x == p[0].x && pointListElement.y == p[0].y) {
+                flag = true
+                break
+            }
+        }
+        if (!flag) {
+            pointList.append(p[0])
+            drawRect()
+        }
+        return !flag
     }
 
     protected open func aboutToAppear() {
-        synchronized(mtx) {
-            blockHeight = (mScreenHeight) / 5.0 //5为砖块最大行数
-            blockLeft = mScreenWidth * BLOCK_POSITION_RATIO
-            blockWidth = mScreenWidth * BLOCK_WIDTH_RATIO
-            cx = mScreenWidth * RACKET_POSITION_RATIO - mCircle
-            cy = mScreenHeight / 2.0
-            slideOffset = 0.0
-            drawRect()
-            Timer.repeat(0 * Duration.millisecond, (10.0 - speed) * Duration.millisecond,
-                {
-                => if (!isGameOver) {
-                    drawCircle()
-                }
-            })
-        }
+        blockHeight = (mScreenHeight) / 5.0
+        blockLeft = mScreenWidth * BLOCK_POSITION_RATIO
+        blockWidth = mScreenWidth * BLOCK_WIDTH_RATIO
+        cx = mScreenWidth * RACKET_POSITION_RATIO - mCircle
+        cy = mScreenHeight / 2.0
+        slideOffset = 0.0
+        drawRect()
+        Timer.repeat(0 * Duration.millisecond, (10.0 - speed) * Duration.millisecond,
+            {
+            => if (!isGameOver) {
+                drawCircle()
+            }
+        })
         blockHorizontalNum = blockHorizontalNum
     }
 
