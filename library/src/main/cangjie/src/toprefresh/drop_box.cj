@@ -69,7 +69,8 @@ public class DropBox {
     }
 
     func draw(): Unit {
-        model.headerRefreshId = Timer.repeat(
+        model.headerRefreshId = Timer.repeatDuring(
+            7000 * Duration.millisecond,
             Duration.Zero,
             20 * Duration.millisecond,
             {
@@ -78,8 +79,7 @@ public class DropBox {
                         REFRESHING) {
                         time = -20
                     }
-
-                    time = 1 + time
+                    time++
                     refresh = !refresh
                     lastRefreshState = model.refreshState
                 }
@@ -160,7 +160,7 @@ public class DropBox {
                                 centerY: 0.vp
                             ).translate(
                                 y: (model.headerHeight - model.initHeaderHeight) / 3.0 + 100.0 + Float64(binaryOperation(
-                                time > 100, binaryOperation(time % 120 > 100 && time % 120 < 120, time % 120 - 120 * 4,
+                                time > 100, binaryOperation(time % 120 > 100 && time % 120 < 120, (time % 120 - 120) * 4,
                                 0), 1000))).height(model.headerHeight)
                         },
                         keyGeneratorFunc: {

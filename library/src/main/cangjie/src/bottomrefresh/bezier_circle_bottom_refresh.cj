@@ -44,21 +44,21 @@ public class BezierCircleBottom {
                 classicsSimple.angleFlag = 1
             }
             // 增量时间
-            let deltaTime = DateTime.now() - classicsSimple.lastTimeAnimated
-            let deltaNormalized = deltaTime * classicsSimple.spinSpeed / 1000000000
-            classicsSimple.progress = classicsSimple.progress + Float64(deltaNormalized.toMilliseconds())
-            if (classicsSimple.progress > 360.0) {
-                classicsSimple.progress -= 360.0
+            let deltaTime = DateTime.now().toUnixTimeStamp().toNanoseconds() - classicsSimple.lastTimeAnimated
+            let deltaNormalized = Float64(deltaTime) * classicsSimple.spinSpeed / 1000000000.0
+            classicsSimple.mInitprogress = classicsSimple.mInitprogress + deltaNormalized
+            if (classicsSimple.mInitprogress > 360.0) {
+                classicsSimple.mInitprogress -= 360.0
             }
-            let radian = classicsSimple.progress * Float64.PI / 180.0
+            let radian = classicsSimple.mInitprogress * Float64.PI / 180.0
             classicsSimple.startX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
             classicsSimple.startY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
             // 计算需要额外绘制的角度
             updateBarLength(deltaTime)
-            classicsSimple.lastTimeAnimated = DateTime.now()
+            classicsSimple.lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
             // 计算坐标
             calculation()
-            classicsSimple.targetAngle = classicsSimple.progress + classicsSimple.barExtraLength + classicsSimple.
+            classicsSimple.targetAngle = classicsSimple.mInitprogress + classicsSimple.barExtraLength + classicsSimple.
                 minAngle
             if (classicsSimple.targetAngle > 360.0) {
                 classicsSimple.targetAngle = classicsSimple.targetAngle - 360.0
@@ -80,10 +80,10 @@ public class BezierCircleBottom {
         }
     }
 
-    func updateBarLength(deltaTimeInMilliSeconds: Duration) {
+    func updateBarLength(deltaTimeInMilliSeconds: Int64) {
         // 到达最大小最小角的保持时间
         if (classicsSimple.pausedTimeWithoutGrowing >= classicsSimple.pauseGrowingTime) {
-            classicsSimple.timeStartGrowing += deltaTimeInMilliSeconds.toMinutes()
+            classicsSimple.timeStartGrowing += deltaTimeInMilliSeconds
             // 计算递增递减
             if (classicsSimple.timeStartGrowing > classicsSimple.barSpinCycleTime) {
                 classicsSimple.timeStartGrowing -= classicsSimple.barSpinCycleTime
@@ -101,16 +101,17 @@ public class BezierCircleBottom {
             } else {
                 //递减
                 let newLength = destLength * (1.0 - distance)
-                classicsSimple.progress += (classicsSimple.barExtraLength - newLength)
+                classicsSimple.mInitprogress += (classicsSimple.barExtraLength - newLength)
                 classicsSimple.barExtraLength = newLength
             }
         } else {
-            classicsSimple.pausedTimeWithoutGrowing += deltaTimeInMilliSeconds.toMinutes()
+            classicsSimple.pausedTimeWithoutGrowing += deltaTimeInMilliSeconds
         }
     }
 
     func draw() {
-        model.headerRefreshId = Timer.repeat(
+        model.headerRefreshId = Timer.repeatDuring(
+            model.refreshDuration,
             Duration.Zero,
             30 * Duration.millisecond,
             {
@@ -217,7 +218,7 @@ public class BezierCircleBottomModel {
     @Publish
     var mProgress: String = "0"
     // 起始角度
-    var progress: Float64 = 0.0
+    var mInitprogress: Float64 = 0.0
     //轮圈颜色
     var rimColor: UInt32 = 0xffffff
     // 近似闭合的坐标
@@ -241,7 +242,7 @@ public class BezierCircleBottomModel {
     // 圆弧在 最大/最小 角度保持的时间
     var pausedTimeWithoutGrowing: Int64 = 0
     //上一次绘制的时间
-    var lastTimeAnimated: DateTime = DateTime.now()
+    var lastTimeAnimated: Int64 = 0
     var intervalId: ?Timer = Option<Timer>.None
 
     //初始化
@@ -268,7 +269,7 @@ public class BezierCircleBottomModel {
                 maxAngle = mTargetProgress * 360.0
             }
         }
-        lastTimeAnimated = DateTime.now()
+        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
         if (intervalId == Option<Timer>.None) {
             closeTimer()
         }
@@ -322,15 +323,13 @@ public class BezierCircleBottomModel {
 
     func setProgress(targetProgress: Float64): BezierCircleBottomModel {
         if (isSpinning) {
-            progress = 0.0
+            mInitprogress = 0.0
             isSpinning = false
         }
         if (targetProgress > 1.0) {
             mTargetProgress = 1.0
         } else if (targetProgress < 0.0) {
             mTargetProgress = 0.0
-        } else {
-            mTargetProgress = mTargetProgress
         }
         return this
     }
@@ -360,19 +359,19 @@ public class BezierCircleBottomModel {
 
     // Reset the count (in increment mode)
     func resetCount(): Unit {
-        progress = 0.0
+        mInitprogress = 0.0
         mTargetProgress = 0.0
     }
 
     func stopSpinning(): Unit {
         isSpinning = false
-        progress = 0.0
+        mInitprogress = 0.0
         mTargetProgress = 0.0
     }
 
     // Puts the view on spin mode
     func spin(): Unit {
-        lastTimeAnimated = DateTime.now()
+        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
         isSpinning = true
     }
 
@@ -380,7 +379,7 @@ public class BezierCircleBottomModel {
     func setInstantProgress(progress: Float64): Unit {
         var tempProgress: Float64 = progress
         if (isSpinning) {
-            this.progress = 0.0
+            this.mInitprogress = 0.0
             isSpinning = false
         }
         if (tempProgress > 1.0) {
@@ -392,8 +391,8 @@ public class BezierCircleBottomModel {
             return
         }
         mTargetProgress = min(tempProgress * 360.0, 360.0)
-        this.progress = mTargetProgress
-        lastTimeAnimated = DateTime.now()
+        this.mInitprogress = mTargetProgress
+        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
     }
 
     func spinning(): Bool {

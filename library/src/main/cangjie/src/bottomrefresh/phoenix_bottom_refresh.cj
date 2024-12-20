@@ -31,7 +31,7 @@ public class PhoenixBottomRefresh {
 
     protected open func aboutToAppear() {
         model.setZFooterHeight(-1).setInitFooterHeight(200.0)
-        model.setRefreshBottomCallback({ => this.startDraw()})
+        model.setRefreshBottomCallback({=> this.startDraw()})
         index++
     }
 
@@ -63,32 +63,18 @@ public class PhoenixBottomRefresh {
 
     func build() {
         Flex() {
-            if (refresh) {
-            	Text("0").visibility(Visibility.None)
-            } else {
-                Text("1").visibility(Visibility.None)
-            }
             if (model.refreshState == 2) {
                 Stack(Alignment.TopStart) {
-                    Text("")
-                    .backgroundColor(model.backgroundColor)
-                    .width(100.percent)
-                    .height(100.percent)
-                    Image(pullRefreshImage1)
-                    .width(100.percent)
-                    .height(100.percent)
-                    Image(pullRefreshImage2)
-                    .width(60)
-                    .height(60)
-                    .position(x: 720.0 / 3.0, y: model.footerHeight / 5.0)
-                    .scale(
+                    Text("").backgroundColor(model.backgroundColor).width(100.percent).height(100.percent)
+                    Image(pullRefreshImage1).width(100.percent).height(100.percent)
+                    Image(pullRefreshImage2).width(60).height(60).position(x: 720.0 / 3.0, y: model.footerHeight / 5.0).
+                        scale(
                         x: 1.0,
                         y: 1.0,
                         z: 1.0,
                         centerX: 50.percent,
                         centerY: 50.percent
-                    )
-                    .rotate(
+                    ).rotate(
                         x: 0.0,
                         y: 0.0,
                         z: 1.0,
@@ -96,41 +82,28 @@ public class PhoenixBottomRefresh {
                         centerX: 50.percent,
                         centerY: 50.percent
                     )
-                    Image(pullRefreshImage3)
-                    .width(100.percent)
-                    .height(100.percent)
-                    .scale(
+                    Image(pullRefreshImage3).width(100.percent).height(100.percent).scale(
                         x: 1.0,
                         y: 1.0,
                         z: 1.0,
                         centerX: 50.percent,
                         centerY: 50.percent
                     )
-                }
-                .width(100.percent)
-                .height(100.percent)
-                .backgroundColor(0xff11bbff)
+                }.width(100.percent).height(100.percent).backgroundColor(0xff11bbff)
             } else if (this.model.refreshState == 1 || this.model.refreshState == 0) {
                 Stack(Alignment.TopStart) {
-                    Text("")
-                    .backgroundColor(model.backgroundColor)
-                    .width(100.percent)
-                    .height(100.percent)
-                    Image(pullRefreshImage1)
-                    .width(100.percent)
-                    .height(100.percent)
-                    Image(pullRefreshImage2)
-                    .width(60)
-                    .height(60)
-                    .position(x: 720.0 / 3.0, y: model.footerHeight / 5.0)
-                    .scale(
-                        x: Float32(binaryOperation(model.getOffset() >= 1.0, (1.0 - (this.model.getOffset() - 1.0)), 1.0)),
-                        y: Float32(binaryOperation(model.getOffset() >= 1.0, (1.0 - (this.model.getOffset() - 1.0)), 1.0)),
+                    Text("").backgroundColor(model.backgroundColor).width(100.percent).height(100.percent)
+                    Image(pullRefreshImage1).width(100.percent).height(100.percent)
+                    Image(pullRefreshImage2).width(60).height(60).position(x: 720.0 / 3.0, y: model.footerHeight / 5.0).
+                        scale(
+                        x: Float32(binaryOperation(model.getOffset() >= 1.0, (1.0 - (this.model.getOffset() - 1.0)), 1.0
+                        )),
+                        y: Float32(binaryOperation(model.getOffset() >= 1.0, (1.0 - (this.model.getOffset() - 1.0)), 1.0
+                        )),
                         z: 1.0,
                         centerX: 50.percent,
                         centerY: 50.percent
-                    )
-                    .rotate(
+                    ).rotate(
                         x: 0.0,
                         y: 0.0,
                         z: 1.0,
@@ -138,20 +111,14 @@ public class PhoenixBottomRefresh {
                         centerX: 50.percent,
                         centerY: 50.percent
                     )
-                    Image(pullRefreshImage3)
-                    .width(100.percent)
-                    .height(100.percent)
-                    .scale(
+                    Image(pullRefreshImage3).width(100.percent).height(100.percent).scale(
                         x: Float32(binaryOperation(model.getOffset() >= 1.0, model.getOffset(), 1.0)),
                         y: Float32(binaryOperation(model.getOffset() >= 1.0, model.getOffset(), 1.0)),
                         z: 1.0,
                         centerX: 50.percent,
                         centerY: 100.percent
                     )
-                }
-                .width(100.percent)
-                .height(100.percent)
-                .backgroundColor(0xff11bbff)
+                }.width(100.percent).height(100.percent).backgroundColor(0xff11bbff)
             }
         }
     }

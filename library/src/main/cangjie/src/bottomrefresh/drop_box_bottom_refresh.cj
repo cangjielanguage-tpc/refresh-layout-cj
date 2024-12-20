@@ -66,7 +66,8 @@ public class DropBoxBottomRefresh {
     }
 
     func draw() {
-        model.bottomRefreshId = Timer.repeat(
+        model.bottomRefreshId = Timer.repeatDuring(
+            7000 * Duration.millisecond,
             Duration.Zero,
             20 * Duration.millisecond,
             {

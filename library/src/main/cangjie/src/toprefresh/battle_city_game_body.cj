@@ -12,6 +12,7 @@ import std.collection.*
 import ohos.base.*
 import ohos.component.*
 import ohos.state_manage.*
+import ohos.concurrency.launch
 
 @Component
 public class AirplaneGameBody {
@@ -60,6 +61,42 @@ public class AirplaneGameBody {
     var pullRefreshImage3: CJResource = @r(app.media.plan_me_b)
     var m: Random = Random()
     let mtx = ReentrantMutex()
+    var list: ObservedArrayList<BulletModel> = ObservedArrayList<BulletModel>()
+
+    func operationList(listIndex: Int8, operationIndex: Int8, bulletMdoel: BulletModel, index: Int64) {
+        synchronized(mtx) {
+            match (operationIndex) {
+                case 1 => if (listIndex == 1) {
+                    enemyPlainList.append(bulletMdoel)
+                } else {
+                    bulletList.append(bulletMdoel)
+                }
+                case 2 => if (listIndex == 1) {
+                    enemyPlainList.remove(index)
+                } else {
+                    bulletList.remove(index)
+                }
+                case 3 => if (listIndex == 1) {
+                    enemyPlainList[index].x = bulletMdoel.x
+                    enemyPlainList[index].y = bulletMdoel.y
+                    enemyPlainList[index].index = bulletMdoel.index
+                } else {
+                    bulletList[index].x = bulletMdoel.x
+                    bulletList[index].y = bulletMdoel.y
+                    bulletList[index].index = bulletMdoel.index
+                }
+                case 4 => if (listIndex == 1) {
+                } else {
+                }
+                case 5 => if (listIndex == 1) {
+                    enemyPlainList = ObservedArrayList<BulletModel>()
+                } else {
+                    bulletList = ObservedArrayList<BulletModel>()
+                }
+                case _ => list = list
+            }
+        }
+    }
 
     func onFinishChange() {
         if (isNotifyFinish) {
@@ -90,19 +127,23 @@ public class AirplaneGameBody {
     }
 
     func startGame() {
-        timeOutBullet = Option<Timer>.None
-        timeOutPlain = Option<Timer>.None
-        gameIsStart = true
-        isGameOver = false
-        tipText = model.textLoading
+        launch {
+            timeOutBullet = Option<Timer>.None
+            timeOutPlain = Option<Timer>.None
+            gameIsStart = true
+            isGameOver = false
+            tipText = model.textLoading
+        }
     }
 
     func stopGame() {
-        gameIsStart = false
-        isGameOver = false
-        bulletList = ObservedArrayList<BulletModel>()
-        enemyPlainList = ObservedArrayList<BulletModel>()
-        tipText = model.textLoading
+        launch {
+            gameIsStart = false
+            isGameOver = false
+            operationList(1, 5, BulletModel(1, 0.0, 0.0), 0)
+            operationList(2, 5, BulletModel(1, 0.0, 0.0), 0)
+            tipText = model.textLoading
+        }
     }
 
     protected open func aboutToAppear() {
@@ -115,7 +156,9 @@ public class AirplaneGameBody {
             {
                 => if (gameIsStart) {
                     if (!isGameOver) {
-                        index++
+                        launch {
+                            index++
+                        }
                     } else {
                         timeOutBullet?.cancel()
                         timeOutBullet = Option<Timer>.None
@@ -130,17 +173,19 @@ public class AirplaneGameBody {
                 }
             }
         )
-        index = index
+        flySpeed = flySpeed
     }
 
     func onDraw(indexParam: Int64) {
-        if (!gameIsStart) {
-            return
+        launch {
+            if (!gameIsStart) {
+                return
+            }
+            drawEnemyPlain(indexParam)
+            drawBullet(indexParam)
+            enemyPlainCollision()
+            isDie()
         }
-        drawEnemyPlain(indexParam)
-        drawBullet(indexParam)
-        enemyPlainCollision()
-        isDie()
     }
 
     func getEnemyInitHeight(): Float64 {
@@ -149,7 +194,7 @@ public class AirplaneGameBody {
     }
 
     func drawEnemyPlain(enemyIndex: Int64) {
-        synchronized(mtx) {
+        launch {
             if (timeOutPlain == Option<Timer>.None) {
                 timeOutPlain = Timer.once(enemyShowTime) {
                     =>
@@ -158,25 +203,31 @@ public class AirplaneGameBody {
                         (0.0 - enemyPlainSize),
                         getEnemyInitHeight()
                     )
-                    enemyPlainList.append(temp)
+                    operationList(1, 1, temp, enemyIndex)
                     timeOutPlain?.cancel()
                     timeOutPlain = Option<Timer>.None
                 }
             }
             var i: Int64 = 0
-            for (index in 0..(enemyPlainList.size)) {
-                enemyPlainList[index - i].x = enemyPlainList[index - i].x + flySpeed
-                if (enemyPlainList[index - i].x > screenWidth) {
-                    enemyPlainList.remove(index - i)
+            for (index in 0..enemyPlainList.size) {
+                var bulletModel: BulletModel = enemyPlainList[index - i]
+                var temp: BulletModel = BulletModel(
+                    bulletModel.index,
+                    bulletModel.x + flySpeed,
+                    bulletModel.y
+                )
+                operationList(1, 3, temp, index - i)
+                if (bulletModel.x > screenWidth) {
+                    operationList(1, 2, BulletModel(1, 0.0, 0.0), index - i)
                     i++
                 }
             }
-            return ""
         }
+        return ""
     }
 
     func drawBullet(bulletIndex: Int64) {
-        synchronized(mtx) {
+        launch {
             if (timeOutBullet == Option<Timer>.None) {
                 timeOutBullet = Timer.once(bulletShowTime) {
                     var temp: BulletModel = BulletModel(
@@ -184,16 +235,22 @@ public class AirplaneGameBody {
                         (screenWidth - myPlainSize),
                         myPlainY + (myPlainSize / 2.0) - (bulletSize / 2.0)
                     )
-                    bulletList.append(temp)
+                    operationList(2, 1, temp, enemyIndex)
                     timeOutBullet?.cancel()
                     timeOutBullet = Option<Timer>.None
                 }
             }
             var i: Int64 = 0
-            for (index in 0..(bulletList.size)) {
-                bulletList[index - i].x = bulletList[index - i].x - bulletSpeed
-                if (bulletList[index - i].x < -50.0) {
-                    bulletList.remove(index - i)
+            for (index in 0..bulletList.size) {
+                var bulletModel: BulletModel = bulletList[index - i]
+                var temp: BulletModel = BulletModel(
+                    bulletModel.index,
+                    bulletModel.x - bulletSpeed,
+                    bulletModel.y
+                )
+                operationList(2, 3, temp, index - i)
+                if (bulletModel.x < -50.0) {
+                    operationList(2, 2, BulletModel(1, 0.0, 0.0), index - i)
                     i++
                 }
             }
@@ -201,23 +258,22 @@ public class AirplaneGameBody {
     }
 
     func enemyPlainCollision() {
-        synchronized(mtx) {
+        launch {
             var enemyPlainListRemove: Int64 = 0
-            for (i in 0..(enemyPlainList.size)) {
+            for (i in 0..enemyPlainList.size) {
                 var bulletListRemove: Int64 = 0
                 var enemyItem: BulletModel = enemyPlainList[i - enemyPlainListRemove]
-                for (j in 0..(bulletList.size)) {
+                for (j in 0..bulletList.size) {
                     var bulletListItem: BulletModel = bulletList[j - bulletListRemove]
                     var bulletX: Float64 = bulletListItem.x
                     var bulletY: Float64 = bulletListItem.y + (bulletSize / 2.0)
                     var enemyX: Float64 = enemyItem.x
                     var enemyY: Float64 = enemyItem.y
-
                     if (((bulletX > enemyX) && (bulletX <= (enemyX + enemyPlainSize))) && ((bulletY > enemyY) && (bulletY <=
                         (enemyY + this.enemyPlainSize)))) {
-                        enemyPlainList.remove(i - enemyPlainListRemove)
+                        operationList(1, 2, bulletListItem, i - enemyPlainListRemove)
                         enemyPlainListRemove++
-                        bulletList.remove(j - bulletListRemove)
+                        operationList(2, 2, enemyItem, j - bulletListRemove)
                         bulletListRemove++
                         break
                     }
@@ -227,27 +283,29 @@ public class AirplaneGameBody {
     }
 
     func isDie() {
-        var tempEnemyPlainList: ObservedArrayList<BulletModel> = enemyPlainList
-        for (i in 0..(tempEnemyPlainList.size)) {
-            if (tempEnemyPlainList.size == 0) {
-                return
-            }
-            var item: BulletModel = tempEnemyPlainList[i]
-            var a1: Float64 = screenWidth - (myPlainSize / 2.0)
-            var b1: Float64 = myPlainY + (myPlainSize / 2.0)
-            var a2: Float64 = item.x + (enemyPlainSize / 2.0)
-            var b2: Float64 = item.y + (enemyPlainSize / 2.0)
+        launch {
+            var tempEnemyPlainList: ObservedArrayList<BulletModel> = enemyPlainList
+            for (i in 0..(tempEnemyPlainList.size)) {
+                if (tempEnemyPlainList.size == 0) {
+                    return
+                }
+                var item: BulletModel = tempEnemyPlainList[i]
+                var a1: Float64 = screenWidth - (myPlainSize / 2.0)
+                var b1: Float64 = myPlainY + (myPlainSize / 2.0)
+                var a2: Float64 = item.x + (enemyPlainSize / 2.0)
+                var b2: Float64 = item.y + (enemyPlainSize / 2.0)
 
-            var centerDistance = sqrt(pow((a1 - a2), 2) + pow((b1 - b2), 2))
-            if (centerDistance <= (myPlainSize / 2.0 + enemyPlainSize / 5.0)) {
-                isGameOver = true
-                timeOutBullet?.cancel()
-                timeOutBullet = Option<Timer>.None
-                timeOutPlain?.cancel()
-                timeOutPlain = Option<Timer>.None
-                this.tipText = this.model.textGameOver
-                enemyPlainList = ObservedArrayList<BulletModel>()
-                bulletList = ObservedArrayList<BulletModel>()
+                var centerDistance = sqrt(pow((a1 - a2), 2) + pow((b1 - b2), 2))
+                if (centerDistance <= (myPlainSize / 2.0 + enemyPlainSize / 5.0)) {
+                    isGameOver = true
+                    timeOutBullet?.cancel()
+                    timeOutBullet = Option<Timer>.None
+                    timeOutPlain?.cancel()
+                    timeOutPlain = Option<Timer>.None
+                    this.tipText = this.model.textGameOver
+                    operationList(1, 5, BulletModel(1, 0.0, 0.0), 0)
+                    operationList(2, 5, BulletModel(1, 0.0, 0.0), 0)
+                }
             }
         }
     }
@@ -257,7 +315,7 @@ public class AirplaneGameBody {
             Text("${onDraw(index)}").visibility(Visibility.None)
             Stack(Alignment.TopStart) {
                 ForEach(
-                    this.enemyPlainList,
+                    enemyPlainList,
                     itemGeneratorFunc: {
                         item: BulletModel, idx: Int64 => Image(pullRefreshImage1).width(50).height(50).translate(
                             x: item.x,
@@ -271,7 +329,7 @@ public class AirplaneGameBody {
                 )
 
                 ForEach(
-                    this.bulletList,
+                    bulletList,
                     itemGeneratorFunc: {
                         item: BulletModel, idx: Int64 => Image(pullRefreshImage2).width(bulletSize).height(bulletSize).
                             translate(

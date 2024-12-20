@@ -346,7 +346,7 @@ public class SmartRefreshSecondModel {
 
     var scrollLocation: Int64 = 0 //HEAD = 0 MIDDER = 1 FOOT = 2,
     @Publish
-    var refreshDuration: Duration = 5000 * Duration.millisecond //刷新态持续时间
+    public var refreshDuration: Duration = 5000 * Duration.millisecond //刷新态持续时间
     @Publish
     var toRefreshDuration: Duration = 250 * Duration.millisecond //
     @Publish
