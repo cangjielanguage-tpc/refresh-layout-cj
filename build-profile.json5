@@ -1,12 +1,32 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\admin\\.ohos\\config\\default_smartRefresh4cj-develop_Jfe_vxhdCmbPUSV5Bn8J6_BX0aVHznOsMPrFinQfw04=.cer",
+          "storePassword": "0000001B82AC233DC96C7ADDCEA2C3248F61731A906EC1E43A227FFDF4A893D6B0DB67C3C490260E1C8576",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B0634BC69C1E21A6BD8DBA59D99AD3464AE2CC7491F47FE9BB3E57EDE930478877BC8A7BEB079A4",
+          "profile": "C:\\Users\\admin\\.ohos\\config\\default_smartRefresh4cj-develop_Jfe_vxhdCmbPUSV5Bn8J6_BX0aVHznOsMPrFinQfw04=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\admin\\.ohos\\config\\default_smartRefresh4cj-develop_Jfe_vxhdCmbPUSV5Bn8J6_BX0aVHznOsMPrFinQfw04=.p12"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
         "signingConfig": "default",
-        "compatibleSdkVersion": "5.0.0(12)",
+        "compatibleSdkVersion": "5.0.1(13)",
         "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
       }
     ],
     "buildModeSet": [
@@ -33,7 +53,7 @@
     },
     {
       "name": "smartrefresh",
-      "srcPath": "./library"
+      "srcPath": "./smartrefresh"
     }
   ]
 }
