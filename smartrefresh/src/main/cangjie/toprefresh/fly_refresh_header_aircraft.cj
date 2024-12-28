@@ -58,29 +58,23 @@ public class FlyRefreshHeaderAircraft {
 
     func build() {
         Flex(FlexParams(direction: FlexDirection.Column, alignItems: ItemAlign.Center, justifyContent: FlexAlign.Start)) {
-//            if (this.refresh) {
-//                Text("0").visibility(Visibility.None)
-//            } else {
-//                Text("1").visibility(Visibility.None)
-//            }
             Stack() {
                 Circle().width(80).height(80).fill(Color(0x33AAFF))
-                Path().commands('M4.02 42 L46 24 L4.02 6 L4 20 L36 24 L4 28z').fill(Color.WHITE).translate(x: x, y: y).
+                Path().animationStart(
+                    AnimateParam(
+                        duration: 1500,
+                        curve: Curve.EaseOut,
+                        delay: 200,
+                        iterations: 1,
+                        playMode: PlayMode.Normal
+                    )
+                ).commands('M4.02 42 L46 24 L4.02 6 L4 20 L36 24 L4 28z').fill(Color.WHITE).translate(x: x, y: y).
                     rotate(
                     z: 1.0,
                     centerX: 50.percent,
                     centerY: 50.percent,
                     angle: angle
-                ).zIndex(999).animationStart(
-//                ).zIndex(999)
-                    AnimateParam(
-                        duration: 1500,
-                        curve: Curve.EaseOut,
-//                        delay: 200,
-                        iterations: 1,
-                        playMode: PlayMode.Normal
-                    )
-                )
+                ).zIndex(999).animationEnd()
             }.onClick(
                 {
                     event =>

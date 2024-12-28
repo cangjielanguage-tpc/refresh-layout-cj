@@ -128,11 +128,11 @@ public class DropBox {
                 Stack(Alignment.TopStart) {
                     Path().commands("M0 149L85 198L170 149Q170 99 170 49L85 0L0 49Q0 99 0 149Z").fill(boxColor[0]).width(
                         100.percent).height(model.headerHeight).scale(x: 0.6, y: 0.6, centerX: 0.vp, centerY: 0.vp).
-                        translate(x: -5.0, y: model.headerHeight - 105.0)
+                        translate(x: -15.5, y: model.headerHeight - 105.0)
                     Path().commands(
                         "M0 49L85 0L${25 + binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} ${-30 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)}L${-60 + binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} ${19 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} Z M170 49L85 0L${145 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} ${-30 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)}L${230 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} ${19 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} Z"
                     ).fill(boxColor[1]).width(100.percent).height(model.headerHeight).scale(x: 0.6, y: 0.6,
-                        centerX: 0.vp, centerY: 0.vp).translate(x: -5.0, y: model.headerHeight - 105.0)
+                        centerX: 0.vp, centerY: 0.vp).translate(x: -15.5, y: model.headerHeight - 105.0)
                     ForEach(
                         drawable1Paths,
                         itemGeneratorFunc: {
@@ -143,6 +143,7 @@ public class DropBox {
                                 centerX: 0.vp,
                                 centerY: 0.vp
                             ).translate(
+                                x: -12,
                                 y: (model.headerHeight - model.initHeaderHeight) / 3.0 + 100.0 + Float64(binaryOperation(
                                 time < 0, time * 4, 0))).height(model.headerHeight)
                         },
@@ -160,6 +161,7 @@ public class DropBox {
                                 centerX: 0.vp,
                                 centerY: 0.vp
                             ).translate(
+                                x: -12,
                                 y: (model.headerHeight - model.initHeaderHeight) / 3.0 + 100.0 + Float64(binaryOperation(
                                 time > 100, binaryOperation(time % 120 > 100 && time % 120 < 120, (time % 120 - 120) * 4,
                                 0), 1000))).height(model.headerHeight)
@@ -179,6 +181,7 @@ public class DropBox {
                                 centerX: 0.vp,
                                 centerY: 0.vp
                             ).translate(
+                                x: -12,
                                 y: (model.headerHeight - model.initHeaderHeight) / 1.25 + 100.0 + Float64(binaryOperation(
                                 time > 20, binaryOperation(time < 40, (time - 40) * 4, 0), 1000)))
                         },
@@ -197,6 +200,7 @@ public class DropBox {
                                 centerX: 0.vp,
                                 centerY: 0.vp
                             ).translate(
+                                x: -12,
                                 y: (model.headerHeight - model.initHeaderHeight) / 1.25 + 100.0 + Float64(binaryOperation(
                                 time > 140, binaryOperation(time % 120 > 20 && time % 120 < 40, (time % 120 - 40) * 4, 0
                             ), 1000)))
@@ -215,6 +219,7 @@ public class DropBox {
                                 centerX: 0.vp,
                                 centerY: 0.vp
                             ).translate(
+                                x: -12,
                                 y: (model.headerHeight - model.initHeaderHeight) / 4.0 + 100.0 + Float64(binaryOperation(
                                 time > 60, binaryOperation(time < 80, (time - 80) * 4, 0), 1000)))
                         },
@@ -232,6 +237,7 @@ public class DropBox {
                                 centerX: 0.vp,
                                 centerY: 0.vp
                             ).translate(
+                                x: -12,
                                 y: (model.headerHeight - model.initHeaderHeight) / 4.0 + 100.0 + Float64(binaryOperation(
                                 time > 180, binaryOperation(time % 120 > 60 && time % 120 < 80, (time % 120 - 80) * 4, 0
                             ), 1000)))
@@ -248,7 +254,7 @@ public class DropBox {
                         centerX: 0.vp,
                         centerY: 0.vp
                     ).translate(
-                        x: -5.0,
+                        x: -15.5,
                         y: model.headerHeight - 105.0
                     )
                     Path().commands(
@@ -259,7 +265,7 @@ public class DropBox {
                         centerX: 0.vp,
                         centerY: 0.vp
                     ).translate(
-                        x: -5.0,
+                        x: -15.5,
                         y: model.headerHeight - 105.0
                     )
                 }.width(100.percent).translate(x: 50.percent)
@@ -272,7 +278,7 @@ public class DropBox {
                         centerX: 0.vp,
                         centerY: 0.vp
                     ).translate(
-                        x: -20.0,
+                        x: -15.5,
                         y: model.headerHeight - 110.0
                     )
                     Path().commands(
@@ -283,7 +289,7 @@ public class DropBox {
                         centerX: 0.vp,
                         centerY: 0.vp
                     ).translate(
-                        x: -20.0,
+                        x: -15.5,
                         y: model.headerHeight - 110.0
                     )
                 }.width(100.percent).translate(x: 50.percent)

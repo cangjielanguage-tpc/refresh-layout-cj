@@ -171,7 +171,7 @@ public class BezierCircle {
                     Path()
                         .strokeWidth(3).stroke(Color.WHITE).commands("M0 60 A 60 60, 1, 1, 1, 0 59.9").width(
                         100.percent).height(100.percent).margin(left: Float64(screenWidth) / 3.1,
-                        top: model.headerHeight / 2.0 + 25.0).fill(Color.WHITE)
+                        top: model.headerHeight / 2.0 + 25.0).fill(Color.WHITE).translate(x: 6, y: 3)
                     Path()
                         .strokeWidth(8).fillOpacity(0).stroke(bezierCircleModel.barColor).commands(
                         bezierCircleModel.svgPath).width(100.percent).height(100.percent).zIndex(2).margin(

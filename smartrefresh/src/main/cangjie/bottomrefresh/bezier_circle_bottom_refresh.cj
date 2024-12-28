@@ -162,16 +162,16 @@ public class BezierCircleBottom {
             if (model.refreshState == 2) { //松开过后的刷新样式
                 Stack(Alignment.Center) {
                     Path().width(100.percent).height(model.initHeaderHeight).commands(smoothPathCmd).backgroundColor(
-                        Color.GRAY).fill(model.getBackgroundColor())
-                    Circle(width: 40, height: 40).fillOpacity(3).stroke(Color.WHITE).strokeWidth(2).fill(Color.WHITE)
+                        Color.GRAY).fill(model.getBackgroundColor()).translate(x: -11, y:-17)
+                    Circle(width: 40, height: 40).fillOpacity(3).stroke(Color.WHITE).strokeWidth(2).fill(Color.WHITE).translate(x: 0 ,y: 3)
                     Path().strokeWidth(8).fillOpacity(0).stroke(classicsSimple.barColor).commands(
-                        classicsSimple.svgPath).width(80).height(80).zIndex(2).margin(left: 16, right: 18).opacity(1)
+                        classicsSimple.svgPath).width(80).height(80).zIndex(2).margin(left: 23, right: 18).opacity(1).translate(x: 4 ,y: 9.5)
                 }.width(100.percent).height(100.percent)
             } else if (model.refreshState == 1) {
                 Path().width(100.percent).height(model.initFooterHeight).commands(smoothPathCmd).backgroundColor(
-                    Color.GRAY).fill(model.getBackgroundColor())
+                    Color.GRAY).fill(model.getBackgroundColor()).translate(x: -11)
             }
-        }.backgroundColor(Color.GRAY)
+        }.backgroundColor(Color.GRAY).width(100.percent).height(100.percent)
     }
 }
 

@@ -223,7 +223,7 @@ public class Material {
                         .width(100.percent)
                         .height(100.percent)
                         .fill(Color.WHITE)
-                        .margin(left: Int64(screenWidth / 6), top: Int64((model.headerHeight / 2.0 - 70.0) * 3.0 + 45.0))
+                        .margin(left: Int64(screenWidth / 6) + 8, top: Int64((model.headerHeight / 2.0 - 70.0) * 3.0 + 45.0))
                     Path() //内圆的轨道
                         .strokeWidth(5)
                         .fillOpacity(0)
@@ -232,7 +232,7 @@ public class Material {
                         .width(100.percent)
                         .height(100.percent)
                         .zIndex(2)
-                        .margin(left: Int64(screenWidth / 6 - 35), top: Int64((model.headerHeight / 2.0 - 70.0) * 3.0 + 60.0))
+                        .margin(left: Int64(screenWidth / 6 - 35) + 5, top: Int64((model.headerHeight / 2.0 - 72.0) * 3.0 + 70.0))
                         .opacity(1)
                 }
             } else if (model.refreshState == 1) {
@@ -247,7 +247,7 @@ public class Material {
                             .commands("M0 70 A 80 80, 0, 1, 1, 0 69.99")
                             .width(50)
                             .height(50)
-                            .margin(left: Int64(screenWidth / 6), top: getTopMarginValue())
+                            .margin(left: Int64(screenWidth / 6) + 8, top: getTopMarginValue() - 2)
                             .fill(Color.WHITE)
                         Path() //内圆的轨道
                             .strokeWidth(refreshData.barWidth)
@@ -257,7 +257,7 @@ public class Material {
                             .width(50)
                             .height(50)
                             .zIndex(2)
-                            .margin(top: getTopMarginValue(), left: 185)
+                            .margin(top: getTopMarginValue() - 18, left: 185)
                             .opacity(1)
                         if (arrowAngleFlag == 1.0) {
                             Path() //箭头轨道

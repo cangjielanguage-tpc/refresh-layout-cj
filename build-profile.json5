@@ -1,20 +1,5 @@
 {
   "app": {
-    "signingConfigs": [
-      {
-        "name": "default",
-        "type": "HarmonyOS",
-        "material": {
-          "certpath": "C:\\Users\\admin\\.ohos\\config\\default_smartRefresh4cj-develop_Jfe_vxhdCmbPUSV5Bn8J6_BX0aVHznOsMPrFinQfw04=.cer",
-          "storePassword": "0000001B82AC233DC96C7ADDCEA2C3248F61731A906EC1E43A227FFDF4A893D6B0DB67C3C490260E1C8576",
-          "keyAlias": "debugKey",
-          "keyPassword": "0000001B0634BC69C1E21A6BD8DBA59D99AD3464AE2CC7491F47FE9BB3E57EDE930478877BC8A7BEB079A4",
-          "profile": "C:\\Users\\admin\\.ohos\\config\\default_smartRefresh4cj-develop_Jfe_vxhdCmbPUSV5Bn8J6_BX0aVHznOsMPrFinQfw04=.p7b",
-          "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\admin\\.ohos\\config\\default_smartRefresh4cj-develop_Jfe_vxhdCmbPUSV5Bn8J6_BX0aVHznOsMPrFinQfw04=.p12"
-        }
-      }
-    ],
     "products": [
       {
         "name": "default",
@@ -31,10 +16,25 @@
     ],
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"
+      }
+    ],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\admin\\.ohos\\config\\default_refresh-layout-cj_iLA2DrNYOnXPQN5wEAT9hoZ5gyxCik0FIAv-aLixH6I=.cer",
+          "storePassword": "0000001B8C652DC26054FC14634ACEE88474A6E3D15BE00CE3F1A6A605F15494272A1CE9C0609DED01B2F4",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B81A501B2EA1802521F0134F2341E3EC01590C7F503E0E396F6DD057EE1AA8989CD281ED553C376",
+          "profile": "C:\\Users\\admin\\.ohos\\config\\default_refresh-layout-cj_iLA2DrNYOnXPQN5wEAT9hoZ5gyxCik0FIAv-aLixH6I=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\admin\\.ohos\\config\\default_refresh-layout-cj_iLA2DrNYOnXPQN5wEAT9hoZ5gyxCik0FIAv-aLixH6I=.p12"
+        }
       }
     ]
   },

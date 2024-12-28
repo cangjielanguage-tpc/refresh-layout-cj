@@ -183,7 +183,8 @@ public class MaterialBottom{
                         .width(50.percent)
                         .height(50.percent)
                         .fill(Color.WHITE)
-                        .margin(top: (model.footerHeight / 5.0),left: Float64(screenWidth) / 6.5)
+                        .margin(top: (model.footerHeight / 6.0) +3.0,left: Float64(screenWidth) / 6.5)
+                        .translate(x:15)
                     Path() //内圆的轨道
                         .strokeWidth(5)
                         .fillOpacity(0)
@@ -192,8 +193,9 @@ public class MaterialBottom{
                         .width(50.percent)
                         .height(50.percent)
                         .zIndex(2)
-                        .margin(top: (model.footerHeight / 5.0 + 20.0),left: Float64(screenWidth) / 10.0)
+                        .margin(top: (model.footerHeight / 5.0 + 18.0),left: Float64(screenWidth) / 10.0)
                         .opacity(1)
+                        .translate(x:12)
                 }
             } else if (model.refreshState == 1) {
                 if (model.footerHeight > (model.initFooterHeight * 3.0 / 4.0)) {
@@ -204,16 +206,17 @@ public class MaterialBottom{
                             .commands("M0 80 A 80 80, 0, 1, 1, 0 79.99")
                             .width(px2vp(80.px))
                             .height(px2vp(80.px))
-                            .margin(top: (model.footerHeight / 5.0 + 10.0), left:px2vp((Float64(screenWidth) / 2.0).px).getOrThrow().value - 80.0)
+                            .margin(top: (model.footerHeight / 5.0 + 10.0), left:px2vp((Float64(screenWidth) / 2.0).px).getOrThrow().value - 100.0)
                             .fill(Color.WHITE)
+                            .translate(x: -10)
                         Path() //内圆的轨道
                             .strokeWidth(refreshData.barWidth)
-                            .fillOpacity(0)
+//                            .fillOpacity(0)
                             .stroke(Color.BLUE)
                             .commands(dragPathCmd)
                             .width(px2vp(80.px))
                             .height(px2vp(80.px))
-                            .zIndex(2)
+//                            .zIndex(2)
                             .margin(top: (model.footerHeight / 5.0 + 20.0), left:px2vp((Float64(screenWidth) / 2.0).px).getOrThrow().value - 160.0)
                             .opacity(1)
                         if (arrowAngleFlag == 1.0) {
