@@ -8,7 +8,9 @@ import ohos.state_macro_manage.*
 import std.math.*
 import std.time.*
 import std.sync.*
+import smartrefresh.utils.*
 internal import ohos.hilog.*
+import ohos.prompt_action.PromptAction
 
 /**
  * Created on 2024/8/27
@@ -33,8 +35,14 @@ public class Classics {
     var pullRefreshImageAngle: Float32 = 0.0
 
     var screenWidth: Int32 = getDefaultDisplaySync().width
+    // 动画刷新速率，50ms刷新一次
+    var timerRefreshRate: Duration = 30 * Duration.millisecond
+    // 记录结束动画持续时长
+    var endAnimationTime: Duration = 0 * Duration.millisecond
+    // 是否可以刷新，已经在刷新中为false，可以刷新为true
+    var refreshCanStart: Bool = true
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         this.model.setRefreshHeaderCallback({
             => draw()
         })
@@ -44,9 +52,9 @@ public class Classics {
         }
     }
 
-    protected open func aboutToDisappear(): Unit {
+    protected override func aboutToDisappear(): Unit {
         if (model.headerRefreshId.isSome()) {
-           model.headerRefreshId.getOrThrow().cancel()
+            model.headerRefreshId.getOrThrow().cancel()
             model.headerRefreshId = Option<Timer>.None
         }
     }
@@ -67,24 +75,72 @@ public class Classics {
         if (model.getDrawableArrow()) { // 计算箭头的长度
             calculationArrowSize()
         }
+        endAnimationTime = 0 * Duration.millisecond
         if (model.getDrawableProgress()) {
-            refreshingFunction()
+            refreshingImage()
         } else {
-            model.headerRefreshId = Timer.repeatDuring(model.refreshDuration,  0 * Duration.millisecond, 20 * Duration.millisecond, {=> onDraw()
-            }, style: CatchupStyle.Burst)
+//            model.headerRefreshId = Timer.repeatDuring(model.refreshDuration,  0 * Duration.millisecond, 20 * Duration.millisecond, {=> onDraw()
+//            }, style: CatchupStyle.Burst)
+            refreshingPath()
         }
     }
 
-    func refreshingFunction(): Unit {
-        //FIXME beta5 版本不支持读取library的资源文件，从外部传入
-        //pullRefreshImage = @r(app.media.classicsRefreshing)
-        Timer.repeatDuring(model.refreshDuration,  0 * Duration.millisecond, 50 * Duration.millisecond, {
+    func refreshingImage(): Unit {
+        // 触发主界面数据刷新，控制只触发一次
+        if (model.refreshState == 2 && refreshCanStart) {
+            refreshCanStart = false
+            model.refreshHeaderStart()
+        }
+        model.headerRefreshId = Timer.once(timerRefreshRate) {
             =>
-            if (pullRefreshImageAngle > 360.0) {
-                pullRefreshImageAngle = pullRefreshImageAngle - 360.0
-            }
-            pullRefreshImageAngle = pullRefreshImageAngle + 10.0
-        })
+                if (model.refreshState == 3) { // 刷新完成后
+                    refreshCanStart = true
+                    // 更新持续时间
+                    endAnimationTime += timerRefreshRate
+                    // 判断持续时间是否超过设置
+                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                    	// 超过就通知主界面结束刷新
+                        endAnimationTime = 0 * Duration.millisecond
+                        model.refreshHeaderComplete()
+                    } else {
+                        refreshingImage() // 继续调用自己，保持刷新
+                    }
+                } else { // 刷新中，调用自己
+                    if (model.refreshState == 2) {
+                        if (pullRefreshImageAngle > 360.0) {
+                            pullRefreshImageAngle = pullRefreshImageAngle - 360.0
+                        }
+                        pullRefreshImageAngle = pullRefreshImageAngle + 10.0
+                    }
+                    refreshingImage()
+                }
+        }
+    }
+
+    func refreshingPath(): Unit {
+        // 触发主界面数据刷新，控制只触发一次
+        if (model.refreshState == 2 && refreshCanStart) {
+            refreshCanStart = false
+            model.refreshHeaderStart()
+        }
+        model.headerRefreshId = Timer.once(timerRefreshRate) {
+            =>
+                if (model.refreshState == 3) { // 刷新完成后
+                    refreshCanStart = true
+                    // 更新持续时间
+                    endAnimationTime += timerRefreshRate
+                    // 判断持续时间是否超过设置
+                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                    	// 超过就通知主界面结束刷新
+                        endAnimationTime = 0 * Duration.millisecond
+                        model.refreshHeaderComplete()
+                    } else {
+                        onDraw() // 继续调用自己，保持刷新
+                    }
+                } else { // 刷新中，调用自己
+                    onDraw()
+                }
+        }
     }
 
     func calculateTime(): Unit {
@@ -126,6 +182,7 @@ public class Classics {
             }
             classicsSimple.svgPath = "M ${classicsSimple.startX} ${classicsSimple.startY} A ${classicsSimple.radius} ${classicsSimple.radius}, 0, ${classicsSimple.angleFlag}, ${classicsSimple.directionFlag}, ${classicsSimple.endX} ${classicsSimple.endY}"
             classicsSimple.mProgress = "Progress:"
+            refreshingPath()
         }
     }
 
@@ -171,13 +228,13 @@ public class Classics {
     }
 
     func calculateTopPosition(): Float64 {
-        if (model.classicsSpinnerStyle == 0) {
-            return model.headerHeight - Float64(model.textTimeMarginTop)
+        if (model.classicsSpinnerStyle == SpinnerStyleEnum.TRANSLATE) {
+            return model.headerHeight - model.textTimeMarginTop
         }
-        if (this.model.classicsSpinnerStyle == 1) {
+        if (this.model.classicsSpinnerStyle == SpinnerStyleEnum.SCALE) {
             return (model.headerHeight - 150.0) / 2.0
         }
-        if (this.model.classicsSpinnerStyle == 2) {
+        if (this.model.classicsSpinnerStyle == SpinnerStyleEnum.FIXED_BEHIND) {
             return model.textTimeMarginTop
         }
         return (model.headerHeight - 150.0) / 2.0
@@ -230,7 +287,12 @@ public class Classics {
                         } else {
                             arrowUp
                         }).strokeWidth(classicsSimple.barWidth).fillOpacity(0).stroke(model.getAccentColor()).margin(
-                            left: 80.0, top: calculateTopPosition())
+                            left: 80.0, top: calculateTopPosition()).visibility(
+                                if (model.getDrawableArrow()) {
+                                    Visibility.Visible
+                                } else {
+                                    Visibility.None
+                                })
                         Column() {
                             Row() {
                                 Text(

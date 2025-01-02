@@ -1,12 +1,10 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
  */
-package smartrefresh.bottomrefresh
+package smartrefresh.toprefresh
 
 internal import ohos.resource_manager.*
 import ohos.system_date_time.*
-import ohos.concurrency.launch
-import smartrefresh.toprefresh.*
 import std.math.*
 import std.time.*
 import std.sync.*
@@ -37,12 +35,16 @@ public class ClassicsBottom {
     var screenWidth: Int32 = getDefaultDisplaySync().width
     var index: Int64 = 0
 
+    // 动画刷新速率，50ms刷新一次
+    var timerRefreshRate: Duration = 30 * Duration.millisecond
+    // 记录结束动画持续时长
+    var endAnimationTime: Duration = 0 * Duration.millisecond
+    // 是否可以刷新，已经在刷新中为false，可以刷新为true
+    var refreshCanStart: Bool = true
+
     protected override func aboutToAppear() {
-        if (model.getClassicsBottomDrawableArrow()) {
-            calculationArrowSize()
-        }
         model.setRefreshBottomCallback({=> draw()})
-        classicsSimple.initData()
+//        classicsSimple.initData()
         index++
     }
 
@@ -65,12 +67,38 @@ public class ClassicsBottom {
     }
 
     func draw(): Unit { //刷新样式
+        if (model.getClassicsBottomDrawableArrow()) {
+            calculationArrowSize()
+        }
+        endAnimationTime = 0 * Duration.millisecond
         calculateTime()
-        model.bottomRefreshId = Timer.repeatDuring(model.refreshDuration, 0 * Duration.millisecond, 50 * Duration.millisecond, {
-            => spawn (Main) {
+        refreshingPath()
+    }
+
+    func refreshingPath(): Unit {
+        // 触发主界面数据刷新，控制只触发一次
+        if (model.refreshState == 2 && refreshCanStart) {
+            refreshCanStart = false
+            model.refreshBottomStart()
+        }
+        model.bottomRefreshId = Timer.once(timerRefreshRate) {
+            =>
+                if (model.refreshState == 3) { // 刷新完成后
+                    refreshCanStart = true
+                    // 更新持续时间
+                    endAnimationTime += timerRefreshRate
+                    // 判断持续时间是否超过设置
+                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                    	// 超过就通知主界面结束刷新
+                        endAnimationTime = 0 * Duration.millisecond
+                        model.refreshBottomComplete()
+                    } else {
+                        onDraw() // 继续调用自己，保持刷新
+                    }
+                } else { // 刷新中，调用自己
                     onDraw()
-            }
-        }, style: CatchupStyle.Burst)
+                }
+        }
     }
 
     func calculateTime(): Unit {
@@ -116,6 +144,7 @@ public class ClassicsBottom {
             }
             classicsSimple.svgPath = "M ${classicsSimple.startX} ${classicsSimple.startY} A ${classicsSimple.radius} ${classicsSimple.radius}, 0, ${classicsSimple.angleFlag}, ${classicsSimple.directionFlag}, ${classicsSimple.endX} ${classicsSimple.endY}"
             classicsSimple.mProgress = "Progress:"
+            refreshingPath()
         }
     }
 
@@ -225,7 +254,12 @@ public class ClassicsBottom {
                 Stack(Alignment.Start) {
                     Path().commands(binaryOperation(model.headerHeight < model.initHeaderHeight, arrowDown, arrowUp)).
                         strokeWidth(classicsSimple.barWidth).fillOpacity(0).stroke(model.getClassicsBottomAccentColor()).
-                        margin(left: 80.0, top: calculateTopPosition())
+                        margin(left: 80.0, top: calculateTopPosition()).visibility(
+                                if (model.getClassicsBottomDrawableArrow()) {
+                                    Visibility.Visible
+                                } else {
+                                    Visibility.None
+                                })
                     Column() {
                         Row() {
                             Text(
@@ -269,7 +303,7 @@ public class ClassicsBottomModel {
     @Publish
     var barColor: Color = Color(0X5588FF)
     // 大/小角度弧标志  0为小角度
-    @Publish
+//    @Publish
     var angleFlag: UInt8 = 0
     // 圆弧最小角度
     @Publish
@@ -281,7 +315,7 @@ public class ClassicsBottomModel {
     @Publish
     var circleRadius: Float64 = 60.0
     //真实半径
-    @Publish
+//    @Publish
     var radius: Float64 = 55.0
     // 在 minAngle 基础上，额外需要绘制的角度
     @Publish
@@ -293,21 +327,21 @@ public class ClassicsBottomModel {
     @Publish
     var barGrowingFromFront: Bool = true
     // 逆时针顺时针标志 1表示顺时针
-    @Publish
+//    @Publish
     var directionFlag: UInt8 = 1
     // svg路径
     @Publish
     var svgPath: String = ""
     // 绘制终点的X轴坐标
-    @Publish
+//    @Publish
     var endX: Float64 = 0.0
     //绘制终点的Y轴坐标
-    @Publish
+//    @Publish
     var endY: Float64 = 0.0
     //起始位置
-    @Publish
+//    @Publish
     var startX: Float64 = 60.0
-    @Publish
+//    @Publish
     var startY: Float64 = 5.0
     // 目标进度值
     @Publish
