@@ -13,6 +13,13 @@ import ohos.base.*
 import ohos.component.*
 import ohos.state_manage.*
 import ohos.concurrency.launch
+internal import ohos.resource_manager.*
+internal import ohos.hilog.*
+internal import ohos.base.*
+internal import ohos.component.*
+internal import ohos.state_manage.*
+internal import ohos.display.*
+import ohos.prompt_action.PromptAction
 
 @Component
 public class AirplaneGameBody {
@@ -44,7 +51,7 @@ public class AirplaneGameBody {
     var enemyIndex: Int64 = 0
     @Prop
     @Watch[onGameStateChange]
-    var gameIsStart: Bool
+    var gameIsStart: Int8
     @Prop
     @Watch[onYStateChange]
     var downY: Float64
@@ -52,7 +59,7 @@ public class AirplaneGameBody {
     var maxHeight: Float64 = px2vp(150.px).getOrThrow().value
     @Prop
     @Watch[onFinishChange]
-    var isNotifyFinish: Bool
+    var isNotifyFinish: Int8
     @State
     var pullRefreshImage1: AppResource = @r(app.media.plan_diren_b)
     @State
@@ -62,33 +69,44 @@ public class AirplaneGameBody {
     var m: Random = Random()
     let mtx = ReentrantMutex()
 
-
-
     func onFinishChange() {
-        if (isNotifyFinish) {
-            if (model.isFinishSuccess) {
-                tipText = model.textLoadingFinish
-            } else {
-                tipText = model.textLoadingFailed
+        launch {
+//        model.setBackgroundColor(Color.PINK)
+            if (model.isNotifyFinish == 1) {
+    //            model.setBackgroundColor(Color.BROWN)
+                if (model.isFinishSuccess) {
+                    tipText = model.textLoadingFinish
+                } else {
+                    tipText = model.textLoadingFailed
+                }
             }
         }
     }
 
     func onGameStateChange() {
-        if (gameIsStart) {
-            startGame()
-        } else {
-            stopGame()
+        launch {
+//            PromptAction.showToast(message: "gameIsStart: ${gameIsStart}")
+            if (gameIsStart == 1) {
+                startGame()
+            } else {
+                PromptAction.showToast(message: "stopGame")
+                stopGame()
+            }
         }
     }
 
     func onYStateChange() {
-        if (model.downY < 0.0) {
-            myPlainY = 0.0
-        } else if (model.downY > (maxHeight - myPlainSize)) {
-            myPlainY = (maxHeight - myPlainSize)
-        } else {
-            myPlainY = model.downY
+
+//            PromptAction.showToast(message: "downY: ${downY}")
+        launch {
+            model.setBackgroundColor(Color.PINK)
+            if (model.downY < 0.0) {
+                myPlainY = 0.0
+            } else if (model.downY > (maxHeight - myPlainSize)) {
+                myPlainY = (maxHeight - myPlainSize)
+            } else {
+                myPlainY = model.downY
+            }
         }
     }
 
@@ -96,7 +114,7 @@ public class AirplaneGameBody {
         launch {
         timeOutBullet = Option<Timer>.None
         timeOutPlain = Option<Timer>.None
-        gameIsStart = true
+        gameIsStart = 1
         isGameOver = false
         tipText = model.textLoading
             }
@@ -105,7 +123,7 @@ public class AirplaneGameBody {
     func stopGame() {
         launch {
 
-        gameIsStart = false
+        gameIsStart = 0
         isGameOver = false
         bulletList = ObservedArrayList<BulletModel>()
         enemyPlainList = ObservedArrayList<BulletModel>()
@@ -114,6 +132,7 @@ public class AirplaneGameBody {
     }
 
     protected open func aboutToAppear() {
+        tipText = model.textLoading
         if (initBackgroundColor.toUInt32() == Color.BLACK.toUInt32()) {
             initBackgroundColor = Color.WHITE
         }
@@ -121,11 +140,12 @@ public class AirplaneGameBody {
             Duration.Zero,
             10 * Duration.millisecond,
             {
-                => if (gameIsStart) {
+                =>
+
+        launch {
+                if (gameIsStart == 1) {
                     if (!isGameOver) {
-                        launch {
                             index++
-                        }
                     } else {
                         timeOutBullet?.cancel()
                         timeOutBullet = Option<Timer>.None
@@ -138,19 +158,23 @@ public class AirplaneGameBody {
                     timeOutPlain?.cancel()
                     timeOutPlain = Option<Timer>.None
                 }
+                }
             }
         )
         index = index
     }
 
     func onDraw(indexParam: Int64) {
-        if (!gameIsStart) {
+
+        launch {
+        if (gameIsStart == 0) {
             return
         }
         drawEnemyPlain(indexParam)
         drawBullet(indexParam)
         enemyPlainCollision()
         isDie()
+    }
     }
 
     func getEnemyInitHeight(): Float64 {

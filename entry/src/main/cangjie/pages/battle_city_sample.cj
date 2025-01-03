@@ -63,6 +63,7 @@ class BattleCitySample {
                     }.onClick(
                         {
                             event =>
+                            model.setTextLoadingFinish("测试文本")
                             model.setBackgroundColor(Color(item.color))
                             model.autoRefresh()
                         }

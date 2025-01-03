@@ -18,7 +18,7 @@ public class PhoenixBottomRefresh {
     @Link
     var model: SmartRefreshForTaurusModel
     @State
-    var angle: Float32 = 0.0
+    var angle: Int64 = 0
     @State
     var refresh: Bool = true
     @State
@@ -40,7 +40,7 @@ public class PhoenixBottomRefresh {
             50 * Duration.millisecond,
             {
                 =>
-                angle = Float32((Int32(angle) + 5) % 720)
+                angle = (angle + 5) % 720
                 refresh = !refresh
             }
         )
@@ -62,11 +62,6 @@ public class PhoenixBottomRefresh {
 
     func build() {
         Flex() {
-            if (refresh) {
-            	Text("0").visibility(Visibility.None)
-            } else {
-                Text("1").visibility(Visibility.None)
-            }
             if (model.refreshState == 2) {
                 Stack(Alignment.TopStart) {
                     Text("")
@@ -91,7 +86,7 @@ public class PhoenixBottomRefresh {
                         x: 0.0,
                         y: 0.0,
                         z: 1.0,
-                        angle: angle,
+                        angle: Float32(angle),
                         centerX: 50.percent,
                         centerY: 50.percent
                     )
@@ -133,7 +128,7 @@ public class PhoenixBottomRefresh {
                         x: 0.0,
                         y: 0.0,
                         z: 1.0,
-                        angle: angle,
+                        angle: Float32(angle),
                         centerX: 50.percent,
                         centerY: 50.percent
                     )

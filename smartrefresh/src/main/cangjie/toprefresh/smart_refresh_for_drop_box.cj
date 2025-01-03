@@ -10,6 +10,7 @@ import std.time.*
 import ohos.state_manage.*
 import std.math.*
 import smartrefresh.utils.*
+import ohos.concurrency.launch
 
 @Component
 public class SmartRefreshForDropBox {
@@ -67,13 +68,14 @@ public class SmartRefreshForDropBox {
         }
         modelDropBox.refreshTimeOut = Timer.once(
             modelDropBox.refreshDuration + modelDropBox.getRefreshFinishStopDuration()) {
-            =>
-            headerHeight = 0.0
-            modelDropBox.headerHeight = 0.0
-            headerIsVisibleLoadMore = false
-            refreshClose(RefreshLocationEnum.HEAD)
-            modelDropBox.refreshTimeOut = Option<Timer>.None
-            closeHeaderRefresh() //关闭头部刷新效果
+            => launch {
+                headerHeight = 0.0
+                modelDropBox.headerHeight = 0.0
+                headerIsVisibleLoadMore = false
+                refreshClose(RefreshLocationEnum.HEAD)
+                modelDropBox.refreshTimeOut = Option<Timer>.None
+                closeHeaderRefresh() //关闭头部刷新效果
+            }
         }
     }
 
@@ -90,9 +92,11 @@ public class SmartRefreshForDropBox {
                 if (modelDropBox.fixedContent && !modelDropBox.flyRefreshHeaderIsShow) {
                     Flex() {
                         header()
-                    }.height(headerHeight).zIndex(modelDropBox.zHeaderIndex).backgroundColor(
-                        modelDropBox.getBackgroundColor()).visibility(
-                        binaryOperation(headerIsVisibleLoadMore && modelDropBox.enableRefresh))
+                    }
+                        .height(headerHeight)
+                        .zIndex(modelDropBox.zHeaderIndex)
+                        .backgroundColor(modelDropBox.getBackgroundColor())
+                        .visibility(binaryOperation(headerIsVisibleLoadMore && modelDropBox.enableRefresh))
                 }
             }
             Scroll(modelDropBox.scroller) {
@@ -106,52 +110,69 @@ public class SmartRefreshForDropBox {
                 }.onAreaChange({
                     oldValue, newValue => scrollAreaChangeHeight = Float64(newValue.height)
                 })
-            }.enabled(scrollerIsEnableRollWhenRefreshing).height(scrollHeightPercentage).align(Alignment.Top).enabled(
-                scrollerIsEnableRollWhenRefreshing).onScrollEdge(
-                {
-                edge => match (edge) {
-                    case Edge.Top =>
-                        modelDropBox.refreshHeaderCallbackState = true
-                        modelDropBox.refreshBottomCallbackState = false
-                        modelDropBox.scrollLocation = RefreshLocationEnum.HEAD
-                    case Edge.Bottom =>
-                        modelDropBox.refreshBottomCallbackState = true
-                        modelDropBox.refreshHeaderCallbackState = false
-                        modelDropBox.firstArriveBottomEdgeOffsetY = modelDropBox.scroller.currentOffset().yOffset
-                        modelDropBox.scrollLocation = RefreshLocationEnum.FOOT
-                    case _ => ()
-                }
-            }).onScroll(
-                {
-                position => if (!modelDropBox.disableContentWhenRefresh && (modelDropBox.refreshState == RefreshStateEnum.
-                    REFRESHING || modelDropBox.refreshState == RefreshStateEnum.REFRESH_FINISH)) {
-                //do nothing->设置下拉刷新过程中不可以拖动
-                } else {
-                    if (modelDropBox.fixedContent != modelDropBox.oldFixedContent) {
-                        needScroller = true
-                        modelDropBox.oldFixedContent = modelDropBox.fixedContent
-                    }
-                    modelDropBox.latestYOffset = modelDropBox.scroller.currentOffset().yOffset
-                    scrollerEventFunction()
-                }
-            }).onTouch({
-                event: TouchEvent => contentEnableScroll(event)
-            })
+            }
+                .enabled(scrollerIsEnableRollWhenRefreshing)
+                .height(scrollHeightPercentage)
+                .align(Alignment.Top)
+                .enabled(scrollerIsEnableRollWhenRefreshing)
+                .onScrollEdge(
+                    {
+                        edge => match (edge) {
+                            case Edge.Top =>
+                                modelDropBox.refreshHeaderCallbackState = true
+                                modelDropBox.refreshBottomCallbackState = false
+                                modelDropBox.scrollLocation = RefreshLocationEnum.HEAD
+                            case Edge.Bottom =>
+                                modelDropBox.refreshBottomCallbackState = true
+                                modelDropBox.refreshHeaderCallbackState = false
+                                modelDropBox.firstArriveBottomEdgeOffsetY = modelDropBox
+                                    .scroller
+                                    .currentOffset()
+                                    .yOffset
+                                modelDropBox.scrollLocation = RefreshLocationEnum.FOOT
+                            case _ => ()
+                        }
+                    })
+                .onScroll(
+                    {
+                        position => if (!modelDropBox.disableContentWhenRefresh && (modelDropBox.refreshState == RefreshStateEnum
+                            .REFRESHING || modelDropBox.refreshState == RefreshStateEnum.REFRESH_FINISH)) {
+                        //do nothing->设置下拉刷新过程中不可以拖动
+                        } else {
+                            if (modelDropBox.fixedContent != modelDropBox.oldFixedContent) {
+                                needScroller = true
+                                modelDropBox.oldFixedContent = modelDropBox.fixedContent
+                            }
+                            modelDropBox.latestYOffset = modelDropBox
+                                .scroller
+                                .currentOffset()
+                                .yOffset
+                            scrollerEventFunction()
+                        }
+                    })
+                .onTouch({
+                    event: TouchEvent => contentEnableScroll(event)
+                })
 
             if (modelDropBox.footerIsRefresh) {
                 Flex(FlexParams(justifyContent: FlexAlign.Center, alignItems: ItemAlign.Center)) {
                     footer()
-                }.opacity(1).height(footerHeightPercentage).backgroundColor(modelDropBox.getBackgroundShadowColor()).
-                    visibility(binaryOperation(footerIsVisibleLoadMore && modelDropBox.enableLoadMore))
+                }
+                    .opacity(1)
+                    .height(footerHeightPercentage)
+                    .backgroundColor(modelDropBox.getBackgroundShadowColor())
+                    .visibility(binaryOperation(footerIsVisibleLoadMore && modelDropBox.enableLoadMore))
             }
-        }.height(100.percent).onAreaChange({
-            oldValue, newValue => columnAreaChangeHeight = Float64(newValue.height)
-        })
+        }
+            .height(100.percent)
+            .onAreaChange({
+                oldValue, newValue => columnAreaChangeHeight = Float64(newValue.height)
+            })
     }
 
     func scrollerIsEnableRollWhenRefreshingFunction() {
-        if (modelDropBox.refreshState == RefreshStateEnum.REFRESHING || modelDropBox.refreshState == RefreshStateEnum.
-            REFRESH_FINISH) {
+        if (modelDropBox.refreshState == RefreshStateEnum.REFRESHING || modelDropBox.refreshState == RefreshStateEnum
+            .REFRESH_FINISH) {
             if (modelDropBox.scrollLocation == RefreshLocationEnum.HEAD) {
                 if (!modelDropBox.disableContentWhenRefresh) {
                     scrollerIsEnableRollWhenRefreshing = false
@@ -183,14 +204,20 @@ public class SmartRefreshForDropBox {
             modelDropBox.scrollerEndYOffset = modelDropBox.firstArriveBottomEdgeOffsetY
             modelDropBox.scrollerEndState = true
             if (modelDropBox.enableScrollContentWhenLoaded) { //是否在加载完成之后滚动内容显示新数据
-                modelDropBox.scroller.scrollEdge(Edge.Bottom)
+                modelDropBox
+                    .scroller
+                    .scrollEdge(Edge.Bottom)
             } else {
                 if (modelDropBox.refreshState == RefreshStateEnum.TO_REFRESH
                     || modelDropBox.refreshState == RefreshStateEnum.REFRESHING
                     || modelDropBox.refreshState == RefreshStateEnum.REFRESH_FINISH) {
-                    modelDropBox.scroller.scrollEdge(Edge.Bottom)
+                    modelDropBox
+                        .scroller
+                        .scrollEdge(Edge.Bottom)
                 } else {
-                    modelDropBox.scroller.scrollTo(xOffset: 0.0, yOffset: modelDropBox.firstArriveBottomEdgeOffsetY)
+                    modelDropBox
+                        .scroller
+                        .scrollTo(xOffset: 0.0, yOffset: modelDropBox.firstArriveBottomEdgeOffsetY)
                 }
             }
         }
@@ -199,8 +226,8 @@ public class SmartRefreshForDropBox {
     func contentEnableScroll(event: TouchEvent) {
         //判断头部刷新时是否可以滚动
         //只能头部控制刷新时，不可以操作。底部加载时，设置列表不可以操作需要刷新页面设置scrollable，则内容会回到顶部。
-        if (modelDropBox.refreshState == RefreshStateEnum.REFRESHING || modelDropBox.refreshState == RefreshStateEnum.
-            REFRESH_FINISH) {
+        if (modelDropBox.refreshState == RefreshStateEnum.REFRESHING || modelDropBox.refreshState == RefreshStateEnum
+            .REFRESH_FINISH) {
             if (modelDropBox.scrollLocation == RefreshLocationEnum.HEAD && modelDropBox.disableContentWhenRefresh) {
                 touchEventFunction(event)
             } else {
@@ -221,7 +248,11 @@ public class SmartRefreshForDropBox {
             case TouchType.Down =>
                 headerHeight = 0.0
                 modelDropBox.headerHeight = 0.0
-                modelDropBox.initScrollerYOffset = this.modelDropBox.scroller.currentOffset().yOffset
+                modelDropBox.initScrollerYOffset = this
+                    .modelDropBox
+                    .scroller
+                    .currentOffset()
+                    .yOffset
                 modelDropBox.downY = event.touches[0].y
             case TouchType.Move =>
                 modelDropBox.currentMouseX = event.touches[0].screenX
@@ -255,28 +286,28 @@ public class SmartRefreshForDropBox {
                     if (columnAreaChangeHeight > scrollAreaChangeHeight) {
                         headerIsVisibleLoadMore = false
                         footerIsVisibleLoadMore = true
-                        if (modelDropBox.refreshBottomCallbackState && modelDropBox.bottomRefreshId == Option<Timer>.
-                            None) {
+                        if (modelDropBox.refreshBottomCallbackState && modelDropBox.bottomRefreshId == Option<Timer>
+                            .None) {
                             modelDropBox.refreshBottomCallbackState = false
                             modelDropBox.refreshBottomCallback()
                         }
                         dragUpDirection_Move(event)
                     } else { //scroll的高度大于、等于整个屏幕的高度
-                        if (modelDropBox.firstArriveBottomEdgeOffsetY == 0.0 || modelDropBox.scrollLocation !=
-                            RefreshLocationEnum.FOOT) { //第一次进入，高度为默认高度0
+                        if (modelDropBox.firstArriveBottomEdgeOffsetY == 0.0 || modelDropBox.scrollLocation != RefreshLocationEnum
+                            .FOOT) { //第一次进入，高度为默认高度0
                             headerIsVisibleLoadMore = false
                             footerIsVisibleLoadMore = false
                         } else {
-                            if (abs(modelDropBox.downYOffset) > (modelDropBox.firstArriveBottomEdgeOffsetY - modelDropBox.
-                                initScrollerYOffset)) {
+                            if (abs(modelDropBox.downYOffset) > (modelDropBox.firstArriveBottomEdgeOffsetY - modelDropBox
+                                .initScrollerYOffset)) {
                                 headerIsVisibleLoadMore = false
                                 footerIsVisibleLoadMore = true
                             }
                         }
                         if (modelDropBox.scrollLocation == RefreshLocationEnum.FOOT) {
                             footerIsVisibleLoadMore = true
-                            if (modelDropBox.refreshBottomCallbackState && modelDropBox.bottomRefreshId == Option<Timer>.
-                                None) {
+                            if (modelDropBox.refreshBottomCallbackState && modelDropBox.bottomRefreshId == Option<Timer>
+                                .None) {
                                 modelDropBox.refreshBottomCallbackState = false
                                 modelDropBox.refreshBottomCallback()
                             }
@@ -286,10 +317,10 @@ public class SmartRefreshForDropBox {
                 }
             case TouchType.Up => // 手指抬起
                 if (modelDropBox.dragDirection && headerIsVisibleLoadMore) {
-                dragDownDirection_UP(modelDropBox.downYOffset)
-            } else if (!modelDropBox.dragDirection && footerIsVisibleLoadMore) {
-                dragUpDirection_UP(abs(modelDropBox.downYOffset))
-            }
+                    dragDownDirection_UP(modelDropBox.downYOffset)
+                } else if (!modelDropBox.dragDirection && footerIsVisibleLoadMore) {
+                    dragUpDirection_UP(abs(modelDropBox.downYOffset))
+                }
             case TouchType.Cancel => index = index
             case _ => index = index
         }
@@ -299,8 +330,8 @@ public class SmartRefreshForDropBox {
         match (modelDropBox.refreshState) {
             case RefreshStateEnum.NONE => modelDropBox.refreshState = RefreshStateEnum.TO_REFRESH
             case RefreshStateEnum.TO_REFRESH =>
-                var dragOffsetY: Float64 = abs(event.touches[0].y - modelDropBox.downY) + modelDropBox.
-                    srlHeaderInsetStart
+                var dragOffsetY: Float64 = abs(event.touches[0].y - modelDropBox.downY) + modelDropBox
+                    .srlHeaderInsetStart
                 if (headerHeight <= modelDropBox.initHeaderHeight) {
                     headerHeight = dragOffsetY
                     modelDropBox.headerHeight = dragOffsetY
@@ -312,11 +343,12 @@ public class SmartRefreshForDropBox {
                     modelDropBox.headerHeight = headerHeight
                 }
                 modelDropBox.refreshState = RefreshStateEnum.TO_REFRESH
-            case RefreshStateEnum.REFRESHING => if ((event.touches[0].y - modelDropBox.downY) > 0.0) {
-                headerHeight = modelDropBox.initHeaderHeight + pow(event.touches[0].y - modelDropBox.downY,
-                    modelDropBox.dragRate)
-                modelDropBox.headerHeight = headerHeight
-            }
+            case RefreshStateEnum.REFRESHING =>
+                if ((event.touches[0].y - modelDropBox.downY) > 0.0) {
+                    headerHeight = modelDropBox.initHeaderHeight + pow(event.touches[0].y - modelDropBox.downY,
+                        modelDropBox.dragRate)
+                    modelDropBox.headerHeight = headerHeight
+                }
             case _ => index = index
         }
     }
@@ -324,10 +356,12 @@ public class SmartRefreshForDropBox {
     func dragDownDirection_UP(downYOffsetParam: Float64) {
         if (modelDropBox.refreshState != RefreshStateEnum.NONE) {
             if (modelDropBox.refreshState == RefreshStateEnum.TO_REFRESH) {
-                if (headerHeight < (modelDropBox.initHeaderHeight * modelDropBox.headerTriggerRate)) { //未下滑到指定位置则不刷新(头部高度小于默认高度)
-                    headerIsVisibleLoadMore = false //小于头部固定高度时，则隐藏头部
-                    closeHeaderRefresh() //关闭头部刷新效果
-                    refreshClose(RefreshLocationEnum.HEAD)
+                if (headerHeight < (modelDropBox.initHeaderHeight * modelDropBox.headerTriggerRate)) {
+                    launch { //未下滑到指定位置则不刷新(头部高度小于默认高度)
+                        headerIsVisibleLoadMore = false //小于头部固定高度时，则隐藏头部
+                        closeHeaderRefresh() //关闭头部刷新效果
+                        refreshClose(RefreshLocationEnum.HEAD)
+                    }
                 } else {
                     headerHeight = modelDropBox.initHeaderHeight //重置头部高度
                     modelDropBox.headerHeight = modelDropBox.initHeaderHeight
@@ -340,13 +374,19 @@ public class SmartRefreshForDropBox {
                             }
                         }
                         modelDropBox.refreshTimeOut = Timer.once(
-                            this.modelDropBox.refreshDuration + this.modelDropBox.getRefreshFinishStopDuration()) {
-                            modelDropBox.refreshTimeOut = Option<Timer>.None
-                            headerIsVisibleLoadMore = false
-                            refreshClose(RefreshLocationEnum.HEAD)
-                            modelDropBox.lastRefreshTime = DateTime.now()
-                            closeHeaderRefresh() //关闭头部刷新效果
-                            modelDropBox.refreshHeaderDataCallback()
+                            this
+                                .modelDropBox
+                                .refreshDuration + this
+                                .modelDropBox
+                                .getRefreshFinishStopDuration()) {
+                            launch {
+                                modelDropBox.refreshTimeOut = Option<Timer>.None
+                                headerIsVisibleLoadMore = false
+                                refreshClose(RefreshLocationEnum.HEAD)
+                                modelDropBox.lastRefreshTime = DateTime.now()
+                                closeHeaderRefresh() //关闭头部刷新效果
+                                modelDropBox.refreshHeaderDataCallback()
+                            }
                         }
                     }
                 }
@@ -397,8 +437,8 @@ public class SmartRefreshForDropBox {
                     footerHeight = modelDropBox.initFooterHeight //重置尾部高度
                     modelDropBox.footerHeight = footerHeight
                     footerHeightPercentage = (footerHeight / columnAreaChangeHeight * 100.0).percent
-                    scrollHeightPercentage = ((columnAreaChangeHeight - footerHeight) / columnAreaChangeHeight * 100.0).
-                        percent
+                    scrollHeightPercentage = ((columnAreaChangeHeight - footerHeight) / columnAreaChangeHeight * 100.0)
+                        .percent
                     needScroller = true
                     modelDropBox.refreshState = RefreshStateEnum.REFRESHING //更改为刷新态
                     if (modelDropBox.refreshTimeOut == Option<Timer>.None) {
@@ -409,12 +449,14 @@ public class SmartRefreshForDropBox {
                         }
                         modelDropBox.refreshTimeOut = Timer.once(
                             modelDropBox.refreshDuration + modelDropBox.getRefreshFinishStopDuration()) {
-                            footerIsVisibleLoadMore = false
-                            refreshClose(RefreshLocationEnum.HEAD)
-                            modelDropBox.refreshTimeOut = Option<Timer>.None
-                            modelDropBox.lastRefreshTime = DateTime.now()
-                            closeFooterRefresh()
-                            modelDropBox.refreshBottomDataCallback()
+                            launch {
+                                footerIsVisibleLoadMore = false
+                                refreshClose(RefreshLocationEnum.HEAD)
+                                modelDropBox.refreshTimeOut = Option<Timer>.None
+                                modelDropBox.lastRefreshTime = DateTime.now()
+                                closeFooterRefresh()
+                                modelDropBox.refreshBottomDataCallback()
+                            }
                         }
                     }
                 }
@@ -547,10 +589,14 @@ public class SmartRefreshForDropBoxModel {
     var classicsBottomTextSizeTitle: Float64 = 30.0 //标题文字大小
     var classicsBottomTextSizeTime: Float64 = 22.0 //设置时间文字大小
     var classicsBottomAccentColor: Color = Color.WHITE
+    @Publish
     var footerTriggerRate: Float64 = 1.0
 
+    @Publish
     var refreshPosition: RefreshPositionEnum = RefreshPositionEnum.TOP_AND_BOTTOM
+    @Publish
     var headerIsRefresh: Bool = true
+    @Publish
     var footerIsRefresh: Bool = true
 
     func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshForDropBoxModel {

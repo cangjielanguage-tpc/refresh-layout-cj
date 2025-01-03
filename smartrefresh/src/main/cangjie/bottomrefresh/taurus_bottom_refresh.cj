@@ -60,8 +60,8 @@ public class TaurusBottomRefresh {
     func Clouds(path: String, color: Color, xPosition: Float64) {
         Path().commands(path).fill(color).position(
             x: xPosition,
-            y: binaryOperation(model.getOffset() >= 1.0, model.initHeaderHeight * model.getOffset() - 31.0,
-                model.initHeaderHeight - 31.0)
+            y: binaryOperation(model.getOffset() >= 1.0, model.initHeaderHeight * model.getOffset() - 40.0,
+                model.initHeaderHeight - 40.0)
         ).scale(
             x: Float32(1.0 + mScale + binaryOperation(model.getOffset() >= 1.0, (model.getOffset() - 1.0) * 0.6,
                 0.0)),

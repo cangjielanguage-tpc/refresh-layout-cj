@@ -7,6 +7,8 @@ import ohos.state_macro_manage.*
 import std.time.*
 import std.sync.*
 import std.math.{abs, pow}
+import ohos.concurrency.launch
+import ohos.prompt_action.PromptAction
 
 @Component
 public class SmartRefreshForGame {
@@ -34,6 +36,7 @@ public class SmartRefreshForGame {
         modelGame.setRefreshCallback(
             {
                 =>
+        launch {
                 let that = this
                 if (!isClick) {
                     isClick = true
@@ -41,11 +44,12 @@ public class SmartRefreshForGame {
                         =>
                         isClick = false
                         modelGame.isFinishSuccess = true
-                        modelGame.isNotifyFinish = true
+                        modelGame.isNotifyFinish = 1
                         if (!modelGame.isTouchMove) {
                             finishRefreshFunction()
                         }
                     }
+                }
                 }
             }
         )
@@ -56,6 +60,7 @@ public class SmartRefreshForGame {
     }
 
     func autoRefresh() {
+        launch {
         if (marginTop <= -modelGame.initHeaderHeight) {
             intervalId4 = Timer.repeat(Duration.Zero, 1 * Duration.millisecond,
                 {
@@ -65,13 +70,15 @@ public class SmartRefreshForGame {
                 } else {
                     marginTop = 0.0
                     modelGame.refreshState = 2
-                    if (!modelGame.isNotifyFinish) {
+                    if (modelGame.isNotifyFinish == 0) {
+//        modelGame.setBackgroundColor(Color.PINK)
                         modelGame.refreshCallback()
                     }
                     intervalId4?.cancel()
                     intervalId4 = Option<Timer>.None
                 }
             })
+        }
         }
     }
 
@@ -90,7 +97,8 @@ public class SmartRefreshForGame {
             } else {
                 modelGame.refreshState = 0
                 marginTop = -modelGame.initHeaderHeight
-                modelGame.isNotifyFinish = false
+                modelGame.setBackgroundColor(Color.BROWN)
+                modelGame.isNotifyFinish = 0
                 intervalId?.cancel()
                 intervalId = Option<Timer>.None
             }
@@ -130,7 +138,9 @@ public class SmartRefreshForGame {
                                         that.isMoveTopEnd = false
                                     }
                                 }
-                            case TouchType.Up => if (that.marginTop < 0.0) {
+                            case TouchType.Up =>
+                            PromptAction.showToast(message: "marginTop: ${marginTop}")
+                            if (that.marginTop < 0.0) {
                                 that.intervalId3 = Timer.repeat(
                                     Duration.Zero,
                                     1 * Duration.millisecond,
@@ -147,7 +157,8 @@ public class SmartRefreshForGame {
                                 )
                             } else {
                                 modelGame.isTouchMove = false
-                                if (modelGame.isNotifyFinish) {
+                                // 结束后是true，游戏页面没有收回去
+                                if (modelGame.isNotifyFinish == 1) {
                                     finishRefreshFunction()
                                 }
                                 if (marginTop >= 0.0) {
@@ -160,7 +171,7 @@ public class SmartRefreshForGame {
                                             } else {
                                                 that.marginTop = 0.0
                                                 that.modelGame.refreshState = 2
-                                                if (!this.modelGame.isNotifyFinish) {
+                                                if (modelGame.isNotifyFinish == 0) {
                                                     this.modelGame.refreshCallback()
                                                 }
                                                 intervalId2?.cancel()
@@ -193,8 +204,7 @@ public class SmartRefreshForGameModel {
     }
     @Publish
     var isTouchMove: Bool = false
-    @Publish
-    var isNotifyFinish: Bool = false
+    var isNotifyFinish: Int8 = 0
 
     @Publish
     var downY: Float64 = 0.0
@@ -235,7 +245,7 @@ public class SmartRefreshForGameModel {
         return this.downY
     }
 
-    func setDownY(downY: Float64) {
+    public func setDownY(downY: Float64) {
         return this.downY = downY
     }
 
@@ -248,7 +258,7 @@ public class SmartRefreshForGameModel {
         return this.backgroundColor
     }
 
-    func setHeaderHeight(height: Float64): SmartRefreshForGameModel {
+    public func setHeaderHeight(height: Float64): SmartRefreshForGameModel {
         this.initHeaderHeight = height
         return this
     }
@@ -257,7 +267,7 @@ public class SmartRefreshForGameModel {
         return this.initHeaderHeight
     }
 
-    func setRefreshCallback(callback: () -> Unit): SmartRefreshForGameModel {
+    public func setRefreshCallback(callback: () -> Unit): SmartRefreshForGameModel {
         this.refreshCallback = callback
         return this
     }
@@ -266,7 +276,7 @@ public class SmartRefreshForGameModel {
         return this.refreshState
     }
 
-    func setTextGameOver(str: String): SmartRefreshForGameModel {
+    public func setTextGameOver(str: String): SmartRefreshForGameModel {
         this.textGameOver = str
         return this
     }
@@ -275,7 +285,7 @@ public class SmartRefreshForGameModel {
         return this.textGameOver
     }
 
-    func setTextLoading(str: String): SmartRefreshForGameModel {
+    public func setTextLoading(str: String): SmartRefreshForGameModel {
         this.textLoading = str
         return this
     }
@@ -284,7 +294,7 @@ public class SmartRefreshForGameModel {
         return this.textLoading
     }
 
-    func setTextLoadingFinish(str: String): SmartRefreshForGameModel {
+    public func setTextLoadingFinish(str: String): SmartRefreshForGameModel {
         this.textLoadingFinish = str
         return this
     }
@@ -293,7 +303,7 @@ public class SmartRefreshForGameModel {
         return this.textLoadingFinish
     }
 
-    func setTextLoadingFailed(str: String): SmartRefreshForGameModel {
+    public func setTextLoadingFailed(str: String): SmartRefreshForGameModel {
         this.textLoadingFailed = str
         return this
     }
@@ -304,7 +314,7 @@ public class SmartRefreshForGameModel {
 
     func finishRefresh(isSuccess: Bool) {
         this.isFinishSuccess = isSuccess
-        this.isNotifyFinish = true
+        this.isNotifyFinish = 1
         if (!this.isTouchMove) {
             this.finishRefresh1()
         }
@@ -334,32 +344,32 @@ public class SmartRefreshForGameModel {
         return this.maskTextSizeBottom
     }
 
-    func setMaskTextTopPull(maskTextTopPull: String): SmartRefreshForGameModel {
+    public func setMaskTextTopPull(maskTextTopPull: String): SmartRefreshForGameModel {
         this.maskTextTopPull = maskTextTopPull
         return this
     }
 
-    func setMaskTextTopRelease(maskTextTopRelease: String): SmartRefreshForGameModel {
+    public func setMaskTextTopRelease(maskTextTopRelease: String): SmartRefreshForGameModel {
         this.maskTextTopRelease = maskTextTopRelease
         return this
     }
 
-    func setMaskTextBottom(maskTextBottom: String): SmartRefreshForGameModel {
+    public func setMaskTextBottom(maskTextBottom: String): SmartRefreshForGameModel {
         this.maskTextBottom = maskTextBottom
         return this
     }
 
-    func setMaskTextSizeTop(maskTextSizeTop: Float64): SmartRefreshForGameModel {
+    public func setMaskTextSizeTop(maskTextSizeTop: Float64): SmartRefreshForGameModel {
         this.maskTextSizeTop = maskTextSizeTop
         return this
     }
 
-    func setMaskTextSizeBottom(maskTextSizeBottom: Float64): SmartRefreshForGameModel {
+    public func setMaskTextSizeBottom(maskTextSizeBottom: Float64): SmartRefreshForGameModel {
         this.maskTextSizeBottom = maskTextSizeBottom
         return this
     }
 
-    func setBlockHorizontalNum(blockHorizontalNum: Float64): SmartRefreshForGameModel {
+    public func setBlockHorizontalNum(blockHorizontalNum: Float64): SmartRefreshForGameModel {
         if (blockHorizontalNum > 10.0) {
             this.blockHorizontalNum = 10.0
         }
@@ -373,7 +383,7 @@ public class SmartRefreshForGameModel {
         return this.blockHorizontalNum
     }
 
-    func setBallSpeed(ballSpeed: Float64): SmartRefreshForGameModel {
+    public func setBallSpeed(ballSpeed: Float64): SmartRefreshForGameModel {
         if (ballSpeed > 9.0) {
             this.ballSpeed = 9.0
         }

@@ -59,7 +59,7 @@ public class HitBlockGameBody {
     var downY: Float64
     @Prop
     @Watch[onFinishChange]
-    var isNotifyFinish: Bool
+    var isNotifyFinish: Int8
     var mtx: ReentrantMutex = ReentrantMutex()
 
     func onYStateChange() {
@@ -76,7 +76,7 @@ public class HitBlockGameBody {
 
     func onFinishChange() {
         launch {
-            if (isNotifyFinish) {
+            if (model.isNotifyFinish == 1) {
                 if (model.isFinishSuccess) {
                     tipText = model.textLoadingFinish
                 } else {
