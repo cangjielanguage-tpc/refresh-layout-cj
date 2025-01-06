@@ -1,13 +1,12 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
  */
-package smartrefresh.bottomrefresh
+package smartrefresh.toprefresh
 
 internal import ohos.base.*
 internal import ohos.component.*
 internal import ohos.state_manage.*
 internal import ohos.display.*
-import smartrefresh.toprefresh.*
 import ohos.state_macro_manage.*
 import ohos.system_date_time.*
 import std.sync.*
@@ -168,8 +167,10 @@ public class BezierCircleBottom {
                         classicsSimple.svgPath).width(80).height(80).zIndex(2).margin(left: 23, right: 18).opacity(1).translate(x: 4 ,y: 9.5)
                 }.width(100.percent).height(100.percent)
             } else if (model.refreshState == 1) {
-                Path().width(100.percent).height(model.initFooterHeight).commands(smoothPathCmd).backgroundColor(
-                    Color.GRAY).fill(model.getBackgroundColor()).translate(x: -11)
+                Stack(Alignment.Center) {
+                    Path().width(100.percent).height(model.initFooterHeight).commands(smoothPathCmd).backgroundColor(
+                        Color.GRAY).fill(model.getBackgroundColor()).translate(x: -11)
+                }.width(100.percent).height(100.percent)
             }
         }.backgroundColor(Color.GRAY).width(100.percent).height(100.percent)
     }

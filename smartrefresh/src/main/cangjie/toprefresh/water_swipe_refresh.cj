@@ -24,8 +24,6 @@ public class WaterSwipe {
     private var bottomWaterCmd: String = ''
     @State
     var middleWaterCmd: String = ''
-    private var sunRefreshID: ?Timer = Option<Timer>.None
-    private var sunRefreshIDClearFlag: Bool = true
     private var bottomCircleRadius: Float64 = 0.0
     private var refreshSelectPth: String = ''
     private var sunPthArray: Array<Float64> = [250.0, 200.0, 250.0, 140.0, 270.0, 220.0, 330.0, 220.0, 250.0, 240.0,
@@ -43,26 +41,20 @@ public class WaterSwipe {
     private var arrowPositionStartX: Float64 = Float64(this.screenWidth) / 2.0
     private var arrowPositionStartY: Float64 = 100.0
 
-    func ondraw(): Unit {
+    // 动画刷新速率，30ms刷新一次
+    var timerRefreshRate: Duration = 30 * Duration.millisecond
+    // 记录结束动画持续时长
+    var endAnimationTime: Duration = 0 * Duration.millisecond
+    // 是否可以刷新，已经在刷新中为false，可以刷新为true
+    var refreshCanStart: Bool = true
 
-        model.headerRefreshId = Timer.repeatDuring(
-            model.refreshDuration,
-            30 * Duration.millisecond,
-            30 * Duration.millisecond,
-            {
+    func ondraw(): Unit {
+        if (model.refreshState == 2 && refreshCanStart) {
+            refreshCanStart = false
+            model.refreshHeaderStart()
+        }
+        model.headerRefreshId = Timer.once(timerRefreshRate){
                 =>
-                if (model.refreshState == 3) {
-                    if (sunRefreshIDClearFlag) {
-                        sunRefreshIDClearFlag = false
-                        Timer.once(model.refreshDuration) {
-                            if (sunRefreshID.isSome()) {
-                                sunRefreshID.getOrThrow().cancel()
-                            }
-                            sunRefreshIDClearFlag = true
-                            sunRefreshID = Option<Timer>.None
-                        }
-                    }
-                }
                 let topCircleRadius: Int64 = 100
                 let initStartX: Float64 = Float64(Int64(this.screenWidth) / 2 - topCircleRadius)
                 var initStartY: Float64
@@ -73,7 +65,25 @@ public class WaterSwipe {
                 }
                 this.arrowPositionStartY = initStartY
 
-                if (1 == this.model.refreshState) {
+                if (model.refreshState == 3) {
+                    refreshCanStart = true
+                    // 更新持续时间
+                    endAnimationTime += timerRefreshRate
+                    // 判断持续时间是否超过设置
+                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                    	// 超过就通知主界面结束刷新
+                        endAnimationTime = 0 * Duration.millisecond
+                        model.refreshHeaderComplete()
+                    } else {
+                        launch {
+                            this.bottomWaterCmd = ""
+                            this.middleWaterCmd = ""
+                            this.waterTopPathCmd = ""
+                            this.dragPathCmd = ""
+                        }
+                        ondraw() // 继续调用自己，保持刷新
+                    }
+                } else if (model.refreshState == 1) {
                     dragRefreshData.svgPath = ""
                     this.waterTopPathCmd = "M ${initStartX},${initStartY} a ${topCircleRadius} ${topCircleRadius} 90 1 1 0 1 Z"
                     this.bottomCircleRadius = 100.0 - pow(this.model.getOffset() , 0.8) * 45.0
@@ -123,17 +133,17 @@ public class WaterSwipe {
                         this.arrowPathCmd = "M${arrowTopPointEndX} ${arrowTopPointEndY}L ${this.dragRefreshData.startX} ${this.dragRefreshData.startY} L ${arrowBottomPointEndX} ${arrowBottomPointEndY}"
                     }
                     this.refresh = !this.refresh
+                    ondraw()
                 } else {
                     launch {
                         this.bottomWaterCmd = ""
                         this.middleWaterCmd = ""
                         this.waterTopPathCmd = ""
                         this.dragPathCmd = ""
+                        ondraw()
                     }
                 }
-            },
-            style: CatchupStyle.Burst
-        )
+            }
     }
 
     protected override func aboutToAppear(): Unit {
@@ -151,10 +161,6 @@ public class WaterSwipe {
         if (model.headerRefreshId.isSome()) {
             this.model.headerRefreshId.getOrThrow().cancel()
             model.headerRefreshId = Option<Timer>.None
-        }
-        if (sunRefreshID.isSome()) {
-            this.sunRefreshID.getOrThrow().cancel()
-            sunRefreshID = Option<Timer>.None
         }
     }
 

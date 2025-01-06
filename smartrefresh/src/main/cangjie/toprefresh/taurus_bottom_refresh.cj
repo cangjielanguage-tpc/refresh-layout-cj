@@ -1,9 +1,8 @@
 /*
  * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
  */
-package smartrefresh.bottomrefresh
+package smartrefresh.toprefresh
 
-import smartrefresh.toprefresh.*
 import ohos.state_macro_manage.*
 import ohos.system_date_time.*
 import std.sync.*
@@ -60,8 +59,8 @@ public class TaurusBottomRefresh {
     func Clouds(path: String, color: Color, xPosition: Float64) {
         Path().commands(path).fill(color).position(
             x: xPosition,
-            y: binaryOperation(model.getOffset() >= 1.0, model.initHeaderHeight * model.getOffset() - 31.0,
-                model.initHeaderHeight - 31.0)
+            y: binaryOperation(model.getOffset() >= 1.0, model.initHeaderHeight * model.getOffset() - 40.0,
+                model.initHeaderHeight - 40.0)
         ).scale(
             x: Float32(1.0 + mScale + binaryOperation(model.getOffset() >= 1.0, (model.getOffset() - 1.0) * 0.6,
                 0.0)),
@@ -81,13 +80,13 @@ public class TaurusBottomRefresh {
         )
     }
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         model.setZFooterHeight(-1)
         model.setRefreshBottomCallback({=> startDraw()})
         index++
     }
 
-    protected open func aboutToDisappear() {
+    protected override func aboutToDisappear() {
         if (model.bottomRefreshId.isSome()) {
             model.bottomRefreshId?.cancel()
             model.bottomRefreshId = Option<Timer>.None
