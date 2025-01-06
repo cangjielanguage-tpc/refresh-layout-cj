@@ -59,7 +59,7 @@ public class HitBlockGameBody {
     var downY: Float64
     @Prop
     @Watch[onFinishChange]
-    var isNotifyFinish: Bool
+    var isNotifyFinish: Int8
     var mtx: ReentrantMutex = ReentrantMutex()
 
     func onYStateChange() {
@@ -76,7 +76,7 @@ public class HitBlockGameBody {
 
     func onFinishChange() {
         launch {
-            if (isNotifyFinish) {
+            if (model.isNotifyFinish == 1) {
                 if (model.isFinishSuccess) {
                     tipText = model.textLoadingFinish
                 } else {
@@ -194,7 +194,7 @@ public class HitBlockGameBody {
 
     }
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
             blockHeight = (mScreenHeight) / 5.0 //5为砖块最大行数
             blockLeft = mScreenWidth * BLOCK_POSITION_RATIO
             blockWidth = mScreenWidth * BLOCK_WIDTH_RATIO

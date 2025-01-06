@@ -17,7 +17,7 @@ public class BattleCity {
     @State
     var welcomeIsStart: Bool = false
     @State
-    var gameIsStart: Bool = false
+    var gameIsStart: Int8 = 0
 
     var pullRefreshImage1: AppResource = @r(app.media.plan_diren_b)
 
@@ -33,12 +33,12 @@ public class BattleCity {
                 Timer.once(500 * Duration.millisecond) {
                     =>
                     Hilog.info(0x0000, "SmartRefreshForGame", "BattleCity:changeState")
-                    gameIsStart = true
+                    gameIsStart = 1
                 }
             }
         } else {
             welcomeIsStart = false
-            gameIsStart = false
+            gameIsStart = 0
         }
         return ""
     }
@@ -47,7 +47,7 @@ public class BattleCity {
         Stack(Alignment.TopStart) {
             Text((model.downY + Float64(changeState(model.refreshState).toString().size)).toString()).visibility(
                 Visibility.None)
-            if (gameIsStart) {
+            if (gameIsStart == 1) {
                 AirplaneGameBody(
                     pullRefreshImage1: pullRefreshImage1,
                     pullRefreshImage2: pullRefreshImage2,
