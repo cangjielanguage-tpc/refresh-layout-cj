@@ -11,6 +11,8 @@ import ohos.state_macro_manage.*
 import std.time.*
 import std.sync.*
 import std.math.{abs, pow}
+import std.unicode.*
+import smartrefresh.utils.*
 
 /**
  * Created on 2024/8/19
@@ -51,7 +53,23 @@ public class SmartRefresh {
         model.refreshState = 0
     }
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
+        // 设置头部刷新开始时调用的方法
+        model.setRefreshHeaderStart({
+            => startHeaderRefresh()
+        })
+        // 设置尾部刷新开始时调用的方法
+        model.setRefreshBottomStart({
+            => startFooterRefresh()
+        })
+        // 设置头部刷新完成时清理的方法
+        model.setRefreshHeaderComplete({
+            => closeHeaderRefresh()
+        })
+        // 设置尾部刷新完成时清理的方法
+        model.setRefreshBottomComplete({
+            => closeFooterRefresh()
+        })
         if (model.initRefreshing) { //初始化刷新  头部允许刷新
             scrollerInit()
         }
@@ -63,29 +81,18 @@ public class SmartRefresh {
         model.headerHeight = headerHeight
         model.refreshState = 2
         model.refreshHeaderCallback() //初始化刷新的回调
-
-        if (model.getRefreshFinishStopDuration() > 0 * Duration.millisecond) { //刷新结束过后停留的时间
-            Timer.once(model.refreshDuration) {
-                => model.refreshState = 3
-            }
-        }
         model.refreshTimeOut = Timer.once(
             model.refreshDuration + model.getRefreshFinishStopDuration(),
             {
                 =>
-                headerHeight = 0.0
-                model.headerHeight = 0.0
-                headerIsVisibleLoadMore = false
-                refreshClose(0)
-                model.refreshTimeOut = None
-                closeHeaderRefresh() //关闭头部刷新效果
+                    model.refreshState = 3
             }
         )
     }
 
     func build() {
         Column() {
-            if (model.headerIsRefresh) {
+            if (model.headerCanRefresh) {
                 if (this.model.fixedContent && !this.model.flyRefreshHeaderIsShow) {
                     Flex() {
                         header()
@@ -131,7 +138,7 @@ public class SmartRefresh {
                 }).onTouch({
                     event => contentEnableScroll(event)
                 })
-                if (model.footerIsRefresh) {
+                if (model.footerCanRefresh) {
                     Flex(FlexParams(alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center)) {
                         footer()
                     }.opacity(1).height(footerHeightPercentage).backgroundColor(model.getBackgroundShadowColor()).
@@ -146,9 +153,7 @@ public class SmartRefresh {
         }.height(100.percent).onAreaChange({old, new => columnAreaChangeHeight = new.height})
     }
 
-
-
-      //刷新过程中是否可以滚动列表
+    //刷新过程中是否可以滚动列表
     func scrollerIsEnableRollWhenRefreshingFunction() {
         if (model.refreshState == 2 || model.refreshState == 3) {
             if (model.scrollLocation == 0) {
@@ -328,22 +333,6 @@ public class SmartRefresh {
                     model.headerHeight = model.initHeaderHeight
                     needScroller = true
                     model.refreshState = 2 //更改为刷新态
-                    if (model.refreshTimeOut == Option<Timer>.None) {
-                        if (model.getRefreshFinishStopDuration() > 0 * Duration.millisecond) { //刷新结束过后停留的时间
-                            Timer.once(model.refreshDuration) {
-                                => model.refreshState = 3
-                            }
-                        }
-                        model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
-                            =>
-                            model.refreshTimeOut = Option<Timer>.None
-                            headerIsVisibleLoadMore = false
-                            refreshClose(0)
-                            model.lastRefreshTime = DateTime.now()
-                            closeHeaderRefresh() //关闭头部刷新效果
-                            model.refreshHeaderDataCallback()
-                        }
-                    }
                 }
             } else if (model.refreshState == 2) {
                 headerHeight = model.initHeaderHeight //重置头部高度
@@ -395,22 +384,6 @@ public class SmartRefresh {
                     scrollHeightPercentage = ((columnAreaChangeHeight - footerHeight) / columnAreaChangeHeight * 100.0).percent
                     needScroller = true
                     model.refreshState = 2 //更改为刷新态
-                    if (model.refreshTimeOut == Option<Timer>.None) {
-                        if (model.getRefreshFinishStopDuration() > 0 * Duration.millisecond) { //刷新结束过后停留的时间
-                            Timer.once(model.refreshDuration) {
-                                => model.refreshState = 3
-                            }
-                        }
-                        model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
-                            =>
-                            footerIsVisibleLoadMore = false
-                            refreshClose(0)
-                            model.refreshTimeOut = Option<Timer>.None
-                            model.lastRefreshTime = DateTime.now()
-                            closeFooterRefresh()
-                            model.refreshBottomDataCallback()
-                        }
-                    }
                 }
             } else if (model.refreshState == 2) {
                 footerHeight = model.initFooterHeight //重置尾部高度
@@ -419,10 +392,21 @@ public class SmartRefresh {
         }
     }
 
+    // 在放手之后，由子组件触发获取数据的流程， 可以通过外部传递
+    func startHeaderRefresh() {
+        model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
+            =>
+            model.refreshState = 3
+        }
+    }
+
     //滚动结束，关闭刷新
     func closeHeaderRefresh() {
         headerHeight = 0.0
         model.headerHeight = 0.0
+        headerIsVisibleLoadMore = false
+        model.lastRefreshTime = DateTime.now()
+        refreshClose(0)
         model.refreshHeaderCallbackState = true
         model.refreshBottomCallbackState = false
         scrollerIsEnableRollWhenRefreshing = true //结束刷新，设置scroll可以滚动
@@ -434,9 +418,21 @@ public class SmartRefresh {
             model.headerRefreshId.getOrThrow().cancel()
             model.headerRefreshId = Option<Timer>.None
         }
+        model.refreshHeaderDataCallback()
+    }
+
+    // 在放手之后，由子组件触发获取数据的流程
+    func startFooterRefresh() {
+        model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
+            =>
+            model.refreshState = 3
+        }
     }
 
     func closeFooterRefresh() {
+        footerIsVisibleLoadMore = false
+        refreshClose(0)
+        model.lastRefreshTime = DateTime.now()
         footerHeight = 0.0
         model.footerHeight = footerHeight
         footerHeightPercentage = 0.percent
@@ -446,10 +442,13 @@ public class SmartRefresh {
         scrollerIsEnableRollWhenRefreshing = true
         if(model.refreshTimeOut != Option<Timer>.None) {
             model.refreshTimeOut.getOrThrow().cancel()
+            model.refreshTimeOut = Option<Timer>.None
         }
         if(model.bottomRefreshId.isSome()) {
             model.bottomRefreshId.getOrThrow().cancel()
+            model.bottomRefreshId = Option<Timer>.None
         }
+        model.refreshBottomDataCallback()
     }
 
 }
@@ -463,7 +462,7 @@ public class SmartRefreshModel {
     @Publish var downY: Float64 = 0.0
     @Publish var currentMouseX: Float64 = 0.0 //获取下拉中鼠标的X轴坐标
     @Publish var scrollLocation: Int64 = 0 //HEAD = 0 MIDDER = 1 FOOT = 2,
-    @Publish public var refreshDuration: Duration = 5000 * Duration.millisecond //刷新态持续时间
+    @Publish public var refreshDuration: Duration = 3000 * Duration.millisecond //刷新态持续时间
     @Publish var toRefreshDuration: Duration = 100 * Duration.millisecond
     @Publish var refreshTimeOut: ?Timer = Option<Timer>.None
     @Publish var initRefreshing: Bool = true
@@ -488,6 +487,25 @@ public class SmartRefreshModel {
     var refreshBottomCallback: () -> Unit = {
         =>
     } //刷新时的回调
+
+    // 顶部刷新开始子组件调用
+    var refreshHeaderStart: () -> Unit = {
+        =>
+    }
+    // 顶部刷新结束后子组件调用
+    var refreshHeaderComplete: () -> Unit = {
+        =>
+    }
+    // 尾部刷新开始子组件调用
+    var refreshBottomStart: () -> Unit = {
+        =>
+    }
+    // 尾部刷新结束后子组件调用
+    var refreshBottomComplete: () -> Unit = {
+        =>
+    }
+
+
     @Publish var refreshBottomCallbackState: Bool = false
     @Publish var disableContentWhenRefresh: Bool = false //下拉过程是否支持列表滚动
     @Publish var disableContentWhenLoading: Bool = false //上拉过程是否支持列表滚动
@@ -495,6 +513,9 @@ public class SmartRefreshModel {
     @Publish var headerTriggerRate: Int32 = 1
     @Publish var refreshFinishStopDuration: Duration = 1000 * Duration.millisecond
     @Publish var enableScrollContentWhenLoaded: Bool = true //是否在加载完成之后滚动内容显示新数据
+    @Publish var refreshPosition: Int64 = 0 // TOP = 0, BOTTOM = 1, TOPANDBOTTOM = 2
+    @Publish var headerCanRefresh: Bool = true
+    @Publish var footerCanRefresh: Bool = true
 
     //waveSwipe
     @Publish var downYOffset: Float64 = 0.0
@@ -505,7 +526,7 @@ public class SmartRefreshModel {
     @Publish var waterDropYBottomCoordinate = 600
 
     //classics
-    @Publish var classicsSpinnerStyle: Int64 = 2 //ClassicsSpinnerStyleEnum.FIXEDBEHIND
+    @Publish var classicsSpinnerStyle: SpinnerStyleEnum = SpinnerStyleEnum.FIXED_BEHIND //ClassicsSpinnerStyleEnum.FIXEDBEHIND
     @Publish var drawableSize: Int32 = 100
     @Publish var drawableArrow: Bool = true
     @Publish public var drawableArrowSize: Int32 = 100
@@ -564,13 +585,9 @@ public class SmartRefreshModel {
     @Publish public var classicsBottomRefreshRefreshing: String = "正在刷新"
     @Publish var classicsBottomRefreshFailed: String = "刷新失败"
     @Publish public var classicsBottomTextSizeTitle: Int32 = 30 //标题文字大小
-    @Publish public var classicsBottomTextSizeTime: Int32 = 22 //设置时间文字大小
+    @Publish var classicsBottomTextSizeTime: Int32 = 22 //设置时间文字大小
     @Publish var classicsBottomAccentColor: Color = Color.WHITE
     @Publish var footerTriggerRate: Int32 = 1
-
-    @Publish var refreshPosition: Int64 = 0 // TOP = 0, BOTTOM = 1, TOPANDBOTTOM = 2
-    @Publish var headerIsRefresh: Bool = true
-    @Publish var footerIsRefresh: Bool = true
 
     /**
      * Sets whether scrolling is possible during loading
@@ -579,7 +596,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshModel {
+   public func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshModel {
         this.enableScrollContentWhenLoaded = enableScrollContentWhenLoaded
         return this
     }
@@ -591,7 +608,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): SmartRefreshModel {
+   public func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): SmartRefreshModel {
         this.refreshFinishStopDuration = refreshFinishStopDuration
         return this
     }
@@ -612,7 +629,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setHeaderTriggerRate(headerTriggerRate: Int32): SmartRefreshModel {
+   public func setHeaderTriggerRate(headerTriggerRate: Int32): SmartRefreshModel {
         this.headerTriggerRate = headerTriggerRate
         return this
     }
@@ -624,7 +641,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setFooterTriggerRate(footerTriggerRate: Int32): SmartRefreshModel {
+   public func setFooterTriggerRate(footerTriggerRate: Int32): SmartRefreshModel {
         this.footerTriggerRate = footerTriggerRate
         return this
     }
@@ -636,7 +653,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setClassicsBottomAccentColor(classicsBottomAccentColor: Color): SmartRefreshModel {
+   public func setClassicsBottomAccentColor(classicsBottomAccentColor: Color): SmartRefreshModel {
         this.classicsBottomAccentColor = classicsBottomAccentColor
         return this
     }
@@ -657,7 +674,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setClassicsBottomSpinnerStyle(classicsBottomSpinnerStyle: Int64): SmartRefreshModel {
+   public func setClassicsBottomSpinnerStyle(classicsBottomSpinnerStyle: Int64): SmartRefreshModel {
         this.classicsBottomSpinnerStyle = classicsBottomSpinnerStyle
         return this
     }
@@ -669,7 +686,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setClassicsBottomDrawableArrow(classicsBottomDrawableArrow: Bool): SmartRefreshModel {
+   public func setClassicsBottomDrawableArrow(classicsBottomDrawableArrow: Bool): SmartRefreshModel {
         this.classicsBottomDrawableArrow = classicsBottomDrawableArrow
         return this
     }
@@ -690,20 +707,27 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setClassicsBottomDrawableSize(classicsBottomDrawableSize: Int32): SmartRefreshModel {
+   public func setClassicsBottomDrawableSize(classicsBottomDrawableSize: Int32): SmartRefreshModel {
         this.classicsBottomDrawableSize = classicsBottomDrawableSize
         return this
     }
 
     /**
-     * Sets the drawing size of the foot arrow
+     * Sets the drawing size of the foot arrow, range [0, 500]
      *
      * @param classicsBottomDrawableArrowSize drawing size
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setClassicsBottomDrawableArrowSize(classicsBottomDrawableArrowSize: Int32): SmartRefreshModel {
-        this.classicsBottomDrawableArrowSize = classicsBottomDrawableArrowSize
+   public func setClassicsBottomDrawableArrowSize(classicsBottomDrawableArrowSize: Int32): SmartRefreshModel {
+        if (classicsBottomDrawableArrowSize >= Int32(500)) {
+        	this.classicsBottomDrawableArrowSize = 500
+        } else if (classicsBottomDrawableArrowSize < 0) {
+        	this.classicsBottomDrawableArrowSize = 0
+        } else {
+        	this.classicsBottomDrawableArrowSize = classicsBottomDrawableArrowSize
+        }
+
         return this
     }
 
@@ -714,7 +738,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setClassicsBottomDrawableMarginRight(classicsBottomDrawableMarginRight: Int32): SmartRefreshModel {
+   public func setClassicsBottomDrawableMarginRight(classicsBottomDrawableMarginRight: Int32): SmartRefreshModel {
         this.classicsBottomDrawableMarginRight = classicsBottomDrawableMarginRight
         return this
     }
@@ -726,8 +750,12 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setRefreshFooterPullDown(classicsBottomRefreshPullDown: String): SmartRefreshModel {
-        this.classicsBottomRefreshPullDown = classicsBottomRefreshPullDown
+   public func setRefreshFooterPullDown(classicsBottomRefreshPullDown: String): SmartRefreshModel {
+        if (!classicsBottomRefreshPullDown.isEmpty()) {
+            this.classicsBottomRefreshPullDown = classicsBottomRefreshPullDown
+        } else {
+        	this.classicsBottomRefreshPullDown = "上拉刷新"
+        }
         return this
     }
 
@@ -738,8 +766,12 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setRefreshFooterRelease(classicsBottomRefreshRelease: String): SmartRefreshModel {
-        this.classicsBottomRefreshRelease = classicsBottomRefreshRelease
+   public func setRefreshFooterRelease(classicsBottomRefreshRelease: String): SmartRefreshModel {
+        if (!classicsBottomRefreshRelease.isEmpty()) {
+            this.classicsBottomRefreshRelease = classicsBottomRefreshRelease
+        } else {
+        	this.classicsBottomRefreshRelease = "释放刷新"
+        }
         return this
     }
 
@@ -750,8 +782,12 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setRefreshFooterRefreshing(classicsBottomRefreshRefreshing: String): SmartRefreshModel {
-        this.classicsBottomRefreshRefreshing = classicsBottomRefreshRefreshing
+   public func setRefreshFooterRefreshing(classicsBottomRefreshRefreshing: String): SmartRefreshModel {
+        if (!classicsBottomRefreshRefreshing.isEmpty()) {
+            this.classicsBottomRefreshRefreshing = classicsBottomRefreshRefreshing
+        } else {
+        	this.classicsBottomRefreshRefreshing = "正在刷新"
+        }
         return this
     }
 
@@ -762,8 +798,12 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setFefreshFooterFailed(classicsBottomRefreshFailed: String): SmartRefreshModel {
-        this.classicsBottomRefreshFailed = classicsBottomRefreshFailed
+   public func setFefreshFooterFailed(classicsBottomRefreshFailed: String): SmartRefreshModel {
+        if (!classicsBottomRefreshFailed.isEmpty()) {
+            this.classicsBottomRefreshFailed = classicsBottomRefreshFailed
+        } else {
+        	this.classicsBottomRefreshFailed = "刷新失败"
+        }
         return this
     }
 
@@ -774,7 +814,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setFooterTextSizeTitle(classicsBottomTextSizeTitle: Int32): SmartRefreshModel {
+   public func setFooterTextSizeTitle(classicsBottomTextSizeTitle: Int32): SmartRefreshModel {
         this.classicsBottomTextSizeTitle = classicsBottomTextSizeTitle
         return this
     }
@@ -786,7 +826,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setFooterTextSizeTime(classicsBottomTextSizeTime: Int32): SmartRefreshModel {
+   public func setFooterTextSizeTime(classicsBottomTextSizeTime: Int32): SmartRefreshModel {
         this.classicsBottomTextSizeTime = classicsBottomTextSizeTime
         return this
     }
@@ -799,7 +839,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setEnableLoadMoreWhenContentNotFull(enableLoadMoreWhenContentNotFull: Bool): SmartRefreshModel {
+   public func setEnableLoadMoreWhenContentNotFull(enableLoadMoreWhenContentNotFull: Bool): SmartRefreshModel {
         this.enableLoadMoreWhenContentNotFull = enableLoadMoreWhenContentNotFull
         return this
     }
@@ -878,7 +918,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setDrawableSize(drawableSize: Int32): SmartRefreshModel {
+   public func setDrawableSize(drawableSize: Int32): SmartRefreshModel {
         this.drawableSize = drawableSize
         return this
     }
@@ -944,7 +984,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setClassicsSpinnerStyle(classicsSpinnerStyle: Int64): SmartRefreshModel {
+    public func setClassicsSpinnerStyle(classicsSpinnerStyle: SpinnerStyleEnum): SmartRefreshModel {
         this.classicsSpinnerStyle = classicsSpinnerStyle
         return this
     }
@@ -1010,7 +1050,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setTextColor(textColor: UInt32): SmartRefreshModel {
+   public func setTextColor(textColor: UInt32): SmartRefreshModel {
         this.textColor = textColor
         return this
     }
@@ -1059,7 +1099,11 @@ public class SmartRefreshModel {
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
     public func setRefreshHeaderRelease(refreshHeaderRelease: String): SmartRefreshModel {
-        this.refreshHeaderRelease = refreshHeaderRelease
+        if (!refreshHeaderRelease.isEmpty()) {
+            this.refreshHeaderRelease = refreshHeaderRelease
+        } else {
+        	this.refreshHeaderRelease = "释放刷新"
+        }
         return this
     }
 
@@ -1071,7 +1115,11 @@ public class SmartRefreshModel {
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
     public func setRefreshHeaderPullDown(refreshHeaderPullDown: String): SmartRefreshModel {
-        this.refreshHeaderPullDown = refreshHeaderPullDown
+        if (!refreshHeaderPullDown.isEmpty()) {
+            this.refreshHeaderPullDown = refreshHeaderPullDown
+        } else {
+        	this.refreshHeaderPullDown = "下拉刷新"
+        }
         return this
     }
 
@@ -1083,7 +1131,11 @@ public class SmartRefreshModel {
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
     public func setRefreshHeaderRefreshing(refreshHeaderRefreshing: String): SmartRefreshModel {
-        this.refreshHeaderRefreshing = refreshHeaderRefreshing
+        if (!refreshHeaderRefreshing.isEmpty()) {
+            this.refreshHeaderRefreshing = refreshHeaderRefreshing
+        } else {
+        	this.refreshHeaderRefreshing = "正在刷新"
+        }
         return this
     }
 
@@ -1095,7 +1147,11 @@ public class SmartRefreshModel {
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
     public func setRefreshHeaderRefreshFinish(refreshHeaderRefreshFinish: String): SmartRefreshModel {
-        this.refreshHeaderRefreshFinish = refreshHeaderRefreshFinish
+        if (!refreshHeaderRefreshFinish.isEmpty()) {
+            this.refreshHeaderRefreshFinish = refreshHeaderRefreshFinish
+        } else {
+        	this.refreshHeaderRefreshFinish = "完成刷新"
+        }
         return this
     }
 
@@ -1107,7 +1163,11 @@ public class SmartRefreshModel {
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
     public func setRefreshHeaderFailed(refreshHeaderFailed: String): SmartRefreshModel {
-        this.refreshHeaderFailed = refreshHeaderFailed
+        if (!refreshHeaderFailed.isEmpty()) {
+            this.refreshHeaderFailed = refreshHeaderFailed
+        } else {
+        	this.refreshHeaderFailed = "刷新失败"
+        }
         return this
     }
 
@@ -1118,7 +1178,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setDragRate(dragRate: Float64): SmartRefreshModel {
+   public func setDragRate(dragRate: Float64): SmartRefreshModel {
         if (this.headerMaxDragRate <= dragRate) {
             this.dragRate = this.headerMaxDragRate
         }
@@ -1133,7 +1193,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setHeaderMaxDragRate(headerDragRate: Float64): SmartRefreshModel {
+   public func setHeaderMaxDragRate(headerDragRate: Float64): SmartRefreshModel {
         if (1.0 <= headerDragRate) {
             this.headerMaxDragRate
         }
@@ -1148,7 +1208,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setFooterMaxDragRate(footerDragRate: Float64): SmartRefreshModel {
+   public func setFooterMaxDragRate(footerDragRate: Float64): SmartRefreshModel {
         if (1.0 <= footerDragRate) {
             this.footerMaxDragRate = 1.0
         }
@@ -1184,7 +1244,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setEnableLoadMore(enableLoadMore: Bool): SmartRefreshModel {
+   public func setEnableLoadMore(enableLoadMore: Bool): SmartRefreshModel {
         this.enableLoadMore = enableLoadMore
         return this
     }
@@ -1205,7 +1265,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setSrlHeaderInsetStart(srlHeaderInsetStart: Int32): SmartRefreshModel {
+   public func setSrlHeaderInsetStart(srlHeaderInsetStart: Int32): SmartRefreshModel {
         this.srlHeaderInsetStart = srlHeaderInsetStart
         return this
     }
@@ -1226,7 +1286,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setSrlFooterInsetStart(srlFooterInsetStart: Int32): SmartRefreshModel {
+   public func setSrlFooterInsetStart(srlFooterInsetStart: Int32): SmartRefreshModel {
         this.srlFooterInsetStart = srlFooterInsetStart
         return this
     }
@@ -1287,7 +1347,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setExpand(expand: Bool): SmartRefreshModel {
+   public func setExpand(expand: Bool): SmartRefreshModel {
         this.expand = expand
         return this
     }
@@ -1299,7 +1359,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setTitleName(titleName: String): SmartRefreshModel {
+   public func setTitleName(titleName: String): SmartRefreshModel {
         this.titleName = titleName
         return this
     }
@@ -1311,7 +1371,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshModel {
+   public func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshModel {
         this.zHeaderIndex = zHeaderIndex
         return this
     }
@@ -1323,7 +1383,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setZFooterHeight(zFooterIndex: Int32): SmartRefreshModel {
+   public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshModel {
         this.zFooterIndex = zFooterIndex
         return this
     }
@@ -1347,7 +1407,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setFooterHeight(footerHeight: Float64): SmartRefreshModel {
+   public func setFooterHeight(footerHeight: Float64): SmartRefreshModel {
         this.footerHeight = footerHeight
         return this
     }
@@ -1359,7 +1419,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setCurrentMouseX(currentMouseX: Float64): SmartRefreshModel {
+   public func setCurrentMouseX(currentMouseX: Float64): SmartRefreshModel {
         this.currentMouseX = currentMouseX
         return this
     }
@@ -1437,17 +1497,17 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setRefreshPosition(refreshPosition: Int64): SmartRefreshModel {
+   public func setRefreshPosition(refreshPosition: Int64): SmartRefreshModel {
         this.refreshPosition = refreshPosition
         if (refreshPosition == 0) {
-            headerIsRefresh = true
-            footerIsRefresh = false
+            headerCanRefresh = true
+            footerCanRefresh = false
         } else if (refreshPosition == 1) {
-            headerIsRefresh = false
-            footerIsRefresh = true
+            headerCanRefresh = false
+            footerCanRefresh = true
         } else {
-            headerIsRefresh = true
-            footerIsRefresh = true
+            headerCanRefresh = true
+            footerCanRefresh = true
         }
         return this
     }
@@ -1468,7 +1528,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setFixedContent(fixedContent: Bool): SmartRefreshModel {
+    public func setFixedContent(fixedContent: Bool): SmartRefreshModel {
         this.fixedContent = fixedContent
         return this
     }
@@ -1526,7 +1586,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshModel {
+   public func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshModel {
         this.refreshBottomDataCallback = callback
         return this
     }
@@ -1542,6 +1602,16 @@ public class SmartRefreshModel {
         this.refreshHeaderCallback = callback
         return this
     }
+    //设置头部刷新开始的回调
+    func setRefreshHeaderStart(callback: () -> Unit): SmartRefreshModel {
+        this.refreshHeaderStart = callback
+        return this
+    }
+    //设置头部刷新完成的回调
+    func setRefreshHeaderComplete(callback: () -> Unit): SmartRefreshModel {
+        this.refreshHeaderComplete = callback
+        return this
+    }
 
     /**
      * Sets the callback for the refresh of the foot component
@@ -1552,6 +1622,16 @@ public class SmartRefreshModel {
      */
     public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshModel {
         this.refreshBottomCallback = callback
+        return this
+    }
+    //设置尾部刷新开始的回调
+    func setRefreshBottomStart(callback: () -> Unit): SmartRefreshModel {
+        this.refreshBottomStart = callback
+        return this
+    }
+    //设置尾部刷新完成的回调
+    func setRefreshBottomComplete(callback: () -> Unit): SmartRefreshModel {
+        this.refreshBottomComplete = callback
         return this
     }
 
@@ -1583,7 +1663,7 @@ public class SmartRefreshModel {
      *
      * @return SmartRefreshModel Current SmartRefreshModel instance object
      */
-    func setToRefreshDuration(toRefreshDuration: Duration): SmartRefreshModel {
+   public func setToRefreshDuration(toRefreshDuration: Duration): SmartRefreshModel {
         this.toRefreshDuration = toRefreshDuration
         return this
     }

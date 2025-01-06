@@ -3,6 +3,7 @@
  */
 package smartrefresh.bottomrefresh
 
+internal import ohos.resource_manager.*
 import smartrefresh.toprefresh.*
 import ohos.state_macro_manage.*
 import ohos.system_date_time.*

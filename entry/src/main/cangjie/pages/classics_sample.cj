@@ -4,7 +4,6 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.bottomrefresh.*
 import smartrefresh.toprefresh.*
 internal import ohos.prompt_action.*
 
