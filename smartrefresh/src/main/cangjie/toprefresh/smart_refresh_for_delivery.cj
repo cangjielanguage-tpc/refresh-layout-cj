@@ -552,9 +552,9 @@ public class SmartRefreshForDeliverySampleModel {
     var classicsBottomAccentColor: Color = Color.WHITE
     var footerTriggerRate: Float64 = 1.0
 
-    var refreshPosition: RefreshPositionEnum = RefreshPositionEnum.TOP_AND_BOTTOM
-    var headerIsRefresh: Bool = true
-    var footerIsRefresh: Bool = true
+    @Publish var refreshPosition: RefreshPositionEnum = RefreshPositionEnum.TOP_AND_BOTTOM
+    @Publish var headerIsRefresh: Bool = true
+    @Publish var footerIsRefresh: Bool = true
 
     public func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshForDeliverySampleModel {
         this.enableScrollContentWhenLoaded = enableScrollContentWhenLoaded
