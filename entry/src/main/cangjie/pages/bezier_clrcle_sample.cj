@@ -5,7 +5,6 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
-import smartrefresh.bottomrefresh.*
 internal import ohos.prompt_action.*
 
 @Entry
@@ -13,8 +12,8 @@ internal import ohos.prompt_action.*
 public class BezierCircleSample {
     @State
     var model: SmartRefreshSecondModel = SmartRefreshSecondModel()
-    var arr: Array<String> = ['内容不偏移 ', '内容跟随偏移', '橙色主题', '红色主题', '绿色主题', '蓝色主题', '蓝色主题',
-        '蓝色主题', '蓝色主题']
+    var arr: Array<String> = ['setFixedContent内容不偏移 ', 'setFixedContent内容跟随偏移', '橙色主题', '红色主题', '绿色主题', '蓝色主题', 'setRefreshDuration设置等于0',
+        'setRefreshDuration设置小于0', '蓝色主题']
     var arrColor: Array<Color> = [Color.GRAY, Color.GRAY, Color(0xFFA500), Color.RED, Color.GREEN, Color.BLUE,
         Color.BLUE, Color.BLUE, Color.BLUE]
 
@@ -24,12 +23,8 @@ public class BezierCircleSample {
         model.setBackgroundShadowColor(Color.WHITE)
         if (selectColor == this.arr[0].trimEnd(" ")) {
             this.model.setFixedContent(true)
-            this.model.setBackgroundShadowColor(Color.WHITE)
-            this.model.setBackgroundColor(Color.GRAY)
         } else if (selectColor == this.arr[1].trimEnd(" ")) {
             this.model.setFixedContent(false)
-            this.model.setBackgroundShadowColor(Color.WHITE)
-            this.model.setBackgroundColor(Color.GRAY)
         } else if (selectColor == this.arr[2].trimEnd(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color(0xFFA500))
@@ -42,6 +37,10 @@ public class BezierCircleSample {
         } else if (selectColor == this.arr[5].trimEnd(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)
+        } else if (selectColor == this.arr[6].trimEnd(" ")) {
+            this.model.setRefreshDuration(0)
+        } else if (selectColor == this.arr[7].trimEnd(" ")) {
+            this.model.setRefreshDuration(-10)
         } else {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)
@@ -56,7 +55,7 @@ public class BezierCircleSample {
     @Builder
     func card(item: String) {
         Row() {
-            Button(item).fontSize(40).width(100.percent).height(100.percent).backgroundColor(0xCCCCCC).onClick(
+            Button(item).fontSize(30).width(100.percent).height(100.percent).backgroundColor(0xCCCCCC).onClick(
                 {
                 event => pickColor(item)
             })
@@ -80,7 +79,7 @@ public class BezierCircleSample {
     func testFooter() {
         Column() {
             BezierCircleBottom(model: model)
-        }.width(100.percent).padding(20.lpx)
+        }.width(100.percent)
     }
 
     func build() {

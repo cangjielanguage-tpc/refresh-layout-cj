@@ -25,7 +25,7 @@ public class SmartRefreshForTaurus {
     @State
     var footerIsVisibleLoadMore :Bool = false
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         if (this.model.initRefreshing) {
             this.scrollerInit()
         }
@@ -342,7 +342,6 @@ public class SmartRefreshForTaurusModel {
     @Publish var refreshDuration: Duration = 5000 * Duration.millisecond
     @Publish public var toRefreshDuration: Float64 = 250.0
     @Publish var refreshTimeOut: ?Timer = Option<Timer>.None
-    var refreshInterval: Float64= 0.0
     @Publish var initRefreshing: Bool = true
     @Publish var latestYOffset: Float64 = 0.0
     @Publish public var refreshState: Int64 = 0
@@ -366,9 +365,6 @@ public class SmartRefreshForTaurusModel {
     @Publish var downYOffset: Float64 = 0.0
     @Publish var fixedContent: Bool = true
     @Publish var oldFixedContent: Bool = true
-    @Publish var waterDropYTopCoordinate: Float64 = 0.0
-    @Publish var waterDropYMiddleCoordinate: Float64 = 400.0
-    @Publish var waterDropYBottomCoordinate: Float64 = 600.0
 
     @Publish var timeShowState: Bool = true
     @Publish public var headerRefreshId: ?Timer = Option<Timer>.None

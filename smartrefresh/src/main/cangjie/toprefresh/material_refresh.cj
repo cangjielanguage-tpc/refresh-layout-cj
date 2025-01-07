@@ -20,8 +20,6 @@ public class Material {
     @State
     var refreshData: MaterialSimpleModel = MaterialSimpleModel().initDate()
     @State
-    var refresh: Bool = false
-    @State
     var refreshState: Bool = false
     //拖拽变量
     private var dragRefreshData: MaterialSimpleModel = MaterialSimpleModel().initDate()
@@ -42,7 +40,14 @@ public class Material {
     private var screenWidth: Int32 = getDefaultDisplaySync().width
     private var multiple3: Float64 = 3.0
 
-    protected open func aboutToAppear() {
+    // 动画刷新速率，30ms刷新一次
+    var timerRefreshRate: Duration = 30 * Duration.millisecond
+    // 记录结束动画持续时长
+    var endAnimationTime: Duration = 0 * Duration.millisecond
+    // 是否可以刷新，已经在刷新中为false，可以刷新为true
+    var refreshCanStart: Bool = true
+
+    protected override func aboutToAppear() {
         model.headerHeight = model.initHeaderHeight
         refreshColor = model.progressBackgroundColorSchemeResource
         model.setRefreshHeaderCallback({
@@ -68,46 +73,70 @@ public class Material {
     }
 
     func draw(): Unit {
-        model.headerRefreshId = Timer.repeatDuring(model.refreshDuration,  0 * Duration.millisecond, 50 * Duration.millisecond, {=>
-            if (model.refreshState == 1) {
-                Hilog.info(0x0000, "meterialpage", "height:${model.headerHeight}")
-                var increase_distanceToAngle: Float64 = 360.0 * model.headerHeight / 150.0
-                let reduce_distanceToAngle: Float64 = 135.0 * model.headerHeight / 150.0
-                if (increase_distanceToAngle > (reduce_distanceToAngle + 300.0)) {
-                    increase_distanceToAngle = reduce_distanceToAngle + 300.0
+        refreshingPath()
+    }
+
+    func refreshingPath(): Unit {
+        // 触发主界面数据刷新，控制只触发一次
+        if (model.refreshState == 2 && refreshCanStart) {
+            refreshCanStart = false
+            model.refreshHeaderStart()
+        }
+        model.headerRefreshId = Timer.once(timerRefreshRate) {
+            =>
+                if (model.refreshState == 3) { // 刷新完成后
+                    refreshCanStart = true
+                    // 更新持续时间
+                    endAnimationTime += timerRefreshRate
+                    // 判断持续时间是否超过设置
+                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                    	// 超过就通知主界面结束刷新
+                        endAnimationTime = 0 * Duration.millisecond
+                        model.refreshHeaderComplete()
+                    } else {
+                        onDraw() // 继续调用自己，保持刷新
+                        shadowCommand()
+                    }
+                } else if (model.refreshState == 1) {
+                    var increase_distanceToAngle: Float64 = 360.0 * model.headerHeight / 150.0
+                    let reduce_distanceToAngle: Float64 = 135.0 * model.headerHeight / 150.0
+                    if (increase_distanceToAngle > (reduce_distanceToAngle + 300.0)) {
+                        increase_distanceToAngle = reduce_distanceToAngle + 300.0
+                    }
+                    var arrowTopRadian: Float64 = 0.0
+                    var arrowBottomRadian: Float64 = 0.0
+                    if ((increase_distanceToAngle - reduce_distanceToAngle) < 180.0) {
+                        arrowAngleFlag = 0.0
+                    } else {
+                        arrowTopRadian = (increase_distanceToAngle - arrowAngle - 10.0) * Float64.PI / 180.0 //减10是基于效果
+                        arrowBottomRadian = (increase_distanceToAngle - arrowAngle * 3.0 - 10.0) * Float64.PI / 180.0
+                        arrowAngleFlag = 1.0
+                    }
+                    let increaseRadian = increase_distanceToAngle * Float64.PI / 180.0
+                    let reduceRadian = reduce_distanceToAngle * Float64.PI / 180.0
+                    dragRefreshData.radius = dragRefreshData.circleRadius - dragRefreshData.barWidth
+                    dragRefreshData.startX = 60.0 + (dragRefreshData.radius * cos(increaseRadian))
+                    dragRefreshData.startY = 60.0 + (dragRefreshData.radius * sin(increaseRadian))
+                    dragRefreshData.endX = 60.0 + (dragRefreshData.radius * cos(reduceRadian))
+                    dragRefreshData.endY = 60.0 + (dragRefreshData.radius * sin(reduceRadian))
+                    let arrowTopPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowTopRadian))
+                    let arrowTopPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowTopRadian))
+                    let arrowBottomPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowBottomRadian))
+                    let arrowBottomPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowBottomRadian))
+                    if (arrowAngleFlag == 0.0) {
+                        dragPathCmd = "M${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
+                    } else {
+                        dragPathCmd = "M ${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
+                        arrowPathCmd = "M${arrowTopPointEndX} ${arrowTopPointEndY}L ${dragRefreshData.startX} ${dragRefreshData.startY} L ${arrowBottomPointEndX} ${arrowBottomPointEndY}"
+                    }
+                    // 刷新数据
+                    onDraw()
+                    shadowCommand()
+                } else { // 刷新中，调用自己
+                    onDraw()
+                    shadowCommand()
                 }
-                var arrowTopRadian: Float64 = 0.0
-                var arrowBottomRadian: Float64 = 0.0
-                if ((increase_distanceToAngle - reduce_distanceToAngle) < 180.0) {
-                    arrowAngleFlag = 0.0
-                } else {
-                    arrowTopRadian = (increase_distanceToAngle - arrowAngle - 10.0) * Float64.PI / 180.0 //减10是基于效果
-                    arrowBottomRadian = (increase_distanceToAngle - arrowAngle * 3.0 - 10.0) * Float64.PI / 180.0
-                    arrowAngleFlag = 1.0
-                }
-                let increaseRadian = increase_distanceToAngle * Float64.PI / 180.0
-                let reduceRadian = reduce_distanceToAngle * Float64.PI / 180.0
-                dragRefreshData.radius = dragRefreshData.circleRadius - dragRefreshData.barWidth
-                dragRefreshData.startX = 60.0 + (dragRefreshData.radius * cos(increaseRadian))
-                dragRefreshData.startY = 60.0 + (dragRefreshData.radius * sin(increaseRadian))
-                dragRefreshData.endX = 60.0 + (dragRefreshData.radius * cos(reduceRadian))
-                dragRefreshData.endY = 60.0 + (dragRefreshData.radius * sin(reduceRadian))
-                let arrowTopPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowTopRadian))
-                let arrowTopPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowTopRadian))
-                let arrowBottomPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowBottomRadian))
-                let arrowBottomPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowBottomRadian))
-                if (arrowAngleFlag == 0.0) {
-                    dragPathCmd = "M${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
-                } else {
-                    dragPathCmd = "M ${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
-                    arrowPathCmd = "M${arrowTopPointEndX} ${arrowTopPointEndY}L ${dragRefreshData.startX} ${dragRefreshData.startY} L ${arrowBottomPointEndX} ${arrowBottomPointEndY}"
-                }
-            }
-            // 刷新数据
-            onDraw()
-            shadowCommand()
-            refresh = !refresh
-        }, style:CatchupStyle.Burst)
+        }
     }
 
     func onDraw(): Unit {
@@ -153,6 +182,7 @@ public class Material {
             }
             refreshData.mProgress = "Progress:"
             refreshData.svgPath = "M${refreshData.startX} ${refreshData.startY} A ${refreshData.radius} ${refreshData.radius} , 0, ${refreshData.angleFlag}, ${refreshData.directionFlag}, ${refreshData.endX} ${refreshData.endY}"
+            refreshingPath()
         }
     }
 
@@ -215,7 +245,7 @@ public class Material {
                 Stack(Alignment.Start) {
                     Path()
                     .commands(shadowCommands)
-                    .fill(model.accentColor)
+                    .fill(model.getAccentColor())
                     Path() //外圆的轨道
                         .strokeWidth(3)
                         .stroke(model.backgroundColor)

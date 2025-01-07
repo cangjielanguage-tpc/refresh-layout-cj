@@ -1,5 +1,5 @@
 <div align="center">
-<h1>smartRefresh4cj</h1>
+<h1>refresh-layout-cj</h1>
 </div>
 
 <p align="center">
@@ -45,7 +45,6 @@
 │      └─main
 │          ├─cangjie
 │          │  └─src
-│          │      ├─bottomrefresh
 │          │      ├─toprefresh
 │          │      └─utils
 │          └─resources
@@ -63,8 +62,7 @@
 - smartrefresh src main 模块项目目录
 - smartrefresh src main cangjie 仓颉代码目录
 - smartrefresh src main resources 资源文件目录
-- smartrefresh src main cangjie src bottomrefresh 尾部组件目录
-- smartrefresh src main cangjie src toprefresh 主体组件和头部组件目录
+- smartrefresh src main cangjie src toprefresh 组件目录
 - smartrefresh src main cangjie src utils 通用方法和枚举类目录
 - hvigor 构建工具目录
 
@@ -101,7 +99,6 @@
 5. 在项目中引用
 ```cangjie
 import smartrefresh.toprefresh.*
-import smartrefresh.bottomrefresh.*
 ```
 
 ### 功能示例

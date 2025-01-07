@@ -27,7 +27,7 @@ public class WaveSwipe {
     @State
     var dragPathCmd: String = ""
     @State
-    var dragUpFlag: Bool = true
+    var dragUpFlag: Bool = false
     private var dragBottomCirclePathCmd: String = ""
     private var lastYOffset: Float64 = 0.0
     private var maxRangeHeight: Float64 = 0.0
@@ -73,6 +73,13 @@ public class WaveSwipe {
     private var arrowDragUpXOffset: Float64 = 10.0
     private var screenWidth: Int32 = getDefaultDisplaySync().width
     private var screenHeight: Int32 = getDefaultDisplaySync().height
+
+    // 动画刷新速率，30ms刷新一次
+    var timerRefreshRate: Duration = 30 * Duration.millisecond
+    // 记录结束动画持续时长
+    var endAnimationTime: Duration = 0 * Duration.millisecond
+    // 是否可以刷新，已经在刷新中为false，可以刷新为true
+    var refreshCanStart: Bool = true
 
     func arrowDraw(centerX: Float64, centerY: Float64): Unit {
         if (1 == this.model.refreshState) {
@@ -123,123 +130,129 @@ public class WaveSwipe {
         }
     }
 
-    // 先放大圆，在放大颈部，更好控制刷新条
-    // 减少移动绘制
-    func dropMoveDraw() {
-        model.headerRefreshId = Timer.repeat(
-            0 * Duration.millisecond,
-            50 * Duration.millisecond,
-            {
-                =>
-                    spawn(Main) {
-
-                let screenWidth = this.screenWidth
-                let bottomLineWidth = 100.0
-                this.touchMoveHeight = this.model.downYOffset
-                if (this.model.refreshState == 1) {
-                    this.model.waterDropYTopCoordinate = 0
-                    this.model.waterDropYMiddleCoordinate = 400
-                    this.model.waterDropYBottomCoordinate = 600
-                    this.secondOffsetX = Float64(screenWidth * 9 / 20)
-                    this.firstOffsetX = this.secondOffsetX / 2.0
-                    this.thirdOffsetX = this.secondOffsetX + 40.0
-                    this.fourOffsetX = this.secondOffsetX
-                    this.fiveOffsetX = this.fourOffsetX + bottomLineWidth
-                    this.sixOffsetX = this.fiveOffsetX - 40.0
-                    this.sevenOffsetX = this.fiveOffsetX
-                    this.eightOffsetX = (this.sevenOffsetX + Float64(screenWidth)) / 2.0
-                    if (this.touchMoveHeight < 200.0) {
-                        this.firstOffsetY = this.touchMoveHeight / 5.0
-                    } else {
-                        this.firstOffsetY = 30.0
-                    }
-                    if (this.touchMoveHeight < 200.0) {
-                        this.secondOffsetY = this.touchMoveHeight / 2.0
-                    } else {
-                        this.secondOffsetY = 100.0
-                    }
-                    if (this.touchMoveHeight < 200.0) {
-                        this.thirdOffsetY = this.touchMoveHeight / 2.0
-                    } else {
-                        this.thirdOffsetY = 100.0
-                    }
-                    if (200.0 < this.touchMoveHeight && this.touchMoveHeight < 300.0) {
-                        this.fourOffsetY = 150.0
-                    } else {
-                        this.fourOffsetY = this.touchMoveHeight * 0.5
-                    }
-                    if (this.fourOffsetY > 200.0) {
-                        this.fourOffsetY = 200.0
-                    } else {
-                        this.fourOffsetY = this.fourOffsetY
-                    }
-                    this.fiveOffsetY = this.fourOffsetY + 200.0
-                    if (this.touchMoveHeight > 150.0) {
-                        this.maxRangeHeight = 450.0
-                    } else {
-                        this.maxRangeHeight = this.touchMoveHeight * 3.0
-                    }
-                    if (this.touchMoveHeight <= this.model.initHeaderHeight) {
-                        this.pathCmd = "C0 0 ${this.firstOffsetX} ${this.firstOffsetY} C ${screenWidth / 2 - 10} 350C ${screenWidth / 2 - 10} ${this.secondOffsetY} ${screenWidth / 2} ${this.secondOffsetY} ${screenWidth / 2 + 10} ${this.secondOffsetY}C ${screenWidth / 2 + 10} ${this.secondOffsetY} ${this.eightOffsetX} ${this.firstOffsetY} ${screenWidth} 0Z"
-                    } else {
-                        this.pathCmd = """
-                        C0 0 ${this.firstOffsetX} ${this.firstOffsetY} ${this.secondOffsetX} ${this.secondOffsetY}
-                        C${this.secondOffsetX} ${this.secondOffsetY} ${this.thirdOffsetX} ${this.thirdOffsetY} ${this.fourOffsetX} ${this.fourOffsetY}
-                        L${this.fiveOffsetX} ${this.fourOffsetY}
-                        C${this.fiveOffsetX} ${this.fourOffsetY} ${this.sixOffsetX} ${this.thirdOffsetY} ${this.sevenOffsetX} ${this.secondOffsetY}
-                        C${this.sevenOffsetX} ${this.secondOffsetY} ${this.eightOffsetX} ${this.firstOffsetY} ${screenWidth} 0
-                        M${this.fourOffsetX} ${this.fourOffsetY}
-                        A ${this.dragBottomCircleRadius} ${this.dragBottomCircleRadius} 0, 1, 0,
-                          ${this.fiveOffsetX} ${this.fourOffsetY} Z"""
-                    }
-                    var sqrtTmp: Float64 = this.dragBottomCircleRadius * this.dragBottomCircleRadius -
-                        (bottomLineWidth / 2.0) * (bottomLineWidth / 2.0)
-                    if (sqrtTmp < 0.0) {
-                        sqrtTmp = 0.0
-                    }
-                    let VerticalDistanceY = sqrt(sqrtTmp)
-                    this.arrowDraw(this.fiveOffsetX - 50.0, this.fourOffsetY + VerticalDistanceY)
-                }
-                if (this.model.refreshState == 2 && this.model.waterDropYTopCoordinate < 500) {
-                    this.model.waterDropYTopCoordinate += 40
-                    this.model.waterDropYMiddleCoordinate += 20
-                    this.model.waterDropYBottomCoordinate += 20
-                    pathCmd = """
-                        M${Float64(screenWidth) / 2.0 - dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
-                        L${Float64(screenWidth) / 2.0} ${model.waterDropYTopCoordinate}
-                        L${Float64(screenWidth) / 2.0 + dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
-                        M${Float64(screenWidth) / 2.0 + dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
-                        A ${dragBottomCircleRadius} ${dragBottomCircleRadius} 0, 1, 1,
-                        ${Float64(screenWidth) / 2.0 - dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate} Z"""
-
-                    dragPathCmd = "M ${dragRefreshData.endX + arrowDragUpXOffset} ${dragRefreshData.endY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX + arrowDragUpXOffset} ${dragRefreshData.startY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} L ${arrowDragDown_TopPointEndX + arrowDragUpXOffset} ${arrowDragDown_TopPointEndY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset}L ${dragRefreshData.startX + arrowDragUpXOffset} ${dragRefreshData.startY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} L ${arrowDragDown_BottomPointEndX + arrowDragUpXOffset} ${arrowDragDown_BottomPointEndY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset}"
-
-                    if (this.model.waterDropYTopCoordinate > 459 && this.model.waterDropYTopCoordinate < 500) {
-                        this.dragUpFlag = false
-                        pathCmd = ""
-                        dragPathCmd = ""
-                        Timer.once(model.refreshDuration) {
-                            =>
-                            this.dragUpFlag = true
+    func dropMoveDraw(): Unit {
+        if (model.refreshState == 2 && refreshCanStart) {
+            refreshCanStart = false
+            model.refreshHeaderStart()
+        }
+        model.headerRefreshId = Timer.once(timerRefreshRate){
+            =>
+                spawn(Main) {
+                    let screenWidth = this.screenWidth
+                    let bottomLineWidth = 100.0
+                    this.touchMoveHeight = this.model.downYOffset
+                    if (model.refreshState == 3) { // 刷新完成后
+                        refreshCanStart = true
+                        // 更新持续时间
+                        endAnimationTime += timerRefreshRate
+                        // 判断持续时间是否超过设置
+                        if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                            // 超过就通知主界面结束刷新
+                            endAnimationTime = 0 * Duration.millisecond
+                            model.refreshHeaderComplete()
+                        } else {
+                            onDraw() // 继续调用自己，保持刷新
+                            dropMoveDraw()
                         }
-                    }
-                }
-                if (!dragUpFlag && model.refreshState == 2) {
-                    onDraw()
-                }
-                this.refresh = !this.refresh
+                    } else if (this.model.refreshState == 1) {
+                        dragUpFlag = true
+                        this.model.waterDropYTopCoordinate = 0
+                        this.model.waterDropYMiddleCoordinate = 400
+                        this.model.waterDropYBottomCoordinate = 600
+                        this.secondOffsetX = Float64(screenWidth * 9 / 20)
+                        this.firstOffsetX = this.secondOffsetX / 2.0
+                        this.thirdOffsetX = this.secondOffsetX + 40.0
+                        this.fourOffsetX = this.secondOffsetX
+                        this.fiveOffsetX = this.fourOffsetX + bottomLineWidth
+                        this.sixOffsetX = this.fiveOffsetX - 40.0
+                        this.sevenOffsetX = this.fiveOffsetX
+                        this.eightOffsetX = (this.sevenOffsetX + Float64(screenWidth)) / 2.0
+                        if (this.touchMoveHeight < 200.0) {
+                            this.firstOffsetY = this.touchMoveHeight / 5.0
+                        } else {
+                            this.firstOffsetY = 30.0
+                        }
+                        if (this.touchMoveHeight < 200.0) {
+                            this.secondOffsetY = this.touchMoveHeight / 2.0
+                        } else {
+                            this.secondOffsetY = 100.0
+                        }
+                        if (this.touchMoveHeight < 200.0) {
+                            this.thirdOffsetY = this.touchMoveHeight / 2.0
+                        } else {
+                            this.thirdOffsetY = 100.0
+                        }
+                        if (200.0 < this.touchMoveHeight && this.touchMoveHeight < 300.0) {
+                            this.fourOffsetY = 150.0
+                        } else {
+                            this.fourOffsetY = this.touchMoveHeight * 0.5
+                        }
+                        if (this.fourOffsetY > 200.0) {
+                            this.fourOffsetY = 200.0
+                        } else {
+                            this.fourOffsetY = this.fourOffsetY
+                        }
+                        this.fiveOffsetY = this.fourOffsetY + 200.0
+                        if (this.touchMoveHeight > 150.0) {
+                            this.maxRangeHeight = 450.0
+                        } else {
+                            this.maxRangeHeight = this.touchMoveHeight * 3.0
+                        }
+                        if (this.touchMoveHeight <= this.model.initHeaderHeight) {
+                            this.pathCmd = "C0 0 ${this.firstOffsetX} ${this.firstOffsetY} C ${screenWidth / 2 - 10} 350C ${screenWidth / 2 - 10} ${this.secondOffsetY} ${screenWidth / 2} ${this.secondOffsetY} ${screenWidth / 2 + 10} ${this.secondOffsetY}C ${screenWidth / 2 + 10} ${this.secondOffsetY} ${this.eightOffsetX} ${this.firstOffsetY} ${screenWidth} 0Z"
+                        } else {
+                            this.pathCmd = """
+                            C0 0 ${this.firstOffsetX} ${this.firstOffsetY} ${this.secondOffsetX} ${this.secondOffsetY}
+                            C${this.secondOffsetX} ${this.secondOffsetY} ${this.thirdOffsetX} ${this.thirdOffsetY} ${this.fourOffsetX} ${this.fourOffsetY}
+                            L${this.fiveOffsetX} ${this.fourOffsetY}
+                            C${this.fiveOffsetX} ${this.fourOffsetY} ${this.sixOffsetX} ${this.thirdOffsetY} ${this.sevenOffsetX} ${this.secondOffsetY}
+                            C${this.sevenOffsetX} ${this.secondOffsetY} ${this.eightOffsetX} ${this.firstOffsetY} ${screenWidth} 0
+                            M${this.fourOffsetX} ${this.fourOffsetY}
+                            A ${this.dragBottomCircleRadius} ${this.dragBottomCircleRadius} 0, 1, 0,
+                              ${this.fiveOffsetX} ${this.fourOffsetY} Z"""
+                        }
+                        var sqrtTmp: Float64 = this.dragBottomCircleRadius * this.dragBottomCircleRadius -
+                            (bottomLineWidth / 2.0) * (bottomLineWidth / 2.0)
+                        if (sqrtTmp < 0.0) {
+                            sqrtTmp = 0.0
+                        }
+                        let VerticalDistanceY = sqrt(sqrtTmp)
+                        this.arrowDraw(this.fiveOffsetX - 50.0, this.fourOffsetY + VerticalDistanceY)
+                        dropMoveDraw()
+                    } else if (this.model.refreshState == 2 && this.model.waterDropYTopCoordinate < 500) {
+                        this.model.waterDropYTopCoordinate += 40
+                        this.model.waterDropYMiddleCoordinate += 20
+                        this.model.waterDropYBottomCoordinate += 20
+                        pathCmd = """
+                            M${Float64(screenWidth) / 2.0 - dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
+                            L${Float64(screenWidth) / 2.0} ${model.waterDropYTopCoordinate}
+                            L${Float64(screenWidth) / 2.0 + dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
+                            M${Float64(screenWidth) / 2.0 + dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate}
+                            A ${dragBottomCircleRadius} ${dragBottomCircleRadius} 0, 1, 1,
+                            ${Float64(screenWidth) / 2.0 - dragBottomCircleRadius} ${model.waterDropYMiddleCoordinate} Z"""
 
+                        dragPathCmd = "M ${dragRefreshData.endX + arrowDragUpXOffset} ${dragRefreshData.endY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX + arrowDragUpXOffset} ${dragRefreshData.startY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} L ${arrowDragDown_TopPointEndX + arrowDragUpXOffset} ${arrowDragDown_TopPointEndY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset}L ${dragRefreshData.startX + arrowDragUpXOffset} ${dragRefreshData.startY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset} L ${arrowDragDown_BottomPointEndX + arrowDragUpXOffset} ${arrowDragDown_BottomPointEndY + Float64(model.waterDropYMiddleCoordinate) - arrowDragUpYOffset}"
+
+                        if (this.model.waterDropYTopCoordinate > 459 && this.model.waterDropYTopCoordinate < 500) {
+                            pathCmd = ""
+                            dragPathCmd = ""
+                        }
+//                        onDraw()
+                        dropMoveDraw()
+                    } else if (this.model.refreshState == 2 && this.model.waterDropYTopCoordinate > 500) {
+                        dragUpFlag = false
+                        onDraw()
+                        dropMoveDraw()
                     }
-            },
-            style: CatchupStyle.Burst
-        )
+                }
+        }
     }
 
     protected override func aboutToAppear() {
         this.model.setInitHeaderHeight(200.0)
         this.model.setHeaderHeight(200.0)
         this.refreshData.setBarColor(Color.BLACK).setCircleRadius(50.0).initDate()
-        this.model.setRefreshHeaderCallback({=> this.dropMoveDraw()})
+        this.model.setRefreshHeaderCallback({=> dropMoveDraw()})
         if (this.model.initRefreshing) {
             this.model.refreshHeaderCallback()
             this.model.initRefreshing = false
@@ -252,16 +265,16 @@ public class WaveSwipe {
                 Stack(Alignment.Center) {
                     Path()
                         .width(100.percent).height(100.percent).strokeWidth(2).stroke(model.backgroundColor).commands(
-                        this.pathCmd).fill(model.backgroundColor)
+                        this.pathCmd).fill(Color.WHITE)
                 }
             } else if (model.refreshState == 2) {
                 if (this.dragUpFlag) {
                     Stack() {
                         Path()
                             .width(100.percent).height(100.percent).strokeWidth(2).stroke(model.backgroundColor).commands(
-                            this.pathCmd).fill(model.backgroundColor).antiAlias(true)
+                            this.pathCmd).fill(Color.WHITE).antiAlias(true)
                         Path().commands(this.dragPathCmd).width(100.percent).height(100.percent).strokeWidth(3).fill(
-                            model.backgroundColor).stroke(Color.WHITE)
+                            Color.WHITE).stroke(model.backgroundColor)
                     }
                 } else {
                     Stack() {

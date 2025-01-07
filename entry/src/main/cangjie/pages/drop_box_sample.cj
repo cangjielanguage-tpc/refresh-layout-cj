@@ -5,7 +5,6 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
-import smartrefresh.bottomrefresh.*
 import std.time.*
 
 @Entry
@@ -32,7 +31,7 @@ public class DropBoxSample {
     var boxColor: Array<Color> = [Color(0xff6ea9ff), Color(0xff6ea9ff)]
     var alignItems: ItemAlign = ItemAlign.Auto
     var index: Int64 = 0
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         model.setBackgroundColor(Color(0xff283645)).setRefreshDuration(7000 * Duration.millisecond)
         index++
     }

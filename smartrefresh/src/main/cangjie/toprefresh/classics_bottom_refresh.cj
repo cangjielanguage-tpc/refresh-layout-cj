@@ -35,7 +35,7 @@ public class ClassicsBottom {
     var screenWidth: Int32 = getDefaultDisplaySync().width
     var index: Int64 = 0
 
-    // 动画刷新速率，50ms刷新一次
+    // 动画刷新速率，30ms刷新一次
     var timerRefreshRate: Duration = 30 * Duration.millisecond
     // 记录结束动画持续时长
     var endAnimationTime: Duration = 0 * Duration.millisecond

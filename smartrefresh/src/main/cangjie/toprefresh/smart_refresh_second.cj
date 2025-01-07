@@ -401,8 +401,6 @@ public class SmartRefreshSecondModel {
     @Publish
     var refreshPosition: Int64 = 0 // TOP = 0, BOTTOM = 1, TOPANDBOTTOM = 2
     @Publish
-    var timeShowState: Bool = true
-    @Publish
     public var headerRefreshId: ?Timer = Option<Timer>.None
     @Publish
     var backgroundShadowColor: Color = Color.WHITE
@@ -458,7 +456,7 @@ public class SmartRefreshSecondModel {
         return this
     }
 
-    public func setFooterHeight(footerHeight: Float64): SmartRefreshSecondModel {
+    func setFooterHeight(footerHeight: Float64): SmartRefreshSecondModel {
         this.footerHeight = footerHeight
         return this
     }
@@ -487,15 +485,6 @@ public class SmartRefreshSecondModel {
 
     func setHeaderRefreshId(headerRefreshId: Timer): SmartRefreshSecondModel {
         this.headerRefreshId = headerRefreshId
-        return this
-    }
-
-    func getTimeShowState(): Bool {
-        return this.timeShowState
-    }
-
-    func setTimeShowState(timeShowState: Bool): SmartRefreshSecondModel {
-        this.timeShowState = timeShowState
         return this
     }
 
@@ -540,7 +529,7 @@ public class SmartRefreshSecondModel {
         return this
     }
 
-    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshSecondModel { //设置尾部刷新时的回调
+    func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshSecondModel { //设置尾部刷新时的回调
         this.refreshBottomCallback = callback
         return this
     }
@@ -549,7 +538,7 @@ public class SmartRefreshSecondModel {
         return this.backgroundColor
     }
 
-    func setNoInit(initRefreshing: Bool): SmartRefreshSecondModel {
+    public func setNoInit(initRefreshing: Bool): SmartRefreshSecondModel {
         this.initRefreshing = initRefreshing
         return this
     }
@@ -563,16 +552,20 @@ public class SmartRefreshSecondModel {
         return this.toRefreshDuration
     }
 
-    func setRefreshDuration(refreshDuration: Duration): SmartRefreshSecondModel {
-        this.refreshDuration = refreshDuration
+    public func setRefreshDuration(duration: Duration): SmartRefreshSecondModel {
+        if (duration <= (0 * Duration.millisecond)) {
+        	this.refreshDuration = 1 * Duration.millisecond
+        } else {
+            this.refreshDuration = duration
+        }
         return this
     }
 
-    func getRefreshDuration(): Duration {
-        return this.refreshDuration
+    public func getRefreshDuration(): Duration {
+        return refreshDuration
     }
 
-    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshSecondModel {
+    func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshSecondModel {
         this.initFooterHeight = initFooterHeight
         return this
     }

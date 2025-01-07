@@ -9,7 +9,6 @@ internal import ohos.state_manage.*
 import ohos.state_macro_manage.*
 import smartrefresh.toprefresh.*
 import std.time.*
-import smartrefresh.bottomrefresh.*
 
 /**
  * Created on 2024/8/22
