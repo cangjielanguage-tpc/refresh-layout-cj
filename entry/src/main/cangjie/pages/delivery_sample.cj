@@ -5,10 +5,10 @@ package ohos_app_cangjie_entry.pages
 
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.delivery.*
 import std.time.*
 
-@Entry
+@HybridComponentEntry
 @Component
 public class DeliverySample {
     let theme: Array<DeliveryThemeParam> = [
@@ -29,7 +29,7 @@ public class DeliverySample {
     var modelDelivery: SmartRefreshForDeliverySampleModel = SmartRefreshForDeliverySampleModel()
     var indnx: Int64 = 0
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         modelDelivery.setZMainIndex(999)
         modelDelivery.setBackgroundColor(Color(0xdddddd))
         indnx++

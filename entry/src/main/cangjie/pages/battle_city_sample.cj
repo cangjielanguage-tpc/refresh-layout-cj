@@ -4,12 +4,12 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.game.*
 
 /**
  * Created on 2024/8/22
  */
-@Entry
+@HybridComponentEntry
 @Component
 class BattleCitySample {
     @State
@@ -33,7 +33,7 @@ class BattleCitySample {
         BattleCityThemeParam(11, "橙色主题", 0xffbb33)
     ]
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         model.setBackgroundColor(Color.BLACK)
         alignItems = ItemAlign.Auto
     }

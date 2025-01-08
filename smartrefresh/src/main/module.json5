@@ -1,9 +1,0 @@
-{
-  "module": {
-    "name": "smartrefresh",
-    "type": "har",
-    "deviceTypes": [
-      "default"
-    ]
-  }
-}

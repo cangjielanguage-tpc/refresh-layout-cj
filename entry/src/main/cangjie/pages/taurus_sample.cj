@@ -4,9 +4,9 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.taurus.*
 
-@Entry
+@HybridComponentEntry
 @Component
 public class TaurusSample {
     @State
@@ -22,7 +22,7 @@ public class TaurusSample {
 
     var arrNumberOfCycles: Array<Int64> = [1,2,3,4,5,6]
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         model.setBackgroundColor(Color(0xffbb33))
         model.setExpand(true)
         model.setTitleName('冲上云霄')

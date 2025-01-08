@@ -4,10 +4,9 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
-internal import ohos.prompt_action.*
+import refreshlayout.beziercircle.*
 
-@Entry
+@HybridComponentEntry
 @Component
 public class BezierCircleSample {
     @State
@@ -18,29 +17,29 @@ public class BezierCircleSample {
         Color.BLUE, Color.BLUE, Color.BLUE]
 
     func pickColor(selectColorParam: String): Unit {
-        let selectColor = selectColorParam.trimEnd(" ")
+        let selectColor = selectColorParam.trimRight(" ")
         PromptAction.showToast(message: selectColor)
         model.setBackgroundShadowColor(Color.WHITE)
-        if (selectColor == this.arr[0].trimEnd(" ")) {
+        if (selectColor == this.arr[0].trimRight(" ")) {
             this.model.setFixedContent(true)
-        } else if (selectColor == this.arr[1].trimEnd(" ")) {
+        } else if (selectColor == this.arr[1].trimRight(" ")) {
             this.model.setFixedContent(false)
-        } else if (selectColor == this.arr[2].trimEnd(" ")) {
+        } else if (selectColor == this.arr[2].trimRight(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color(0xFFA500))
-        } else if (selectColor == this.arr[3].trimEnd(" ")) {
+        } else if (selectColor == this.arr[3].trimRight(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.RED)
-        } else if (selectColor == this.arr[4].trimEnd(" ")) {
+        } else if (selectColor == this.arr[4].trimRight(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.GREEN)
-        } else if (selectColor == this.arr[5].trimEnd(" ")) {
+        } else if (selectColor == this.arr[5].trimRight(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)
-        } else if (selectColor == this.arr[6].trimEnd(" ")) {
-            this.model.setRefreshDuration(0)
-        } else if (selectColor == this.arr[7].trimEnd(" ")) {
-            this.model.setRefreshDuration(-10)
+        } else if (selectColor == this.arr[6].trimRight(" ")) {
+            this.model.setRefreshDuration(0 * Duration.millisecond)
+        } else if (selectColor == this.arr[7].trimRight(" ")) {
+            this.model.setRefreshDuration(-10 * Duration.millisecond)
         } else {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)

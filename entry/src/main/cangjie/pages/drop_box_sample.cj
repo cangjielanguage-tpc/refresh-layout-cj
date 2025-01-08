@@ -4,10 +4,10 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.dropbox.*
 import std.time.*
 
-@Entry
+@HybridComponentEntry
 @Component
 public class DropBoxSample {
     let theme: Array<DropBoxThemeParam> = [

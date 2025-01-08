@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "refreshlayout",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}

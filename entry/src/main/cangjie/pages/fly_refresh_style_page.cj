@@ -4,12 +4,11 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.fly.*
 import std.time.*
 import std.sync.*
-internal import ohos.resource_manager.*
 
-@Entry
+@HybridComponentEntry
 @Component
 public class FlyRefreshStylePage {
     @State
@@ -31,7 +30,7 @@ public class FlyRefreshStylePage {
     var index: Int64 = 10
     var i: Int64 = 10
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         model.setBackgroundColor(Color.WHITE).setNoInit(true)
         mDataSet.append(ItemData(1.0, Color(0xFF76A9FC), pullRefreshImage9, "Meeting Minutes", DateTime.now()))
         mDataSet.append(ItemData(2.0, Color.GRAY, pullRefreshImage10, "Meeting Minutes", DateTime.now()))

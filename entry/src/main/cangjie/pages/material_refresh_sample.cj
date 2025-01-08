@@ -3,17 +3,14 @@
  */
 package ohos_app_cangjie_entry.pages
 
-internal import ohos.base.*
-internal import ohos.component.*
-internal import ohos.state_manage.*
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.base.*
 import std.time.*
 
 /**
  * Created on 2024/8/22
  */
-@Entry
+@HybridComponentEntry
 @Component
 class MaterialRefreshSample {
     @State

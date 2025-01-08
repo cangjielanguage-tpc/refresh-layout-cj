@@ -4,10 +4,10 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
-import smartrefresh.utils.*
+import refreshlayout.storehouse.*
+import refreshlayout.utils.*
 
-@Entry
+@HybridComponentEntry
 @Component
 public class StoreHouseSample {
     @State
@@ -19,33 +19,33 @@ public class StoreHouseSample {
         Color.GREEN, Color.BLUE, Color(0xFFA500)]
 
     func pickColor(selectColorParam: String): Unit {
-        let selectColor = selectColorParam.trimEnd(" ")
+        let selectColor = selectColorParam.trimRight(" ")
         PromptAction.showToast(message: selectColor)
 
-        if (selectColor == this.arr[0].trimEnd(" ")) {
+        if (selectColor == this.arr[0].trimRight(" ")) {
             model.setDemand(StoreHouseDemandEnum.DEMAND_E)
 
-        } else if (selectColor == this.arr[1].trimEnd(" ")) {
+        } else if (selectColor == this.arr[1].trimRight(" ")) {
             model.setDemand(StoreHouseDemandEnum.DEMAND_C)
 
-        } else if (selectColor == this.arr[2].trimEnd(" ")) {
+        } else if (selectColor == this.arr[2].trimRight(" ")) {
             model.setDemand(StoreHouseDemandEnum.DEMAND_I)
 
-        } else if (selectColor == this.arr[3].trimEnd(" ")) {
+        } else if (selectColor == this.arr[3].trimRight(" ")) {
             model.setDemand(StoreHouseDemandEnum.DEMAND_N)
 
-        } else if (selectColor == this.arr[4].trimEnd(" ")) {
+        } else if (selectColor == this.arr[4].trimRight(" ")) {
             model.setDemand(StoreHouseDemandEnum.DEMAND_T)
 
-        } else if (selectColor == this.arr[5].trimEnd(" ")) {
+        } else if (selectColor == this.arr[5].trimRight(" ")) {
             model.setColor(Color.RED)
-        } else if (selectColor == this.arr[6].trimEnd(" ")) {
+        } else if (selectColor == this.arr[6].trimRight(" ")) {
             model.setColor(Color.GREEN)
-        } else if (selectColor == this.arr[7].trimEnd(" ")) {
+        } else if (selectColor == this.arr[7].trimRight(" ")) {
             model.setColor(Color.BLUE)
-        }else if (selectColor == this.arr[8].trimEnd(" ")) {
+        }else if (selectColor == this.arr[8].trimRight(" ")) {
             model.setTextColor(Color.BLUE)
-        }else if (selectColor == this.arr[9].trimEnd(" ")) {
+        }else if (selectColor == this.arr[9].trimRight(" ")) {
             model.setTextColor(Color.GREEN)
         }
     }

@@ -37,8 +37,8 @@
       ]
     },
     {
-      "name": "smartrefresh",
-      "srcPath": "./smartrefresh"
+      "name": "refreshlayout",
+      "srcPath": "./refreshlayout"
     }
   ]
 }

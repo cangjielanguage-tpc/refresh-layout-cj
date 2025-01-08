@@ -4,9 +4,9 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.base.*
 
-@Entry
+@HybridComponentEntry
 @Component
 class WaterSwipeSample {
     @State

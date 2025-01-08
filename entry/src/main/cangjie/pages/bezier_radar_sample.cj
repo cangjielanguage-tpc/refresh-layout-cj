@@ -4,9 +4,9 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.bezierradar.*
 
-@Entry
+@HybridComponentEntry
 @Component
 public class BezierRadarSample {
     @State
@@ -17,20 +17,20 @@ public class BezierRadarSample {
         Color.BLUE, Color.BLUE, Color.BLUE]
 
     func pickColor(selectColorParam: String): Unit {
-        let selectColor = selectColorParam.trimEnd(" ")
+        let selectColor = selectColorParam.trimRight(" ")
         PromptAction.showToast(message: selectColor)
 
-        if (selectColor == this.arr[0].trimEnd(" ")) {
+        if (selectColor == this.arr[0].trimRight(" ")) {
 
-        } else if (selectColor == this.arr[1].trimEnd(" ")) {
+        } else if (selectColor == this.arr[1].trimRight(" ")) {
 
-        } else if (selectColor == this.arr[2].trimEnd(" ")) {
+        } else if (selectColor == this.arr[2].trimRight(" ")) {
 
-        } else if (selectColor == this.arr[3].trimEnd(" ")) {
+        } else if (selectColor == this.arr[3].trimRight(" ")) {
 
-        } else if (selectColor == this.arr[4].trimEnd(" ")) {
+        } else if (selectColor == this.arr[4].trimRight(" ")) {
 
-        } else if (selectColor == this.arr[5].trimEnd(" ")) {
+        } else if (selectColor == this.arr[5].trimRight(" ")) {
 
         } else {
 
