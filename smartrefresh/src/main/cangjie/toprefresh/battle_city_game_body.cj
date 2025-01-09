@@ -19,7 +19,6 @@ internal import ohos.base.*
 internal import ohos.component.*
 internal import ohos.state_manage.*
 internal import ohos.display.*
-import ohos.prompt_action.PromptAction
 
 @Component
 public class AirplaneGameBody {
@@ -46,7 +45,9 @@ public class AirplaneGameBody {
     var bulletSize: Float64 = 20.0
     var timeOutPlain: ?Timer = Option<Timer>.None
     var timeOutBullet: ?Timer = Option<Timer>.None
-    var screenWidth: Float64 = px2vp(Int64(getDefaultDisplaySync().width).px).getOrThrow().value
+    var screenWidth: Float64 = px2vp(Int64(getDefaultDisplaySync().width).px)
+        .getOrThrow()
+        .value
     var bulletIndex: Int64 = 1
     var enemyIndex: Int64 = 0
     @Prop
@@ -56,7 +57,9 @@ public class AirplaneGameBody {
     @Watch[onYStateChange]
     var downY: Float64
     var initBackgroundColor: Color
-    var maxHeight: Float64 = px2vp(150.px).getOrThrow().value
+    var maxHeight: Float64 = px2vp(150.px)
+        .getOrThrow()
+        .value
     @Prop
     @Watch[onFinishChange]
     var isNotifyFinish: Int8
@@ -71,9 +74,7 @@ public class AirplaneGameBody {
 
     func onFinishChange() {
         launch {
-//        model.setBackgroundColor(Color.PINK)
             if (model.isNotifyFinish == 1) {
-    //            model.setBackgroundColor(Color.BROWN)
                 if (model.isFinishSuccess) {
                     tipText = model.textLoadingFinish
                 } else {
@@ -85,19 +86,15 @@ public class AirplaneGameBody {
 
     func onGameStateChange() {
         launch {
-//            PromptAction.showToast(message: "gameIsStart: ${gameIsStart}")
             if (gameIsStart == 1) {
                 startGame()
             } else {
-                PromptAction.showToast(message: "stopGame")
                 stopGame()
             }
         }
     }
 
     func onYStateChange() {
-
-//            PromptAction.showToast(message: "downY: ${downY}")
         launch {
             model.setBackgroundColor(Color.PINK)
             if (model.downY < 0.0) {
@@ -112,52 +109,51 @@ public class AirplaneGameBody {
 
     func startGame() {
         launch {
-        timeOutBullet = Option<Timer>.None
-        timeOutPlain = Option<Timer>.None
-        gameIsStart = 1
-        isGameOver = false
-        tipText = model.textLoading
-            }
+            timeOutBullet = Option<Timer>.None
+            timeOutPlain = Option<Timer>.None
+            gameIsStart = 1
+            isGameOver = false
+            tipText = model.textLoading
+        }
     }
 
     func stopGame() {
         launch {
-
-        gameIsStart = 0
-        isGameOver = false
-        bulletList = ObservedArrayList<BulletModel>()
-        enemyPlainList = ObservedArrayList<BulletModel>()
-        tipText = model.textLoading
+            gameIsStart = 0
+            isGameOver = false
+            bulletList = ObservedArrayList<BulletModel>()
+            enemyPlainList = ObservedArrayList<BulletModel>()
+            tipText = model.textLoading
         }
     }
 
     protected open func aboutToAppear() {
         tipText = model.textLoading
-        if (initBackgroundColor.toUInt32() == Color.BLACK.toUInt32()) {
+        if (initBackgroundColor.toUInt32() == Color
+            .BLACK
+            .toUInt32()) {
             initBackgroundColor = Color.WHITE
         }
         Timer.repeat(
             Duration.Zero,
             10 * Duration.millisecond,
             {
-                =>
-
-        launch {
-                if (gameIsStart == 1) {
-                    if (!isGameOver) {
+                => launch {
+                    if (gameIsStart == 1) {
+                        if (!isGameOver) {
                             index++
+                        } else {
+                            timeOutBullet?.cancel()
+                            timeOutBullet = Option<Timer>.None
+                            timeOutPlain?.cancel()
+                            timeOutPlain = Option<Timer>.None
+                        }
                     } else {
                         timeOutBullet?.cancel()
                         timeOutBullet = Option<Timer>.None
                         timeOutPlain?.cancel()
                         timeOutPlain = Option<Timer>.None
                     }
-                } else {
-                    timeOutBullet?.cancel()
-                    timeOutBullet = Option<Timer>.None
-                    timeOutPlain?.cancel()
-                    timeOutPlain = Option<Timer>.None
-                }
                 }
             }
         )
@@ -165,16 +161,15 @@ public class AirplaneGameBody {
     }
 
     func onDraw(indexParam: Int64) {
-
         launch {
-        if (gameIsStart == 0) {
-            return
+            if (gameIsStart == 0) {
+                return
+            }
+            drawEnemyPlain(indexParam)
+            drawBullet(indexParam)
+            enemyPlainCollision()
+            isDie()
         }
-        drawEnemyPlain(indexParam)
-        drawBullet(indexParam)
-        enemyPlainCollision()
-        isDie()
-    }
     }
 
     func getEnemyInitHeight(): Float64 {
@@ -206,7 +201,7 @@ public class AirplaneGameBody {
                 }
             }
         }
-            return ""
+        return ""
     }
 
     func drawBullet(bulletIndex: Int64) {
@@ -262,30 +257,31 @@ public class AirplaneGameBody {
 
     func isDie() {
         launch {
+            var tempEnemyPlainList: ObservedArrayList<BulletModel> = enemyPlainList
+            for (i in 0..(tempEnemyPlainList.size)) {
+                if (tempEnemyPlainList.size == 0) {
+                    return
+                }
+                var item: BulletModel = tempEnemyPlainList[i]
+                var a1: Float64 = screenWidth - (myPlainSize / 2.0)
+                var b1: Float64 = myPlainY + (myPlainSize / 2.0)
+                var a2: Float64 = item.x + (enemyPlainSize / 2.0)
+                var b2: Float64 = item.y + (enemyPlainSize / 2.0)
 
-        var tempEnemyPlainList: ObservedArrayList<BulletModel> = enemyPlainList
-        for (i in 0..(tempEnemyPlainList.size)) {
-            if (tempEnemyPlainList.size == 0) {
-                return
+                var centerDistance = sqrt(pow((a1 - a2), 2) + pow((b1 - b2), 2))
+                if (centerDistance <= (myPlainSize / 2.0 + enemyPlainSize / 5.0)) {
+                    isGameOver = true
+                    timeOutBullet?.cancel()
+                    timeOutBullet = Option<Timer>.None
+                    timeOutPlain?.cancel()
+                    timeOutPlain = Option<Timer>.None
+                    this.tipText = this
+                        .model
+                        .textGameOver
+                    enemyPlainList = ObservedArrayList<BulletModel>()
+                    bulletList = ObservedArrayList<BulletModel>()
+                }
             }
-            var item: BulletModel = tempEnemyPlainList[i]
-            var a1: Float64 = screenWidth - (myPlainSize / 2.0)
-            var b1: Float64 = myPlainY + (myPlainSize / 2.0)
-            var a2: Float64 = item.x + (enemyPlainSize / 2.0)
-            var b2: Float64 = item.y + (enemyPlainSize / 2.0)
-
-            var centerDistance = sqrt(pow((a1 - a2), 2) + pow((b1 - b2), 2))
-            if (centerDistance <= (myPlainSize / 2.0 + enemyPlainSize / 5.0)) {
-                isGameOver = true
-                timeOutBullet?.cancel()
-                timeOutBullet = Option<Timer>.None
-                timeOutPlain?.cancel()
-                timeOutPlain = Option<Timer>.None
-                this.tipText = this.model.textGameOver
-                enemyPlainList = ObservedArrayList<BulletModel>()
-                bulletList = ObservedArrayList<BulletModel>()
-            }
-        }
         }
     }
 
@@ -296,45 +292,70 @@ public class AirplaneGameBody {
                 ForEach(
                     this.enemyPlainList,
                     itemGeneratorFunc: {
-                        item: BulletModel, idx: Int64 => Image(pullRefreshImage1).width(50).height(50).translate(
-                            x: item.x,
-                            y: item.y,
-                            z: Float64(index - index)
-                        )
+                        item: BulletModel, idx: Int64 => Image(pullRefreshImage1)
+                            .width(50)
+                            .height(50)
+                            .translate(
+                                x: item.x,
+                                y: item.y,
+                                z: Float64(index - index)
+                            )
                     },
                     keyGeneratorFunc: {
-                        item: BulletModel, idx: Int64 => item.index.toString()
+                        item: BulletModel, idx: Int64 => item
+                            .index
+                            .toString()
                     }
                 )
 
                 ForEach(
                     this.bulletList,
                     itemGeneratorFunc: {
-                        item: BulletModel, idx: Int64 => Image(pullRefreshImage2).width(bulletSize).height(bulletSize).
-                            translate(
-                            x: item.x,
-                            y: item.y,
-                            z: Float64(index - index)
-                        )
+                        item: BulletModel, idx: Int64 => Image(pullRefreshImage2)
+                            .width(bulletSize)
+                            .height(bulletSize)
+                            .translate(
+                                x: item.x,
+                                y: item.y,
+                                z: Float64(index - index)
+                            )
                     },
                     keyGeneratorFunc: {
-                        item: BulletModel, idx: Int64 => item.index.toString()
+                        item: BulletModel, idx: Int64 => item
+                            .index
+                            .toString()
                     }
                 )
 
-                Image(pullRefreshImage3).width(this.myPlainSize).height(this.myPlainSize).translate(
-                    x: (screenWidth - myPlainSize),
-                    y: myPlainY
-                )
+                Image(pullRefreshImage3)
+                    .width(this.myPlainSize)
+                    .height(this.myPlainSize)
+                    .translate(
+                        x: (screenWidth - myPlainSize),
+                        y: myPlainY
+                    )
 
-                Text(tipText).width(100.percent).height(100.percent).textAlign(TextAlign.Center).fontSize(30).fontColor(
-                    calculationFontColor())
-            }.width(100.percent).height(maxHeight).backgroundColor(initBackgroundColor)
-        }.width(100.percent).height(maxHeight)
+                Text(tipText)
+                    .width(100.percent)
+                    .height(100.percent)
+                    .textAlign(TextAlign.Center)
+                    .fontSize(30)
+                    .fontColor(calculationFontColor())
+            }
+                .width(100.percent)
+                .height(maxHeight)
+                .backgroundColor(initBackgroundColor)
+        }
+            .width(100.percent)
+            .height(maxHeight)
     }
 
     func calculationFontColor(): Color {
-        if (this.initBackgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
+        if (this
+            .initBackgroundColor
+            .toUInt32() == Color
+            .WHITE
+            .toUInt32()) {
             return Color.BLACK
         } else {
             return Color.WHITE
