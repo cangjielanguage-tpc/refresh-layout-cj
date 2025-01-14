@@ -79,8 +79,8 @@ public class SmartRefreshSecond {
                         .padding(30)
                         .fontSize(55)
                 }
-                    .height(model.tempTitleHeight)
-                    .backgroundColor(model.backgroundColor)
+                .height(model.tempTitleHeight)
+                .backgroundColor(model.backgroundColor)
             }
             Column() {
                 Stack(Alignment.Top) {
@@ -88,10 +88,10 @@ public class SmartRefreshSecond {
                         Flex() {
                             header()
                         }
-                            .height(model.headerHeight)
-                            .zIndex(model.zHeaderIndex)
-                            .backgroundColor(Color.GRAY)
-                            .visibility(isVisible(headerIsVisibleLoadMore))
+                        .height(model.headerHeight)
+                        .zIndex(model.zHeaderIndex)
+                        .backgroundColor(Color.GRAY)
+                        .visibility(isVisible(headerIsVisibleLoadMore))
                     }
                     Scroll(model.scroller) {
                         Column() {
@@ -99,9 +99,9 @@ public class SmartRefreshSecond {
                                 Flex() {
                                     header()
                                 }
-                                    .height(model.headerHeight)
-                                    .backgroundColor(Color.GRAY)
-                                    .visibility(isVisible(headerIsVisibleLoadMore))
+                                .height(model.headerHeight)
+                                .backgroundColor(Color.GRAY)
+                                .visibility(isVisible(headerIsVisibleLoadMore))
                             }
                             Flex() {
                                 mainContent()
@@ -109,40 +109,35 @@ public class SmartRefreshSecond {
                             Flex(FlexParams(alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center)) {
                                 footer()
                             }
-                                .height(model.footerHeight)
-                                .backgroundColor(model.getBackgroundShadowColor())
-                                .visibility(isVisible(footerIsVisibleLoadMore))
+                            .height(model.footerHeight)
+                            .backgroundColor(model.getBackgroundShadowColor())
+                            .visibility(isVisible(footerIsVisibleLoadMore))
                         }
                     }
-                        .scrollable(ScrollDirection.Vertical)
-                        .scrollBar(BarState.Off)
-                        .onScrollEdge(
-                            {
-                                edge => match (edge) {
-                                    case Edge.Top => isTop = true // 到顶部了
-                                    case Edge.Bottom => isEnd = true // 到底部了
-                                    case _ => ()
-                                }
-                            })
-                        .onDidScroll(
-                            {
-                                offset, offsetRemain, state =>
-                                // 上边界
-                                if (model
-                                    .scroller
-                                    .currentOffset()
-                                    .yOffset == 0.0) {
-                                    isTop = true
-                                } else {
-                                    isTop = false
-                                }
-                                // 下边界
-                                isEnd = model
-                                    .scroller
-                                    .isAtEnd()
+                    .scrollable(ScrollDirection.Vertical)
+                    .scrollBar(BarState.Off)
+                    .onScrollEdge(
+                        {
+                            edge => match (edge) {
+                                case Edge.Top => isTop = true // 到顶部了
+                                case Edge.Bottom => isEnd = true // 到底部了
+                                case _ => ()
                             }
-                        )
-                        .onTouch({event => touchEventFunction(event)})
+                        })
+                    .onDidScroll(
+                        {
+                            offset, offsetRemain, state =>
+                            // 上边界
+                            if (model.scroller.currentOffset().yOffset == 0.0) {
+                                isTop = true
+                            } else {
+                                isTop = false
+                            }
+                            // 下边界
+                            isEnd = model.scroller.isAtEnd()
+                        }
+                    )
+                    .onTouch({event => touchEventFunction(event)})
                 }
             }.width(100.percent)
         }
@@ -190,7 +185,6 @@ public class SmartRefreshSecond {
         }
         let y = event.touches[0].y // 记录移动之后的y轴坐标 - 触摸点相对于被触摸元素上边沿的Y坐标。
         model.downYOffset = event.touches[0].y - model.downY // 滑动距离
-
         // 记录滑动方向
         model.dragDirection = if (model.downYOffset > 0.0) {
             // 下拉

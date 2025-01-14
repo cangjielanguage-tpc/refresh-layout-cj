@@ -18,22 +18,68 @@ internal import kit.UIKit.*
 
 @Component
 public class BezierCircleBottom {
-    var scroller: Scroller = Scroller()
     @Link
     var model: SmartRefreshSecondModel
+
     @State
     var classicsSimple: BezierCircleBottomModel = BezierCircleBottomModel()
-    //控制超过最大偏移量
+
     @State
     var smoothPathCmd: String = ''
-    @State
-    var refresh: Bool = false
+
     var bounceCount: Int64 = 0
+
     var bounceMaxOffset: Float64 = 100.0
-    var bounceDirection: Bool = true
+
     var multiple3: Float64 = 3.0
+
     var screenWidth: Int32 = getDefaultDisplaySync().width
-    var index: Int64 = 0
+
+    protected override func aboutToAppear(): Unit {
+        multiple3 = pxTovpRes()
+        classicsSimple
+            .setBarColor(Color.WHITE)
+            .setCircleRadius(110.0)
+            .initData()
+        model.setRefreshBottomCallback({
+            => draw()
+        })
+    }
+
+    func draw(): Unit {
+        model.headerRefreshId = Timer.repeat(
+            Duration.Zero,
+            50 * Duration.millisecond,
+            {
+                => spawn (Main) {
+                    let topHeight = model.initFooterHeight * multiple3
+                    if (1 == model.refreshState) {
+                        bounceCount = 0
+                        let bottomCircleStartY = model.footerHeight * multiple3
+                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
+                    } else if (2 == model.refreshState) {
+                        var bottomCircleStartY = 0.0
+                        if (bounceCount < 20) { // 1000/30 约等于66
+                            bounceCount += 1
+                            if (bounceMaxOffset <= 0.0) {
+                                bounceMaxOffset = 100.0 - Float64(bounceCount) * 5.0 // 第二次在50位置开始
+                            }
+                            bottomCircleStartY = (model.initFooterHeight - bounceMaxOffset) * multiple3
+                            bounceMaxOffset -= 10.0
+                        } else {
+                            bottomCircleStartY = model.initFooterHeight * multiple3
+                        }
+                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
+                        onDraw()
+                    } else {
+                        model.headerRefreshId?.cancel()
+                        model.headerRefreshId = Option<Timer>.None
+                    }
+                }
+            },
+            style: CatchupStyle.Burst
+        )
+    }
 
     func onDraw() {
         // 动态绘制
@@ -44,7 +90,10 @@ public class BezierCircleBottom {
                 classicsSimple.angleFlag = 1
             }
             // 增量时间
-            let deltaTime = DateTime.now().toUnixTimeStamp().toNanoseconds() - classicsSimple.lastTimeAnimated
+            let deltaTime = DateTime
+                .now()
+                .toUnixTimeStamp()
+                .toNanoseconds() - classicsSimple.lastTimeAnimated
             let deltaNormalized = Float64(deltaTime) * classicsSimple.spinSpeed / 1000000000.0
             classicsSimple.progress += deltaNormalized
             if (classicsSimple.progress > 360.0) {
@@ -55,11 +104,14 @@ public class BezierCircleBottom {
             classicsSimple.startY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
             // 计算需要额外绘制的角度
             updateBarLength(deltaTime)
-            classicsSimple.lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+            classicsSimple.lastTimeAnimated = DateTime
+                .now()
+                .toUnixTimeStamp()
+                .toNanoseconds()
             // 计算坐标
             calculation()
-            classicsSimple.targetAngle = classicsSimple.progress + classicsSimple.barExtraLength + classicsSimple.
-                minAngle
+            classicsSimple.targetAngle = classicsSimple.progress + classicsSimple.barExtraLength + classicsSimple
+                .minAngle
             if (classicsSimple.targetAngle > 360.0) {
                 classicsSimple.targetAngle = classicsSimple.targetAngle - 360.0
             }
@@ -74,8 +126,8 @@ public class BezierCircleBottom {
         classicsSimple.endX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
         classicsSimple.endY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
         // 控制起点终点无限接近时正常画圆
-        if ((classicsSimple.circleRadius - 1.0) < classicsSimple.endX && classicsSimple.endX < classicsSimple.
-            circleRadius && (classicsSimple.circleRadius - classicsSimple.endX) < 0.01) {
+        if ((classicsSimple.circleRadius - 1.0) < classicsSimple.endX && classicsSimple.endX < classicsSimple
+            .circleRadius && (classicsSimple.circleRadius - classicsSimple.endX) < 0.01) {
             classicsSimple.endX = classicsSimple.circleRadius - 0.01
         }
     }
@@ -91,8 +143,8 @@ public class BezierCircleBottom {
                 // 递增递减切换
                 classicsSimple.barGrowingFromFront = !classicsSimple.barGrowingFromFront
             }
-            let distance = cos(Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * Float64.
-                PI) / 2.0 + 0.5
+            let distance = cos(Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * Float64
+                .PI) / 2.0 + 0.5
             // 目标角度
             let destLength = (classicsSimple.maxAngle - classicsSimple.minAngle)
             if (classicsSimple.barGrowingFromFront) {
@@ -109,70 +161,54 @@ public class BezierCircleBottom {
         }
     }
 
-    func draw():Unit {
-        model.headerRefreshId = Timer.repeatDuring(
-            model.refreshDuration,
-            Duration.Zero,
-            50 * Duration.millisecond,
-            {
-                => spawn (Main) {
-                    let topHeight = model.initFooterHeight * multiple3
-                    if (1 == model.refreshState) {
-                        bounceCount = 0
-                        let bottomCircleStartY = model.footerHeight * multiple3
-                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
-                    }
-                    if (2 == model.refreshState) {
-                        var bottomCircleStartY = 0.0
-                        if (bounceCount < 20) { // 1000/30 约等于66
-                            bounceCount += 1
-                            if (bounceDirection) {
-                                if (bounceMaxOffset <= 0.0) {
-                                    bounceMaxOffset = 100.0 - Float64(bounceCount) * 5.0 //第二次在50位置开始
-                                }
-                                bottomCircleStartY = (model.initFooterHeight - bounceMaxOffset) * multiple3
-                                bounceMaxOffset -= 10.0
-                            }
-                        } else {
-                            bottomCircleStartY = model.initFooterHeight * multiple3
-                        }
-                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
-                        onDraw()
-                    }
-                    refresh = !refresh
-                }
-            },
-            style: CatchupStyle.Burst
-        )
-    }
-
-    protected override func aboutToAppear() {
-        model.setInitFooterHeight(250.0)
-        model.setFooterHeight(250.0)
-        model.setRefreshBottomCallback({
-            => draw()
-        })
-        classicsSimple.setBarColor(Color.WHITE).setCircleRadius(110.0).initData()
-        index++
-    }
-
     func build() {
         Flex() {
             if (model.refreshState == 2) { //松开过后的刷新样式
                 Stack(Alignment.Center) {
-                    Path().width(100.percent).height(model.initHeaderHeight).commands(smoothPathCmd).backgroundColor(
-                        Color.GRAY).fill(model.getBackgroundColor()).translate(x: -11, y:-17)
-                    Circle(width: 40, height: 40).fillOpacity(3).stroke(Color.WHITE).strokeWidth(2).fill(Color.WHITE).translate(x: 0 ,y: 3)
-                    Path().strokeWidth(8).fillOpacity(0).stroke(classicsSimple.barColor).commands(
-                        classicsSimple.svgPath).width(80).height(80).zIndex(2).margin(left: 23, right: 18).opacity(1).translate(x: 4 ,y: 9.5)
-                }.width(100.percent).height(100.percent)
+                    Path()
+                        .width(100.percent)
+                        .height(model.initHeaderHeight)
+                        .commands(smoothPathCmd)
+                        .backgroundColor(Color.GRAY)
+                        .fill(model.getBackgroundColor())
+                        .translate(x: -11, y: -17)
+                    Circle(width: 40, height: 40)
+                        .fillOpacity(3)
+                        .stroke(Color.WHITE)
+                        .strokeWidth(2)
+                        .fill(Color.WHITE)
+                        .translate(x: 0, y: 3)
+                    Path()
+                        .strokeWidth(8)
+                        .fillOpacity(0)
+                        .stroke(classicsSimple.barColor)
+                        .commands(classicsSimple.svgPath)
+                        .width(80)
+                        .height(80)
+                        .zIndex(2)
+                        .margin(left: 23, right: 18)
+                        .opacity(1)
+                        .translate(x: 4, y: 9.5)
+                }
+                .width(100.percent)
+                .height(100.percent)
             } else if (model.refreshState == 1) {
                 Stack(Alignment.Center) {
-                    Path().width(100.percent).height(model.initFooterHeight).commands(smoothPathCmd).backgroundColor(
-                        Color.GRAY).fill(model.getBackgroundColor()).translate(x: -11)
-                }.width(100.percent).height(100.percent)
+                    Path()
+                        .width(100.percent)
+                        .height(model.initFooterHeight)
+                        .commands(smoothPathCmd)
+                        .backgroundColor(Color.GRAY)
+                        .fill(model.getBackgroundColor())
+                        .translate(x: -11)
+                }
+                .width(100.percent)
+                .height(100.percent)
             }
-        }.backgroundColor(Color.GRAY).width(100.percent).height(100.percent)
+        }
+        .backgroundColor(Color.GRAY)
+        .width(100.percent)
+        .height(100.percent)
     }
 }
 
@@ -244,7 +280,10 @@ public class BezierCircleBottomModel {
     // 圆弧在 最大/最小 角度保持的时间
     var pausedTimeWithoutGrowing: Int64 = 0
     //上一次绘制的时间
-    var lastTimeAnimated: Int64 = DateTime.now().toUnixTimeStamp().toNanoseconds()
+    var lastTimeAnimated: Int64 = DateTime
+        .now()
+        .toUnixTimeStamp()
+        .toNanoseconds()
     var intervalId: ?Timer = Option<Timer>.None
 
     //初始化
@@ -271,7 +310,10 @@ public class BezierCircleBottomModel {
                 maxAngle = mTargetProgress * 360.0
             }
         }
-        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+        lastTimeAnimated = DateTime
+            .now()
+            .toUnixTimeStamp()
+            .toNanoseconds()
         if (intervalId == Option<Timer>.None) {
             closeTimer()
         }
@@ -375,7 +417,10 @@ public class BezierCircleBottomModel {
 
     // Puts the view on spin mode
     func spin(): Unit {
-        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+        lastTimeAnimated = DateTime
+            .now()
+            .toUnixTimeStamp()
+            .toNanoseconds()
         isSpinning = true
     }
 
@@ -396,7 +441,10 @@ public class BezierCircleBottomModel {
         }
         mTargetProgress = min(tempProgress * 360.0, 360.0)
         this.progress = mTargetProgress
-        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+        lastTimeAnimated = DateTime
+            .now()
+            .toUnixTimeStamp()
+            .toNanoseconds()
     }
 
     func spinning(): Bool {
