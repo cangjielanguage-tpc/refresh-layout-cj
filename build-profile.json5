@@ -21,6 +21,21 @@
       {
         "name": "release"
       }
+    ],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\Shawn\\.ohos\\config\\default_refresh-layout-cj_op8oEruX662LMrDr4CUXKxGd0JHe0gfmDdT3CiijbYs=.cer",
+          "storePassword": "0000001B81F4FFDAB487640247CE43484A45D707FD002D2197C239A32C59185764F46DF38219CC9881850D",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001BEF6ECBB41B3360AC1D81019382F26355F45CF52E98AED33E43D9417E23C9084CA1CD91DDA7150D",
+          "profile": "C:\\Users\\Shawn\\.ohos\\config\\default_refresh-layout-cj_op8oEruX662LMrDr4CUXKxGd0JHe0gfmDdT3CiijbYs=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\Shawn\\.ohos\\config\\default_refresh-layout-cj_op8oEruX662LMrDr4CUXKxGd0JHe0gfmDdT3CiijbYs=.p12"
+        }
+      }
     ]
   },
   "modules": [

@@ -34,15 +34,17 @@ public class BezierCircle {
     var screenWidth: Int32 = getDefaultDisplaySync().width
 
     protected override func aboutToAppear(): Unit {
-        bezierCircleModel.setBarColor(Color.WHITE).setCircleRadius(110.0).initData()
-        model.setInitHeaderHeight(200.0)
+        bezierCircleModel.setBarColor(Color.WHITE)
+            .setCircleRadius(110.0)
+            .initData()
+//        model.setInitHeaderHeight(200.0)
         model.setRefreshHeaderCallback({
             => draw()
         })
-        if (model.initRefreshing) {
-            model.refreshHeaderCallback()
-            model.initRefreshing = false
-        }
+//        if (model.initRefreshing) {
+//            model.refreshHeaderCallback()
+//            model.initRefreshing = false
+//        }
     }
 
     func draw(): Unit {
