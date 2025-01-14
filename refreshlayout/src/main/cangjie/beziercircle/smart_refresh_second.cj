@@ -4,310 +4,345 @@
 package refreshlayout.beziercircle
 
 import ohos.state_macro_manage.*
+import ohos.hilog.*
 
 @Component
 public class SmartRefreshSecond {
     @Link
-    var model: SmartRefreshSecondModel
+    var model: SmartRefreshSecondModel // model数据
     @BuilderParam
-    var header: () -> Unit
+    var header: () -> Unit // 头部布局
     @BuilderParam
-    var mainContent: () -> Unit
+    var mainContent: () -> Unit // 内容布局
     @BuilderParam
-    var footer: () -> Unit
+    var footer: () -> Unit // 尾部布局
     @State
-    var needScroller: Bool = false
+    var headerIsVisibleLoadMore: Bool = false // 头部布局是否显示 - true:显示布局，false：不显示布局
     @State
-    var headerIsVisibleLoadMore: Bool = true
+    var footerIsVisibleLoadMore: Bool = false // 尾部布局是否显示 - true:显示布局，false：不显示布局
     @State
-    var footerIsVisibleLoadMore: Bool = false
-
-    func refreshClose() { //重置Scroller
-        needScroller = true
-        model.refreshState = 0
-    }
+    var isTop: Bool = false // 是否到顶部 - true:到顶部，false：没到顶部
+    @State
+    var isEnd: Bool = false // 是否到底部 - true:到底部，false：没到底部。
+    @State
+    var isHeader: Bool = true // 头部布局贝塞尔曲线绘制 - true:可以绘制，false：不可以绘制
+    @State
+    var isFooter: Bool = true // 尾部布局贝塞尔曲线绘制 - true:可以绘制，false：不可以绘制
+    var fristUp: Float64 = 0.0 // 第一次按下记录的偏移量
+    var fristEnd: Float64 = 0.0 // 第一次到底部的偏移量
 
     protected override func aboutToAppear() {
-        if (model.initRefreshing) { //初始化刷新  头部允许刷新
+        if (model.initRefreshing) {
+            //初始化刷新  头部允许刷新
             scrollerInit()
         }
     }
 
     func scrollerInit(): Unit {
-        headerIsVisibleLoadMore = true
-        model.headerHeight = model.initHeaderHeight
-        model.refreshState = 2
-        model.refreshHeaderCallback() //初始化刷新的回调
-
-        model.refreshTimeOut = Timer.once(model.refreshDuration, {=>
-                headerIsVisibleLoadMore = false
+        headerIsVisibleLoadMore = true // 头部布局显示
+        if (isHeader) {
+            isHeader = false // 不可以绘制
+            model.refreshHeaderCallback() // 调用回调方法
+        }
+        model.headerHeight = model.initHeaderHeight // 头部布局高度设置成默认头部高度
+        model.refreshState = 2 // 刷新状态更新 - 刷新中
+        // 头部布局开始刷新
+        model.topCallback(
+            {
+                =>
+                // 刷新结束回调
                 refreshClose()
-                model.refreshTimeOut.getOrThrow().cancel()
-                model.refreshTimeOut = Option<Timer>.None
-                closeHeaderRefresh() //关闭头部刷新效果
             }
         )
     }
 
-    func testLog(msg:Bool):Bool {
-    	headerIsVisibleLoadMore
-        return msg
+    func isVisible(b: Bool): Visibility {
+        if (b) {
+            Visibility.Visible
+        } else {
+            Visibility.None
+        }
     }
 
     func build() {
         Column() {
             if (model.expand) {
                 Flex(FlexParams(alignItems: ItemAlign.End)) {
-                    Text(model.titleName).width(100.percent).fontColor(Color.WHITE).padding(30).fontSize(55)
-                }.height(model.tempTitleHeight).backgroundColor(model.backgroundColor)
+                    Text(model.titleName)
+                        .width(100.percent)
+                        .fontColor(Color.WHITE)
+                        .padding(30)
+                        .fontSize(55)
+                }
+                .height(model.tempTitleHeight)
+                .backgroundColor(model.backgroundColor)
             }
             Column() {
                 Stack(Alignment.Top) {
                     if (model.fixedContent) {
-
                         Flex() {
                             header()
-                        }.height(model.headerHeight).zIndex(model.zHeaderIndex).backgroundColor(Color.GRAY).visibility(
-                            if (headerIsVisibleLoadMore) {
-                            Visibility.Visible
-                        } else {
-                            Visibility.None
-                        })
-                    }
-                }
-                Scroll(model.scroller) {
-                    Column() {
-                        if (!model.fixedContent) {
-                            Flex() {
-                                header()
-                            }.height(model.headerHeight).backgroundColor(Color.GRAY).visibility(
-                                if (headerIsVisibleLoadMore) {
-                                Visibility.Visible
-                            } else {
-                                Visibility.None
-                            })
                         }
-                        Flex() {
-                            mainContent()
-                        }.zIndex(model.zMainIndex)
-                        Flex(FlexParams(alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center)) {
-                            footer()
-                        }.height(model.footerHeight).zIndex(model.zFooterIndex).backgroundColor(
-                            model.getBackgroundShadowColor()).visibility(
-                            if (footerIsVisibleLoadMore) {
-                            Visibility.Visible
-                        } else {
-                            Visibility.None
-                        })
+                        .height(model.headerHeight)
+                        .zIndex(model.zHeaderIndex)
+                        .backgroundColor(Color.GRAY)
+                        .visibility(isVisible(headerIsVisibleLoadMore))
                     }
-                }.scrollable(ScrollDirection.Vertical).scrollBar(BarState.Off).onScrollEdge(
-                    {edge => match (edge) {
-                        case Edge.Top =>
-                            model.refreshHeaderCallbackState = true
-                            model.refreshBottomCallbackState = false
-                            model.scrollLocation = 0
-                        case Edge.Bottom =>
-                            if (model.dragArriveBottomEdgeState) {
-                                model.dragArriveBottomEdgeState = false
-                                model.refreshBottomCallbackState = true
-                                model.refreshHeaderCallbackState = false
-                                model.firstArriveBottomEdgeOffsetY = model.scroller.currentOffset().yOffset
+                    Scroll(model.scroller) {
+                        Column() {
+                            if (!model.fixedContent) {
+                                Flex() {
+                                    header()
+                                }
+                                .height(model.headerHeight)
+                                .backgroundColor(Color.GRAY)
+                                .visibility(isVisible(headerIsVisibleLoadMore))
                             }
-                            this.model.scrollLocation = 2
-                        case _ => ()
-                    }
-                }).onScroll(
-                    {
-                        offset =>
-                        if (model.fixedContent != model.oldFixedContent) { //内容固定
-                            needScroller = true
-                            model.oldFixedContent = model.fixedContent
+                            Flex() {
+                                mainContent()
+                            }
+                            Flex(FlexParams(alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center)) {
+                                footer()
+                            }
+                            .height(model.footerHeight)
+                            .backgroundColor(model.getBackgroundShadowColor())
+                            .visibility(isVisible(footerIsVisibleLoadMore))
                         }
-                        model.latestYOffset = model.scroller.currentOffset().yOffset
                     }
-                ).onTouch({event => touchEventFunction(event)})
+                    .scrollable(ScrollDirection.Vertical)
+                    .scrollBar(BarState.Off)
+//                    .onScrollEdge(
+//                        {
+//                            edge => match (edge) {
+//                                case Edge.Top => isTop = true // 到顶部了
+//                                case Edge.Bottom => isEnd = true // 到底部了
+//                                case _ => ()
+//                            }
+//                        })
+                    .onTouch({event => touchEventFunction(event)})
+                }
             }.width(100.percent)
         }
     }
 
-    func scrollerEventFunction(): Unit {
-        if (model.scrollLocation == 0 && needScroller) {
-            needScroller = false
-            model.scrollerEndYOffset = 0.0
-        } else if (model.scrollLocation == 0 && needScroller) {
-            needScroller = false
-            model.scrollerEndYOffset = model.firstArriveBottomEdgeOffsetY
-            model.scrollerEndState = true
-            if (model.refreshState == 1 || model.refreshState == 2) {
-                model.scroller.scrollEdge(Edge.Bottom)
-            } else {
-                model.scroller.scrollTo(xOffset: 0.0, yOffset: model.firstArriveBottomEdgeOffsetY)
-            }
-        }
+    /**
+     * 刷新结束，重置数据状态
+     */
+    func refreshClose() {
+        model.refreshState = 0 // 刷新状态更新 - 初始状态未刷新
+        model.headerHeight = 0.0 // 头部实际高度置为0
+        headerIsVisibleLoadMore = false // 头部布局隐藏
+        isHeader = true // 头部布局贝塞尔曲线可以绘制
+        model.footerHeight = 0.0 // 尾部实际高度置为0
+        footerIsVisibleLoadMore = false // 尾部布局隐藏
+        isFooter = true // 尾部布局贝塞尔曲线可以绘制
     }
 
-    //滚动结束，关闭刷新
-    func closeHeaderRefresh(): Unit {
-        model.initRefreshing = false
-        model.headerHeight = 0.0
-        model.refreshHeaderCallbackState = true
-        model.refreshBottomCallbackState = false
-        model.headerRefreshId.getOrThrow().cancel()
-        model.headerRefreshId = Option<Timer>.None
-    }
-
-    func closeFooterRefresh(): Unit {
-        model.initRefreshing = false
-        model.refreshHeaderCallbackState = false
-        model.refreshBottomCallbackState = true
-        model.headerRefreshId?.cancel()
-        model.headerRefreshId = Option<Timer>.None
-    }
-
-    // touch事件
+    /**
+     * touch事件
+     */
     func touchEventFunction(event: TouchEvent): Unit {
         match (event.eventType) {
-            case TouchType.Down => // 手指按下
-                model.headerHeight = 1.0
-                model.initScrollerYOffset = model.scroller.currentOffset().yOffset
-                model.scrollToEdgeStatus = true
-                // 记录按下的y坐标
-                model.downY = event.touches[0].y
-            case TouchType.Move => // 手指移动
-                model.currentMouseX = event.touches[0].screenX
-                model.downYOffset = event.touches[0].y - model.downY
-                //记录拖拽方向
-                this.model.dragDirection = if (this.model.downYOffset > 0.0) {
-                    true
+            case TouchType.Down =>
+                // 手指按下
+                model.downY = event.touches[0].y // 记录当前按下的y轴坐标 - 触摸点相对于被触摸元素上边沿的Y坐标。
+                fristUp = event.touches[0].y // 记录第一次按下的y轴坐标 - 触摸点相对于被触摸元素上边沿的Y坐标。
+                fristEnd = 0.0
+            case TouchType.Move =>
+                // 手指移动
+                // 上边界
+                if (model.scroller.currentOffset().yOffset == 0.0) {
+                    isTop = true
                 } else {
-                    false
+                    isTop = false
                 }
-                if (this.model.dragDirection) {
-                    if (this.model.refreshHeaderCallbackState && this.model.headerRefreshId == Option<Timer>.None) {
-                        this.model.refreshHeaderCallbackState = false
-                        this.model.refreshHeaderCallback()
-                    }
-                    dragDownDirection_Move(event)
-                } else { // 尾部刷新
-                    if (this.model.firstArriveBottomEdgeOffsetY == 0.0 || this.model.scrollLocation != 2) { //第一次进入，高度为默认高度0
-                        this.headerIsVisibleLoadMore = false
-                        this.footerIsVisibleLoadMore = false
-                    } else {
-                        if (abs(this.model.downYOffset) > (this.model.firstArriveBottomEdgeOffsetY - this.model.
-                            initScrollerYOffset)) {
-                            this.headerIsVisibleLoadMore = false
-                            this.footerIsVisibleLoadMore = true
-                        }
-                    }
-                    if (this.model.refreshBottomCallbackState) {
-                        this.model.refreshBottomCallbackState = false
-                        this.model.refreshBottomCallback()
-                    }
-                    this.dragUpDirection_Move(event)
-                }
-            case TouchType.Up => // 手指抬起
-                model.downYOffset = event.touches[0].y - model.downY
-                if (model.downYOffset > 0.0) {
-                    dragDownDirection_UP(model.downYOffset)
-                } else if (model.downYOffset < 0.0) {
-                    dragUpDirection_UP(abs(model.downYOffset))
-                }
-            case TouchType.Cancel => return
-            case TouchType.Unknown => return
+                // 下边界
+                isEnd = model.scroller.isAtEnd()
+                Hilog.info(0x0000, "BezierCircle 2", "--------model.headerHeight = ${model.headerHeight},yOffset:${model.scroller.currentOffset().yOffset},y:${event.touches[0].y},fristEnd:${fristEnd},fristUp:${fristUp}")
+                touchTypeMove(event)
+            case TouchType.Up =>
+                // 手指抬起
+                touchTypeUp(event)
+            case TouchType.Cancel => ()
+            case TouchType.Unknown => ()
         }
     }
 
+    /**
+     * 手指移动
+     */
+    func touchTypeMove(event: TouchEvent) {
+        if (model.refreshState == 2) {
+            // 正在刷新，直接返回不做任何操作
+            return
+        }
+        let y = event.touches[0].y // 记录移动之后的y轴坐标 - 触摸点相对于被触摸元素上边沿的Y坐标。
+        model.downYOffset = event.touches[0].y - model.downY // 滑动距离
+        // 记录滑动方向
+        model.dragDirection = if (model.downYOffset > 0.0) {
+            // 下拉
+            true
+        } else {
+            // 上拉
+            false
+        }
+        if (model.dragDirection) {
+            dragDownDirection_Move(event) // 上拉
+        } else {
+            dragUpDirection_Move(event) // 下拉
+        }
+    }
+
+    /**
+     * 手指抬起
+     */
+    func touchTypeUp(event: TouchEvent) {
+        if (model.dragDirection) {
+            dragDownDirection_UP()
+        } else {
+            dragUpDirection_UP()
+        }
+    }
+
+    /**
+     * 下拉移动
+     */
     func dragDownDirection_Move(event: TouchEvent): Unit {
         match (model.refreshState) {
-            case 0 => model.refreshState = 1
-            case 1 =>
-                let dragOffsetY = abs(event.touches[0].y - model.downY)
-                if (dragOffsetY <= model.initHeaderHeight) {
-                    model.headerHeight = dragOffsetY
-                } else if (dragOffsetY > model.initHeaderHeight) { //下拉超过默认值
-                    //下拉超出初始范围
-                    model.headerHeight = model.initHeaderHeight + (pow(
-                        event.touches[0].y - model.downY - model.initHeaderHeight, 0.8))
-                }
+            case 0 =>
+                // 初始值
                 model.refreshState = 1
-                if (model.downYOffset > model.initScrollerYOffset) {
-                    headerIsVisibleLoadMore = true
-                    footerIsVisibleLoadMore = false
+            case 1 =>
+                // 正在拉动，未松手
+                if (!isTop) {
+                    // 没有到顶部
+                    model.downY = event.touches[0].y // 刷新当前按下的y轴坐标 - 触摸点相对于被触摸元素上边沿的Y坐标。
+                } else {
+                    // 到顶部
+                    fristEnd = 0.0
+                    headerIsVisibleLoadMore = true // 头部布局是否显示 - true:显示布局，false：不显示布局
+                    footerIsVisibleLoadMore = false // 尾部布局是否显示 - true:显示布局，false：不显示布局
+                    model.footerHeight = 0.0
+                    let dragOffsetY = abs(event.touches[0].y - model.downY) // 到顶部之后开始手指移动偏移量
+                    if (dragOffsetY <= model.initHeaderHeight) {
+                        // 实时刷新顶部布局高度
+                        model.headerHeight = dragOffsetY
+                    } else if (dragOffsetY > model.initHeaderHeight) {
+                        // 下拉超出初始范围
+                        model.headerHeight = model.initHeaderHeight
+                    }
+                    if (isHeader) {
+                        isHeader = false // 不可以绘制
+                        model.refreshHeaderCallback() // 调用回调方法
+                    }
                 }
-            case 2 => if ((event.touches[0].y - model.downY) > 0.0) { //刷新状态下拉
-                model.headerHeight = model.initHeaderHeight + (pow(event.touches[0].y - model.downY, 0.8))
-            }
             case _ => return
         }
     }
 
-    func dragDownDirection_UP(downYOffsetParam: Float64): Unit {
-        if (this.model.refreshState != 0) {
-            if (this.model.refreshState == 1) {
-                if (this.model.headerHeight < this.model.initHeaderHeight) { //未下滑到指定位置则不刷新(头部高度小于默认高度)
-                    this.headerIsVisibleLoadMore = false //小于头部固定高度时，则隐藏头部
-                    this.closeHeaderRefresh()
-                    this.refreshClose()
-                } else {
-                    this.model.headerHeight = this.model.initHeaderHeight //重置头部高度
-                    this.model.scroller.scrollEdge(Edge.Start) //刷新，滑动至头部
-                    this.model.scrollerEndYOffset = 0.0
-                    this.model.scrollerEndState = true
-                    this.model.refreshState = 2 //更改为刷新态
-
-                    if (this.model.refreshTimeOut == Option<Timer>.None) {
-                        model.refreshTimeOut = Timer.once(model.refreshDuration) {=>
-                            this.headerIsVisibleLoadMore = false
-                            this.refreshClose()
-                            this.closeHeaderRefresh() //关闭头部刷新效果
-                            this.model.refreshTimeOut = Option<Timer>.None
-                        }
+    /**
+     * 下拉释放
+     */
+    func dragDownDirection_UP(): Unit {
+        if (model.refreshState == 1) {
+            if (model.headerHeight < model.initHeaderHeight) {
+                // 未下滑到指定位置则不刷新(头部高度小于默认高度)
+                refreshClose()
+            } else {
+                model.headerHeight = model.initHeaderHeight // 重置头部高度
+                model.refreshState = 2 // 更改为刷新态
+                headerIsVisibleLoadMore = true // 头部布局是否显示 - true:显示布局，false：不显示布局
+                footerIsVisibleLoadMore = false // 尾部布局是否显示 - true:显示布局，false：不显示布局
+                // 头部布局开始刷新
+                model.topCallback(
+                    {
+                        =>
+                        // 刷新结束回调
+                        refreshClose()
                     }
-                }
-            } else if (this.model.refreshState == 2) {
-                this.model.headerHeight = this.model.initHeaderHeight //重置头部高度
+                )
             }
         }
     }
 
+// 20.615385
+// 19.384615
+// 01.230769
+    /**
+     * 上拉移动
+     */
     func dragUpDirection_Move(event: TouchEvent): Unit {
-        let dragOffsetY = abs(event.touches[0].y - this.model.downY)
-        if (this.model.footerHeight < this.model.initFooterHeight && this.model.refreshState != 2) {
-            this.model.footerHeight = dragOffsetY
-        } else {
-            if (this.model.refreshState != 2 && (this.model.downY - event.touches[0].y) > 0.0 && dragOffsetY > this.
-                model.initFooterHeight) { //非刷新状态上拉
-                this.model.footerHeight = this.model.initFooterHeight + (pow(dragOffsetY - this.model.initFooterHeight,
-                    0.8))
-                this.model.refreshState = 1
-            }
-            if (this.model.refreshState == 2 && dragOffsetY > 0.0) { //刷新状态下拉
-                this.model.footerHeight = this.model.initFooterHeight + (pow(dragOffsetY, 0.8))
-            }
+        match (model.refreshState) {
+            case 0 =>
+                // 初始值
+                model.refreshState = 1
+            case 1 =>
+                if (isEnd) {
+                    model.headerHeight = 0.0
+                    headerIsVisibleLoadMore = false // 头部布局是否显示 - true:显示布局，false：不显示布局
+                    footerIsVisibleLoadMore = true // 尾部布局是否显示 - true:显示布局，false：不显示布局
+                    fristEnd = model.scroller.currentOffset().yOffset
+                    // 刷新坐标
+                    if (isFooter) {
+                        model.downY = event.touches[0].y // 刷新当前按下的y轴坐标 - 触摸点相对于被触摸元素上边沿的Y坐标。
+                    }
+                    // 到达底部临界值
+                    let dragOffsetY = abs(event.touches[0].y - model.downY) // 上拉高度
+                    if (dragOffsetY <= model.initFooterHeight) {
+                        // 实时刷新底部布局高度
+                        model.footerHeight = dragOffsetY
+                    } else if (dragOffsetY > model.initFooterHeight) {
+                        // 上拉超出初始范围
+                        model.footerHeight = model.initFooterHeight
+                    }
+                    if (isFooter) {
+                        isFooter = false // 不可以绘制
+                        model.refreshBottomCallback() // 调用回调方法
+                    }
+                } else {
+                    if (isFooter) {
+                        // 没有到达过底部
+                        model.downY = event.touches[0].y // 刷新当前按下的y轴坐标 - 触摸点相对于被触摸元素上边沿的Y坐标。
+                    } else if (fristEnd <= model.scroller.currentOffset().yOffset) {
+                        // 到达底部并且一直在底部
+                        let dragOffsetY = abs(event.touches[0].y - model.downY) // 下拉高度
+                        if (dragOffsetY <= model.initFooterHeight) {
+                            // 实时刷新底部布局高度
+                            model.footerHeight = dragOffsetY
+                        } else if (dragOffsetY > model.initFooterHeight) {
+                            // 上拉超出初始范围
+                            model.footerHeight = model.initFooterHeight
+                        }
+                    }else{
+                        // 到达底部不在底部
+                        model.downY = event.touches[0].y // 刷新当前按下的y轴坐标 - 触摸点相对于被触摸元素上边沿的Y坐标。
+                    }
+                }
+            case _ => return
         }
     }
 
-    func dragUpDirection_UP(downYOffsetParam: Float64): Unit {
-        if (this.model.refreshState != 0) {
-            if (this.model.refreshState == 1) {
-                if (downYOffsetParam <= this.model.initFooterHeight / 2.0) { //未下滑到指定位置则不刷新
-                    this.footerIsVisibleLoadMore = false //小于尾部固定高度时，则隐藏尾部
-                    this.refreshClose()
-                    this.closeFooterRefresh()
-                } else {
-                    this.model.footerHeight = this.model.initFooterHeight //重置尾部高度
-                    this.model.refreshState = 2 //更改为刷新态
-                    if (this.model.refreshTimeOut == Option<Timer>.None) {
-                        model.refreshTimeOut = Timer.once(model.refreshDuration) {=>
-                            this.footerIsVisibleLoadMore = false
-                            this.refreshClose()
-                            this.closeFooterRefresh()
-                            this.model.refreshTimeOut = Option<Timer>.None
-                        }
+    /**
+     * 上拉释放
+     */
+    func dragUpDirection_UP(): Unit {
+        if (model.refreshState == 1) {
+            if (model.footerHeight < model.initFooterHeight) {
+                // 未下滑到指定位置则不刷新
+                refreshClose()
+            } else {
+                model.footerHeight = model.initFooterHeight // 重置尾部高度
+                model.refreshState = 2 // 更改为刷新态
+                headerIsVisibleLoadMore = false // 头部布局是否显示 - true:显示布局，false：不显示布局
+                footerIsVisibleLoadMore = true // 尾部布局是否显示 - true:显示布局，false：不显示布局
+                // 尾部布局开始刷新
+                model.bottomCallback(
+                    {
+                        =>
+                        // 刷新结束回调
+                        refreshClose()
                     }
-                }
-            } else if (this.model.refreshState == 2) {
-                this.model.footerHeight = this.model.initFooterHeight //重置尾部高度
+                )
             }
         }
     }
@@ -339,7 +374,7 @@ public class SmartRefreshSecondModel {
     var initRefreshing: Bool = true
     @Publish
     var latestYOffset: Float64 = 0.0
-
+    @Publish
     public var refreshState: Int64 = 0 //刷新状态 | 0 NONE | 1 TOREFRESH | 2 REFRESHING | 3 REFRESHFINISH
     @Publish
     var zHeaderIndex: Int32 = 2 //首部zIndex
@@ -414,6 +449,23 @@ public class SmartRefreshSecondModel {
     var scrollerEndYOffset: Float64 = 0.0 //和scrollerEndState结合使用
     @Publish
     var scrollerEndState: Bool = false //和scrollerEndYOffset结合使用
+
+    var topCallback: (() -> Unit) -> Unit = {
+        callback: () -> Unit => ()
+    }
+    var bottomCallback: (() -> Unit) -> Unit = {
+        callback: () -> Unit => ()
+    }
+
+    public func setTopCallback(topCallback: (() -> Unit) -> Unit) : SmartRefreshSecondModel{
+        this.topCallback = topCallback
+        return this
+    }
+
+    public func setBottomCallback(bottomCallback: (() -> Unit) -> Unit) : SmartRefreshSecondModel{
+        this.bottomCallback = bottomCallback
+        return this
+    }
 
     func setExpand(expand: Bool) {
         this.expand = expand
@@ -536,7 +588,7 @@ public class SmartRefreshSecondModel {
 
     public func setRefreshDuration(duration: Duration): SmartRefreshSecondModel {
         if (duration <= (0 * Duration.millisecond)) {
-        	this.refreshDuration = 1 * Duration.millisecond
+            this.refreshDuration = 1 * Duration.millisecond
         } else {
             this.refreshDuration = duration
         }
