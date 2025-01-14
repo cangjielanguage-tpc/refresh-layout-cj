@@ -35,6 +35,11 @@ class BattleCitySample {
 
     protected override func aboutToAppear() {
         model.setBackgroundColor(Color.BLACK)
+        model.setTopCallback({
+            callback => Timer.once(3000 * Duration.millisecond) {
+                callback()
+            }
+        })
         alignItems = ItemAlign.Auto
     }
 
@@ -48,13 +53,13 @@ class BattleCitySample {
     func testMain() {
         Flex(
             FlexParams(direction: FlexDirection.Column, justifyContent: this.justifyContent, alignItems: this.alignItems,
-            alignContent: this.alignContent)) {
+                alignContent: this.alignContent)) {
             ForEach(
                 this.arr,
                 itemGeneratorFunc: {
                     item: BattleCityThemeParam, idx: Int64 => Flex(
                         FlexParams(direction: FlexDirection.Column, justifyContent: this.justifyContent,
-                        alignItems: this.alignItems, alignContent: this.alignContent)) {
+                            alignItems: this.alignItems, alignContent: this.alignContent)) {
                         Text(item.name).fontSize(30).fontColor(0x282828).padding(left: 10, top: 10)
 
                         Text("更改为${item.name}颜色").fontSize(25).fontColor(0x8c8c8c).padding(left: 10, top: 5)
