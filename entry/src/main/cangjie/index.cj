@@ -23,7 +23,7 @@ class Index {
         '红色主题',
         '绿色主题',
         '蓝色主题',
-        '蓝色主题'
+        '黑色主题'
     ]
 
     var arrColor: Array<Color> = [
@@ -33,7 +33,7 @@ class Index {
         Color.RED,
         Color.GREEN,
         Color.BLUE,
-        Color.BLUE
+        Color.BLACK
     ]
 
     func pickColor(selectColorParam: String): Unit {
@@ -42,8 +42,12 @@ class Index {
         model.setBackgroundShadowColor(Color.WHITE)
         if (selectColor == arr[0].trimRight(" ")) {
             model.setFixedContent(true)
+            model.setBackgroundShadowColor(Color.WHITE)
+            model.setBackgroundColor(Color.GRAY)
         } else if (selectColor == arr[1].trimRight(" ")) {
             model.setFixedContent(false)
+            model.setBackgroundShadowColor(Color.WHITE)
+            model.setBackgroundColor(Color.GRAY)
         } else if (selectColor == arr[2].trimRight(" ")) {
             model.setBackgroundShadowColor(Color.WHITE)
             model.setBackgroundColor(Color(0xFFA500))
@@ -58,7 +62,7 @@ class Index {
             model.setBackgroundColor(Color.BLUE)
         } else {
             model.setBackgroundShadowColor(Color.WHITE)
-            model.setBackgroundColor(Color.BLUE)
+            model.setBackgroundColor(Color.BLACK)
         }
     }
 
@@ -135,6 +139,15 @@ class Index {
                 callback()
             }
         })
+        model.setBackgroundShadowColor(Color.WHITE)
+        model.setBackgroundColor(Color.RED)
+        model.setExpand(true)
+        model.setTitleName("标题")
+        model.setTitleHeight(45.0)
+        model.setTitleBackgroundColor(Color.RED)
+        model.setTitleTextColor(Color.WHITE)
+        model.setTitleTextSize(16.0)
         return model
     }
 }
+

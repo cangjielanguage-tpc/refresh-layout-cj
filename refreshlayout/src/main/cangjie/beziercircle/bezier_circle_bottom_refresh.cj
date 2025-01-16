@@ -40,26 +40,27 @@ public class BezierCircleBottom {
             Duration.Zero,
             50 * Duration.millisecond,
             {
-                => spawn (Main) {
-                    let topHeight = model.initFooterHeight * multiple3
+                =>
+                    spawn (Main) {
+//                    let topHeight = model.initFooterHeight * multiple3
                     if (1 == model.refreshState) {
-                        bounceCount = 0
-                        let bottomCircleStartY = model.footerHeight * multiple3
-                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
+//                        bounceCount = 0
+//                        let bottomCircleStartY = model.footerHeight * multiple3
+//                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
                     } else if (2 == model.refreshState) {
-                        var bottomCircleStartY = 0.0
-                        if (bounceCount < 20) { // 1000/30 约等于66
-                            bounceCount += 1
-                            if (bounceMaxOffset <= 0.0) {
-                                bounceMaxOffset = 100.0 - Float64(bounceCount) * 5.0 // 第二次在50位置开始
-                            }
-                            bottomCircleStartY = (model.initFooterHeight - bounceMaxOffset) * multiple3
-                            bounceMaxOffset -= 10.0
-                        } else {
-                            bottomCircleStartY = model.initFooterHeight * multiple3
-                        }
-                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
-                        onDraw()
+//                        var bottomCircleStartY = 0.0
+//                        if (bounceCount < 20) { // 1000/30 约等于66
+//                            bounceCount += 1
+//                            if (bounceMaxOffset <= 0.0) {
+//                                bounceMaxOffset = 100.0 - Float64(bounceCount) * 5.0 // 第二次在50位置开始
+//                            }
+//                            bottomCircleStartY = (model.initFooterHeight - bounceMaxOffset) * multiple3
+//                            bounceMaxOffset -= 10.0
+//                        } else {
+//                            bottomCircleStartY = model.initFooterHeight * multiple3
+//                        }
+//                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
+//                        onDraw()
                     } else {
                         model.headerRefreshId?.cancel()
                         model.headerRefreshId = Option<Timer>.None
@@ -153,49 +154,57 @@ public class BezierCircleBottom {
     func build() {
         Flex() {
             if (model.refreshState == 2) { //松开过后的刷新样式
-                Stack(Alignment.Center) {
-                    Path()
-                        .width(100.percent)
-                        .height(model.initHeaderHeight)
-                        .commands(smoothPathCmd)
-                        .backgroundColor(Color.GRAY)
-                        .fill(model.getBackgroundColor())
-                        .translate(x: -11, y: -17)
-                    Circle(width: 40, height: 40)
-                        .fillOpacity(3)
-                        .stroke(Color.WHITE)
-                        .strokeWidth(2.0)
-                        .fill(Color.WHITE)
-                        .translate(x: 0, y: 3)
-                    Path()
-                        .strokeWidth(8.0)
-                        .fillOpacity(0)
-                        .stroke(classicsSimple.barColor)
-                        .commands(classicsSimple.svgPath)
-                        .width(80)
-                        .height(80)
-                        .zIndex(2)
-                        .margin(left: 23, right: 18)
-                        .opacity(1)
-                        .translate(x: 4.0, y: 9.5)
-                }
-                .width(100.percent)
-                .height(100.percent)
+                Text("22222222222")
+                    .width(100.percent)
+                    .height(100.percent)
+                    .textAlign(TextAlign.Center)
+//                Stack(Alignment.Center) {
+//                    Path()
+//                        .width(100.percent)
+//                        .height(model.headerHeight)
+//                        .commands(smoothPathCmd)
+//                        .backgroundColor(Color.GRAY)
+//                        .fill(model.getBackgroundColor())
+//                        .translate(x: -11, y: -17)
+//                    Circle(width: 40, height: 40)
+//                        .fillOpacity(3)
+//                        .stroke(Color.WHITE)
+//                        .strokeWidth(2.0)
+//                        .fill(Color.WHITE)
+//                        .translate(x: 0, y: 3)
+//                    Path()
+//                        .strokeWidth(8.0)
+//                        .fillOpacity(0)
+//                        .stroke(classicsSimple.barColor)
+//                        .commands(classicsSimple.svgPath)
+//                        .width(80)
+//                        .height(80)
+//                        .zIndex(2)
+//                        .margin(left: 23, right: 18)
+//                        .opacity(1)
+//                        .translate(x: 4.0, y: 9.5)
+//                }
+//                .width(100.percent)
+//                .height(100.percent)
             } else if (model.refreshState == 1) {
-                Stack(Alignment.Center) {
-                    Path()
-                        .width(100.percent)
-                        .height(model.initFooterHeight)
-                        .commands(smoothPathCmd)
-                        .backgroundColor(Color.GRAY)
-                        .fill(model.getBackgroundColor())
-                        .translate(x: -11)
-                }
-                .width(100.percent)
-                .height(100.percent)
+                Text("11111111111")
+                    .width(100.percent)
+                    .height(100.percent)
+                    .textAlign(TextAlign.Center)
+//                Stack(Alignment.Center) {
+//                    Path()
+//                        .width(100.percent)
+//                        .height(model.headerHeight)
+//                        .commands(smoothPathCmd)
+//                        .backgroundColor(Color.GRAY)
+//                        .fill(model.getBackgroundColor())
+//                        .translate(x: -11)
+//                }
+////                .width(100.percent)
+////                .height(100.percent)
             }
         }
-        .backgroundColor(Color.GRAY)
+        .backgroundColor(model.getBackgroundColor())
         .width(100.percent)
         .height(100.percent)
     }
