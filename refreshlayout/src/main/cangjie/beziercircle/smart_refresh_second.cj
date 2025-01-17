@@ -147,6 +147,7 @@ public class SmartRefreshSecond {
                         .height(model.headerHeight)
                         .backgroundColor(model.getBackgroundColor())
                         .visibility(isVisible(headerIsVisibleLoadMore))
+                        .zIndex(10)
                         .key("header_view1")
                     }
                     Scroll(model.scroller) {
@@ -179,6 +180,16 @@ public class SmartRefreshSecond {
                     }
                     .scrollable(ScrollDirection.Vertical)
                     .scrollBar(BarState.Off)
+                    .zIndex(5)
+                    .onWillScroll({
+                        xOffset,yOffset,scrollState,scrollSource =>
+                            var y = yOffset
+                            Hilog.error(0x0000, "BezierCircle", "-----------------model.fixedContent:${model.fixedContent},model.headerHeight:${model.headerHeight},yOffset:$${yOffset}")
+                            if(model.fixedContent && model.headerHeight>0.0 && yOffset > 0.0 && model.refreshState == 1){
+                                y = 0.0
+                            }
+                            return OffsetResult(xOffset,y)
+                    })
                     .onTouch({event => touchEventFunction(event)})
                 }
             }
