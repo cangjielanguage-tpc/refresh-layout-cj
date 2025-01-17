@@ -182,7 +182,8 @@ public class SmartRefreshForGame {
                             }
                         }
                     )
-            }.margin(top: this.marginTop)
+            }
+            .margin(top: this.marginTop)
         }.width(100.percent).height(100.percent)
     }
 }

@@ -26,16 +26,6 @@ class Index {
         '黑色主题'
     ]
 
-    var arrColor: Array<Color> = [
-        Color.GRAY,
-        Color.GRAY,
-        Color(0xFFA500),
-        Color.RED,
-        Color.GREEN,
-        Color.BLUE,
-        Color.BLACK
-    ]
-
     func pickColor(selectColorParam: String): Unit {
         let selectColor = selectColorParam.trimRight(" ")
         PromptAction.showToast(message: selectColor)
@@ -75,7 +65,7 @@ class Index {
     func card(item: String) {
         Row() {
             Button(item)
-                .fontSize(30)
+                .fontSize(20)
                 .width(100.percent)
                 .height(100.percent)
                 .backgroundColor(0xCCCCCC)
@@ -116,6 +106,11 @@ class Index {
 
     func build() {
         Column() {
+            Text("标题")
+                .width(100.percent)
+                .align(Alignment.Center)
+                .height(50)
+                .textAlign(TextAlign.Center)
             SmartRefreshSecond(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
         }
         .backgroundColor(0xdddddd)
@@ -141,7 +136,7 @@ class Index {
         })
         model.setBackgroundShadowColor(Color.WHITE)
         model.setBackgroundColor(Color.RED)
-        model.setExpand(true)
+        model.setExpand(false)
         model.setTitleName("标题")
         model.setTitleHeight(45.0)
         model.setTitleBackgroundColor(Color.RED)

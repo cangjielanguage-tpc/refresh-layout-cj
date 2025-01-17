@@ -186,8 +186,8 @@ public class SmartRefreshSecond {
      * 手指移动
      */
     func touchTypeMove(event: TouchEvent) {
-        if (model.refreshState == 2) {
-            // 正在刷新，直接返回不做任何操作
+        if (model.refreshState == 2 || model.refreshState == 3) {
+            // 正在刷新或者刷新结束动画中，直接返回不做任何操作
             fristY = event.touches[0].y // 每次滑动前移动偏移量
             topDownY = event.touches[0].y // 需要一直刷新的顶部偏移量，到顶部时不刷新
             endDownY = event.touches[0].y // 需要一直刷新的底部偏移量，到底部时不刷新
@@ -248,7 +248,7 @@ public class SmartRefreshSecond {
                     // 顶部布局高度小于等于0，并且在顶部 - 顶部布局刚出边界
                     topDownY = secondY
                     headerIsVisibleLoadMore = true // 显示顶部布局
-                    model.headerHeight = 0.1
+                    model.headerHeight = 0.1 // 增加0.1顶部布局高度
                 }else if(heightHeader <= 0.0 && !secondIsTop){
                     // 顶部布局高度小于等于0，并且不在顶部 - 顶部布局未出现并且持续下拉
                     topDownY = secondY
@@ -287,7 +287,7 @@ public class SmartRefreshSecond {
                     // 底部布局高度小于等于0，并且在底部 - 底部布局刚出边界
                     endDownY = secondY
                     footerIsVisibleLoadMore = true // 显示底部布局
-                    model.footerHeight = 0.1
+                    model.footerHeight = 0.1 // 增加0.1底部布局高度
                 }else if(heightFooter <= 0.0 && !secondIsEnd){
                     // 底部布局高度小于等于0，并且不在底部 - 底部布局未出现并且持续上拉
                     endDownY = secondY
