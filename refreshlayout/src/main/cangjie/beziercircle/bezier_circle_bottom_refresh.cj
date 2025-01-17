@@ -8,21 +8,23 @@ import ohos.state_macro_manage.*
 @Component
 public class BezierCircleBottom {
     @Link
-    var model: SmartRefreshSecondModel
+    var model: SmartRefreshSecondModel // model数据
 
     @State
-    var classicsSimple: BezierCircleBottomModel = BezierCircleBottomModel()
+    var classicsSimple: BezierCircleBottomModel = BezierCircleBottomModel() // 底部model数据
 
     @State
-    var smoothPathCmd: String = ''
+    var smoothPathCmd: String = '' // path路径
 
     var bounceCount: Int64 = 0
 
     var bounceMaxOffset: Float64 = 100.0
 
-    var multiple3: Float64 = 3.0
+    var multiple3: Float64 = 3.0 // 获取当前手机的px/vp的比值
 
-    var screenWidth: Int32 = getDefaultDisplaySync().width
+    var screenWidth: Int32 = getDefaultDisplaySync().width // 屏幕宽度
+
+    public var footerRefreshId: ?Timer = Option<Timer>.None // 定时器对象
 
     protected override func aboutToAppear(): Unit {
         multiple3 = pxTovpRes()
@@ -36,7 +38,7 @@ public class BezierCircleBottom {
     }
 
     func draw(): Unit {
-        model.headerRefreshId = Timer.repeat(
+        footerRefreshId = Timer.repeat(
             Duration.Zero,
             50 * Duration.millisecond,
             {
@@ -62,8 +64,8 @@ public class BezierCircleBottom {
 //                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
 //                        onDraw()
                     } else {
-                        model.headerRefreshId?.cancel()
-                        model.headerRefreshId = Option<Timer>.None
+                        footerRefreshId?.cancel()
+                        footerRefreshId = Option<Timer>.None
                     }
                 }
             },
@@ -204,7 +206,7 @@ public class BezierCircleBottom {
 ////                .height(100.percent)
             }
         }
-        .backgroundColor(model.getBackgroundColor())
+        .backgroundColor(model.backgroundColor)
         .width(100.percent)
         .height(100.percent)
     }

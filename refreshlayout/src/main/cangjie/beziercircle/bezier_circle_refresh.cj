@@ -8,21 +8,23 @@ import ohos.state_macro_manage.*
 @Component
 public class BezierCircle {
     @Link
-    var model: SmartRefreshSecondModel
+    var model: SmartRefreshSecondModel // model数据
 
     @State
-    var bezierCircleModel: BezierCircleModel = BezierCircleModel()
+    var bezierCircleModel: BezierCircleModel = BezierCircleModel() // 底部model数据
 
     @State
-    var smoothPathCmd: String = ""
+    var smoothPathCmd: String = "" // path路径
 
     var bounceCount: Int64 = 0
 
     var bounceMaxOffset: Int64 = 100
 
-    var multiple3: Float64 = 3.0
+    var multiple3: Float64 = 3.0 // 获取当前手机的px/vp的比值
 
-    var screenWidth: Int32 = getDefaultDisplaySync().width
+    var screenWidth: Int32 = getDefaultDisplaySync().width // 屏幕宽度
+
+    var headerRefreshId: ?Timer = Option<Timer>.None // 定时器对象
 
     protected override func aboutToAppear(): Unit {
         multiple3 = pxTovpRes()
@@ -36,7 +38,7 @@ public class BezierCircle {
     }
 
     func draw(): Unit {
-        model.headerRefreshId = Timer.repeat(
+        headerRefreshId = Timer.repeat(
             0 * Duration.millisecond,
             50 * Duration.millisecond,
             {
@@ -65,8 +67,8 @@ public class BezierCircle {
 //                        }
 //                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
                     } else {
-                        model.headerRefreshId?.cancel()
-                        model.headerRefreshId = Option<Timer>.None
+                        headerRefreshId?.cancel()
+                        headerRefreshId = Option<Timer>.None
                     }
 //                    onDraw()
                 }
@@ -208,7 +210,7 @@ public class BezierCircle {
 //                }
             }
         }
-        .backgroundColor(model.getBackgroundColor())
+        .backgroundColor(model.backgroundColor)
         .width(100.percent)
         .height(100.percent)
     }

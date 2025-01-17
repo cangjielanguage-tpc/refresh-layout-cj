@@ -36,10 +36,10 @@ public class BezierCircleSample {
         } else if (selectColor == this.arr[5].trimRight(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)
-        } else if (selectColor == this.arr[6].trimRight(" ")) {
-            this.model.setRefreshDuration(0 * Duration.millisecond)
-        } else if (selectColor == this.arr[7].trimRight(" ")) {
-            this.model.setRefreshDuration(-10 * Duration.millisecond)
+//        } else if (selectColor == this.arr[6].trimRight(" ")) {
+//            this.model.setRefreshDuration(0 * Duration.millisecond)
+//        } else if (selectColor == this.arr[7].trimRight(" ")) {
+//            this.model.setRefreshDuration(-10 * Duration.millisecond)
         } else {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)
