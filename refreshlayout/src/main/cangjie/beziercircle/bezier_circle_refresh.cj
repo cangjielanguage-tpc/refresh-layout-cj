@@ -7,40 +7,38 @@ import ohos.state_macro_manage.*
 
 @Component
 public class BezierCircle {
-    var scroller: Scroller = Scroller()
     @Link
-    var model: SmartRefreshSecondModel
-    @State
-    var bezierCircleModel: BezierCircleModel = BezierCircleModel()
-    //控制超过最大偏移量
-    @State
-    var smoothPathCmd: String = ""
-    @State
-    var rectPathCmd: String = ""
-    @State
-    var refresh: Bool = false
-    var bounceCount: Int64 = 0
-    var bounceMaxOffset: Int64 = 100
-    var bounceDirection: Bool = true
-    var multiple3: Float64 = 3.0
+    var model: SmartRefreshSecondModel // model数据
 
-    var screenWidth: Int32 = getDefaultDisplaySync().width
+    @State
+    var bezierCircleModel: BezierCircleModel = BezierCircleModel() // 底部model数据
+
+    @State
+    var smoothPathCmd: String = "" // path路径
+
+    var bounceCount: Int64 = 0
+
+    var bounceMaxOffset: Int64 = 100
+
+    var multiple3: Float64 = 3.0 // 获取当前手机的px/vp的比值
+
+    var screenWidth: Int32 = getDefaultDisplaySync().width // 屏幕宽度
+
+    var headerRefreshId: ?Timer = Option<Timer>.None // 定时器对象
 
     protected override func aboutToAppear(): Unit {
-        bezierCircleModel.setBarColor(Color.WHITE).setCircleRadius(110.0).initData()
-        model.setInitHeaderHeight(200.0)
+        multiple3 = pxTovpRes()
+        bezierCircleModel
+            .setBarColor(Color.WHITE)
+            .setCircleRadius(110.0)
+            .initData()
         model.setRefreshHeaderCallback({
             => draw()
         })
-        if (model.initRefreshing) {
-            model.refreshHeaderCallback()
-            model.initRefreshing = false
-        }
     }
 
     func draw(): Unit {
-        model.headerRefreshId = Timer.repeatDuring(
-            model.refreshDuration,
+        headerRefreshId = Timer.repeat(
             0 * Duration.millisecond,
             50 * Duration.millisecond,
             {
@@ -50,29 +48,29 @@ public class BezierCircle {
                     } else {
                         model.initHeaderHeight * multiple3
                     }
-                    if (model.refreshState == 1) {
-                        bounceCount = 0
-                        let bottomCircleStartY = model.headerHeight * multiple3
-                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
+                    if (model.refreshState == RefreshStateEnum.TO_REFRESH) {
+//                        bounceCount = 0
+//                        let bottomCircleStartY = model.headerHeight * multiple3
+//                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
+                    } else if (model.refreshState == RefreshStateEnum.REFRESHING) {
+//                        var bottomCircleStartY: Float64 = 0.0
+//                        if (bounceCount < 20) {
+//                            // 1000/30 约等于66
+//                            bounceCount += 1
+//                            if (bounceMaxOffset <= 0) {
+//                                bounceMaxOffset = 100 - bounceCount * 5 // 第二次在50位置开始
+//                            }
+//                            bottomCircleStartY = (model.initHeaderHeight - Float64(bounceMaxOffset)) * multiple3
+//                            bounceMaxOffset -= 10
+//                        } else {
+//                            bottomCircleStartY = model.initHeaderHeight * multiple3
+//                        }
+//                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
+                    } else {
+                        headerRefreshId?.cancel()
+                        headerRefreshId = Option<Timer>.None
                     }
-                    if (model.refreshState == 2) {
-                        var bottomCircleStartY: Float64 = 0.0
-                        if (bounceCount < 20) { // 1000/30 约等于66
-                            bounceCount += 1
-                            if (bounceDirection) {
-                                if (bounceMaxOffset <= 0) {
-                                    bounceMaxOffset = 100 - bounceCount * 5 //第二次在50位置开始
-                                }
-                                bottomCircleStartY = (model.initHeaderHeight - Float64(bounceMaxOffset)) * multiple3
-                                bounceMaxOffset -= 10
-                            }
-                        } else {
-                            bottomCircleStartY = model.initHeaderHeight * multiple3
-                        }
-                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
-                    }
-                    onDraw()
-                    this.refresh = !this.refresh
+//                    onDraw()
                 }
             },
             style: CatchupStyle.Burst
@@ -88,9 +86,12 @@ public class BezierCircle {
                 bezierCircleModel.angleFlag = 1
             }
             // 增量时间
-            let deltaTime = DateTime.now().toUnixTimeStamp().toNanoseconds() - bezierCircleModel.lastTimeAnimated
+            let deltaTime = DateTime
+                .now()
+                .toUnixTimeStamp()
+                .toNanoseconds() - bezierCircleModel.lastTimeAnimated
             let deltaNormalized = Float64(deltaTime) * bezierCircleModel.spinSpeed / 1000000000.0
-            this.bezierCircleModel.mInitprogress += deltaNormalized
+            bezierCircleModel.mInitprogress += deltaNormalized
             if (bezierCircleModel.mInitprogress > 360.0) {
                 bezierCircleModel.mInitprogress -= 360.0
             }
@@ -99,11 +100,14 @@ public class BezierCircle {
             bezierCircleModel.startY = bezierCircleModel.circleRadius - (bezierCircleModel.radius * cos(radian))
             // 计算需要额外绘制的角度
             updateBarLength(deltaTime)
-            bezierCircleModel.lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+            bezierCircleModel.lastTimeAnimated = DateTime
+                .now()
+                .toUnixTimeStamp()
+                .toNanoseconds()
             // 计算坐标
             calculation()
-            bezierCircleModel.targetAngle = bezierCircleModel.mInitprogress + bezierCircleModel.barExtraLength +
-                bezierCircleModel.minAngle
+            bezierCircleModel.targetAngle = bezierCircleModel.mInitprogress + bezierCircleModel.barExtraLength + bezierCircleModel
+                .minAngle
             if (bezierCircleModel.targetAngle > 360.0) {
                 bezierCircleModel.targetAngle -= 360.0
             }
@@ -149,32 +153,66 @@ public class BezierCircle {
         bezierCircleModel.endX = bezierCircleModel.circleRadius + (bezierCircleModel.radius * sin(radian))
         bezierCircleModel.endY = bezierCircleModel.circleRadius - (bezierCircleModel.radius * cos(radian))
         // 控制起点终点无限接近时正常画圆
-        if ((bezierCircleModel.circleRadius - 1.0) < bezierCircleModel.endX && bezierCircleModel.endX < bezierCircleModel.
-            circleRadius && (bezierCircleModel.circleRadius - bezierCircleModel.endX) < 0.01) {
+        if ((bezierCircleModel.circleRadius - 1.0) < bezierCircleModel.endX && bezierCircleModel.endX < bezierCircleModel
+            .circleRadius && (bezierCircleModel.circleRadius - bezierCircleModel.endX) < 0.01) {
             bezierCircleModel.endX = bezierCircleModel.circleRadius - 0.01
         }
     }
 
     func build() {
         Flex() {
-            if (model.refreshState == 2) {
-                Stack(Alignment.Center) {
-                    Path().width(100.percent).height(model.headerHeight).commands(smoothPathCmd).backgroundColor(
-                        Color.WHITE).fill(model.getBackgroundColor())
-                    Path()
-                        .strokeWidth(3.0).stroke(Color.WHITE).commands("M0 60 A 60 60, 1, 1, 1, 0 59.9").width(
-                        100.percent).height(100.percent).margin(left: Float64(screenWidth) / 3.1,
-                        top: model.headerHeight / 2.0 + 25.0).fill(Color.WHITE).translate(x: 6, y: 3)
-                    Path()
-                        .strokeWidth(8.0).fillOpacity(0.0).stroke(bezierCircleModel.barColor).commands(
-                        bezierCircleModel.svgPath).width(100.percent).height(100.percent).zIndex(2).margin(
-                        left: Float64(screenWidth / 4), top: model.headerHeight / 2.0).opacity(1)
-                }.width(100.percent).height(100.percent)
-            } else if (model.refreshState == 1) { //拖住过程中的样式
-                Path().width(100.percent).height(model.headerHeight).commands(smoothPathCmd).backgroundColor(
-                    Color.WHITE).fill(model.getBackgroundColor())
+            if (model.refreshState == RefreshStateEnum.REFRESHING) {
+                Text("2222222222222")
+                    .width(100.percent)
+                    .height(100.percent)
+                    .textAlign(TextAlign.Center)
+//                Stack(Alignment.Center) {
+//                    Path()
+//                        .width(100.percent)
+//                        .height(model.headerHeight)
+//                        .commands(smoothPathCmd)
+//                        .backgroundColor(Color.WHITE)
+//                        .fill(model.getBackgroundColor())
+//                    Path()
+//                        .strokeWidth(3.0)
+//                        .stroke(Color.WHITE)
+//                        .commands("M0 60 A 60 60, 1, 1, 1, 0 59.9")
+//                        .width(100.percent)
+//                        .height(100.percent)
+//                        .margin(left: Float64(screenWidth) / 3.1, top: model.headerHeight / 2.0 + 25.0)
+//                        .fill(Color.WHITE)
+//                        .translate(x: 6, y: 3)
+//                    Path()
+//                        .strokeWidth(8.0)
+//                        .fillOpacity(0)
+//                        .stroke(bezierCircleModel.barColor)
+//                        .commands(bezierCircleModel.svgPath)
+//                        .width(100.percent)
+//                        .height(100.percent)
+//                        .zIndex(2)
+//                        .margin(left: Float64(screenWidth / 4), top: model.headerHeight / 2.0)
+//                        .opacity(1)
+//                }
+//                .width(100.percent)
+//                .height(100.percent)
+            } else if (model.refreshState == RefreshStateEnum.TO_REFRESH) { //拖住过程中的样式
+                Text("11111111111")
+                    .width(100.percent)
+                    .height(100.percent)
+                    .textAlign(TextAlign.Center)
+//                Stack(Alignment.Center) {
+//                    Path()
+//                        .width(100.percent)
+//                        .height(model.headerHeight)
+//                        .commands(smoothPathCmd)
+//                        .backgroundColor(Color.WHITE)
+//                        .fill(model.getBackgroundColor())
+//                }
             }
         }
+        .backgroundColor(model.backgroundColor)
+        .width(100.percent)
+        .height(100.percent)
     }
 }
 
@@ -272,7 +310,10 @@ public class BezierCircleModel {
                 maxAngle = mTargetProgress * 360.0
             }
         }
-        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+        lastTimeAnimated = DateTime
+            .now()
+            .toUnixTimeStamp()
+            .toNanoseconds()
         return this
     }
 
@@ -371,7 +412,10 @@ public class BezierCircleModel {
 
     // Puts the view on spin mode
     func spin(): Unit {
-        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+        lastTimeAnimated = DateTime
+            .now()
+            .toUnixTimeStamp()
+            .toNanoseconds()
         isSpinning = true
     }
 
@@ -392,10 +436,24 @@ public class BezierCircleModel {
         }
         mTargetProgress = min(progress * 360.0, 360.0)
         mInitprogress = mTargetProgress
-        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
+        lastTimeAnimated = DateTime
+            .now()
+            .toUnixTimeStamp()
+            .toNanoseconds()
     }
 
     func spinning(): Bool {
         return isSpinning
     }
+}
+
+/**
+ * 获取当前手机的px/vp的比值
+ */
+func pxTovpRes(): Float64 {
+    var pxTovp: Float64 = 0.0
+    let optValue: Float64 = 55.0
+    let res = px2vp(optValue.px).getOrThrow().value
+    pxTovp = optValue / res
+    return pxTovp
 }
