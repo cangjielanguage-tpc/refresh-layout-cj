@@ -506,6 +506,7 @@ public class SmartRefreshForDropBoxModel {
     var refreshInterval: Float64 = 0.0
     var initRefreshing: Bool = true
     var latestYOffset: Float64 = 0.0
+    @Publish
     public var refreshState: RefreshStateEnum = RefreshStateEnum.NONE
     var zHeaderIndex: Int32 = 2 //首部zIndex
     var zMainIndex: Int32 = 2
