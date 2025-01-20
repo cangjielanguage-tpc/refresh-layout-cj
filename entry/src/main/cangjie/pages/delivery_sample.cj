@@ -8,7 +8,6 @@ import ohos.state_macro_manage.*
 import refreshlayout.delivery.*
 import std.time.*
 
-@HybridComponentEntry
 @Component
 public class DeliverySample {
     let theme: Array<DeliveryThemeParam> = [

@@ -4,48 +4,62 @@
 package refreshlayout.base
 
 import ohos.state_macro_manage.*
+import ohos.hilog.Hilog
 
 @Component
-public class Classics {
+public class ClassicsHeaderLayout {
     @Link
-    var model: SmartRefreshModel
+    var model: BaseModel
     @State
-    var classicsSimple: ClassicsSimpleModel = ClassicsSimpleModel().initData()
+    var classicsSimple: ClassicsHeaderModel = ClassicsHeaderModel().initData()
     @State
     var refresh: Bool = false
     @State
     var refreshState: Bool = false
 
-    var information: String = ""
-    var arrowDown: String = "M 0 0 L0 1"
-    var arrowUp: String = "M 25 100  L25 -20 L0 15 L25 -20 L50 15 L25 -20"
-    var pullRefreshImage: AppResource = @r(app.media.classicsRefreshing)
+    private var information: String = ""
+    private var arrowDown: String = "M 0 0 L0 1"
+    private var arrowUp: String = "M 25 100  L25 -20 L0 15 L25 -20 L50 15 L25 -20"
+    private var pullRefreshImage: AppResource = @r(app.media.classicsRefreshing)
 
     @State
     var pullRefreshImageAngle: Float32 = 0.0
+    private var pullRefreshImageAngleTmp: Float32 = 0.0
 
-    var screenWidth: Int32 = getDefaultDisplaySync().width
+    private var screenWidth: Int32 = getDefaultDisplaySync().width
     // 动画刷新速率，30ms刷新一次
-    var timerRefreshRate: Duration = 30 * Duration.millisecond
+    private var timerRefreshRate: Duration = 30 * Duration.millisecond
     // 记录结束动画持续时长
-    var endAnimationTime: Duration = 0 * Duration.millisecond
+    private var endAnimationTime: Duration = 0 * Duration.millisecond
     // 是否可以刷新，已经在刷新中为false，可以刷新为true
-    var refreshCanStart: Bool = true
+    private var refreshCanStart: Bool = true
+
+    // 上次刷新时间
+    private var lastRefreshTime: DateTime = DateTime.now()
+
+    // 定时器
+    private var headerRefreshTimer: ?Timer = Option<Timer>.None
+
+    // TODO：临时参数右边距
+    private var drawableMarginRight: Float64 = 130.0
+    private var drawableProgressSize: Float64 = 50.0
+    private var textTimeMarginTop: Float64 = 10.0
+    private var classicsSpinnerStyle: SpinnerStyleEnum = SpinnerStyleEnum.FIXED_BEHIND
 
     protected override func aboutToAppear() {
-        this.model.setRefreshHeaderCallback({
+        this.model.setHeaderDrawStartFunc({
             => draw()
         })
         if (model.initRefreshing) {
-            model.refreshHeaderCallback()
+            model.headerDrawStartFunc()
             model.initRefreshing = false
         }
     }
 
     protected override func aboutToDisappear(): Unit {
-        if (model.headerRefreshId.isSome()) {
-            model.headerRefreshId.getOrThrow().cancel()
-            model.headerRefreshId = Option<Timer>.None
+        if (headerRefreshTimer.isSome()) {
+            headerRefreshTimer.getOrThrow().cancel()
+            headerRefreshTimer = Option<Timer>.None
         }
     }
 
@@ -54,92 +68,102 @@ public class Classics {
         let arrowDownBottomPointCoordinate = "L25 ${arrowDownHeight.toString()}"
         let arrowDownLeftPointCoordinate = "L0 ${(arrowDownHeight - 35).toString()}"
         let arrowDownRightPointCoordinate = "L50 ${(arrowDownHeight - 35).toString()}"
-        arrowDown = "M 25 20 ${arrowDownBottomPointCoordinate} ${arrowDownLeftPointCoordinate} ${arrowDownBottomPointCoordinate} ${arrowDownRightPointCoordinate} ${arrowDownBottomPointCoordinate}"
+
         let arrowUpHeight = 20 + model.drawableArrowSize
         let arrowUpBottomPointCoordinate = "M25 ${arrowUpHeight.toString()}"
-        arrowUp = "${arrowUpBottomPointCoordinate} L25 20 L0 55 L25 20 L50 55 L25 20"
+
+        launch {
+            arrowDown = "M 25 20 ${arrowDownBottomPointCoordinate} ${arrowDownLeftPointCoordinate} ${arrowDownBottomPointCoordinate} ${arrowDownRightPointCoordinate} ${arrowDownBottomPointCoordinate}"
+            arrowUp = "${arrowUpBottomPointCoordinate} L25 20 L0 55 L25 20 L50 55 L25 20"
+        }
     }
 
     func draw(): Unit { //刷新样式
         calculateTime()
-        if (model.getDrawableArrow()) { // 计算箭头的长度
+        if (model.canDrawArrow) { // 计算箭头的长度
             calculationArrowSize()
         }
         endAnimationTime = 0 * Duration.millisecond
         if (model.getDrawableProgress()) {
             refreshingImage()
         } else {
-//            model.headerRefreshId = Timer.repeatDuring(model.refreshDuration,  0 * Duration.millisecond, 20 * Duration.millisecond, {=> onDraw()
-//            }, style: CatchupStyle.Burst)
             refreshingPath()
         }
     }
 
     func refreshingImage(): Unit {
         // 触发主界面数据刷新，控制只触发一次
-        if (model.refreshState == 2 && refreshCanStart) {
+        if (model.refreshState == REFRESHING && refreshCanStart) {
             refreshCanStart = false
-            model.refreshHeaderStart()
         }
-        model.headerRefreshId = Timer.once(timerRefreshRate) {
-            =>
-                if (model.refreshState == 3) { // 刷新完成后
+        headerRefreshTimer = Timer.once(timerRefreshRate) {
+            => spawn (Main) {
+                Hilog.error(0, "Classics", "[Classics]--------------Timer.once开始")
+                if (model.refreshState == REFRESH_FINISH) { // 刷新完成后
+                    Hilog.error(0, "Classics", "[Classics]--------------刷新状态3")
                     refreshCanStart = true
                     // 更新持续时间
                     endAnimationTime += timerRefreshRate
                     // 判断持续时间是否超过设置
                     if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
-                    	// 超过就通知主界面结束刷新
+                        // 超过就通知主界面结束刷新
                         endAnimationTime = 0 * Duration.millisecond
-                        model.refreshHeaderComplete()
+                        headerRefreshTimer?.cancel()
+                        headerRefreshTimer = Option<Timer>.None
+                        lastRefreshTime = DateTime.now()
+                        model.headerDrawStopFunc()
                     } else {
                         refreshingImage() // 继续调用自己，保持刷新
                     }
                 } else { // 刷新中，调用自己
-                    if (model.refreshState == 2) {
-                        if (pullRefreshImageAngle > 360.0) {
-                            pullRefreshImageAngle = pullRefreshImageAngle - 360.0
+                    if (model.refreshState == REFRESHING) {
+                        launch {
+                            if (pullRefreshImageAngle > 360.0) {
+                                pullRefreshImageAngle = pullRefreshImageAngle - 360.0
+                            }
+                            pullRefreshImageAngle = pullRefreshImageAngle + 10.0
                         }
-                        pullRefreshImageAngle = pullRefreshImageAngle + 10.0
                     }
                     refreshingImage()
                 }
+            }
         }
     }
 
     func refreshingPath(): Unit {
         // 触发主界面数据刷新，控制只触发一次
-        if (model.refreshState == 2 && refreshCanStart) {
+        if (model.refreshState == REFRESHING && refreshCanStart) {
             refreshCanStart = false
-            model.refreshHeaderStart()
         }
-        model.headerRefreshId = Timer.once(timerRefreshRate) {
-            =>
-                if (model.refreshState == 3) { // 刷新完成后
-                    refreshCanStart = true
-                    // 更新持续时间
-                    endAnimationTime += timerRefreshRate
-                    // 判断持续时间是否超过设置
-                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
-                    	// 超过就通知主界面结束刷新
-                        endAnimationTime = 0 * Duration.millisecond
-                        model.refreshHeaderComplete()
-                    } else {
-                        onDraw() // 继续调用自己，保持刷新
-                    }
-                } else { // 刷新中，调用自己
-                    onDraw()
+        headerRefreshTimer = Timer.once(timerRefreshRate) {
+            => if (model.refreshState == REFRESH_FINISH) { // 刷新完成后
+                refreshCanStart = true
+                // 更新持续时间
+                endAnimationTime += timerRefreshRate
+                // 判断持续时间是否超过设置
+                if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                    // 超过就通知主界面结束刷新
+                    endAnimationTime = 0 * Duration.millisecond
+                    headerRefreshTimer?.cancel()
+                    headerRefreshTimer = Option<Timer>.None
+                    lastRefreshTime = DateTime.now()
+                    model.headerDrawStopFunc()
+                } else {
+                    onDraw() // 继续调用自己，保持刷新
                 }
+            } else { // 刷新中，调用自己
+                onDraw()
+            }
         }
     }
 
     func calculateTime(): Unit {
         let index = 0
         information = ""
-        let month = model.lastRefreshTime.month
-        let day: Int64 = model.lastRefreshTime.dayOfMonth
-        let hour: Int64 = model.lastRefreshTime.hour
-        let minute: Int64 = model.lastRefreshTime.minute
+        let month = lastRefreshTime.month
+        let day: Int64 = lastRefreshTime.dayOfMonth
+        let hour: Int64 = lastRefreshTime.hour
+        let minute: Int64 = lastRefreshTime.minute
         information = "${month}月${day}日 ${hour}:${minute}"
     }
 
@@ -165,12 +189,14 @@ public class Classics {
             classicsSimple.lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds()
             // 计算坐标
             calculation()
-            classicsSimple.targetAngle = classicsSimple.mInitprogress + classicsSimple.barExtraLength + classicsSimple.
-                minAngle
+            classicsSimple.targetAngle = classicsSimple.mInitprogress + classicsSimple.barExtraLength + classicsSimple
+                .minAngle
             if (classicsSimple.targetAngle > 360.0) {
                 classicsSimple.targetAngle -= 360.0
             }
-            classicsSimple.svgPath = "M ${classicsSimple.startX} ${classicsSimple.startY} A ${classicsSimple.radius} ${classicsSimple.radius}, 0, ${classicsSimple.angleFlag}, ${classicsSimple.directionFlag}, ${classicsSimple.endX} ${classicsSimple.endY}"
+            launch {
+                classicsSimple.svgPath = "M ${classicsSimple.startX} ${classicsSimple.startY} A ${classicsSimple.radius} ${classicsSimple.radius}, 0, ${classicsSimple.angleFlag}, ${classicsSimple.directionFlag}, ${classicsSimple.endX} ${classicsSimple.endY}"
+            }
             classicsSimple.mProgress = "Progress:"
             refreshingPath()
         }
@@ -187,8 +213,8 @@ public class Classics {
                 // 递增递减切换
                 classicsSimple.barGrowingFromFront = !classicsSimple.barGrowingFromFront
             }
-            let distance = cos(Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * Float64.PI) /
-                2.0 + 0.5
+            let distance = cos(Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * Float64
+                .PI) / 2.0 + 0.5
             // 目标角度
             let destLength = (classicsSimple.maxAngle - classicsSimple.minAngle)
             if (classicsSimple.barGrowingFromFront) {
@@ -211,105 +237,139 @@ public class Classics {
         classicsSimple.endX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
         classicsSimple.endY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
         // 控制起点终点无限接近时正常画圆
-        if ((classicsSimple.circleRadius - 1.0) < classicsSimple.endX && classicsSimple.endX < classicsSimple.
-            circleRadius && (classicsSimple.circleRadius - classicsSimple.endX) < 0.01) {
+        if ((classicsSimple.circleRadius - 1.0) < classicsSimple.endX && classicsSimple.endX < classicsSimple
+            .circleRadius && (classicsSimple.circleRadius - classicsSimple.endX) < 0.01) {
             classicsSimple.endX = classicsSimple.circleRadius - 0.01
         }
     }
 
     func calculateTopPosition(): Float64 {
-        if (model.classicsSpinnerStyle == SpinnerStyleEnum.TRANSLATE) {
-            return model.headerHeight - model.textTimeMarginTop
+        if (classicsSpinnerStyle == SpinnerStyleEnum.TRANSLATE) {
+            return model.headerHeight - textTimeMarginTop
         }
-        if (this.model.classicsSpinnerStyle == SpinnerStyleEnum.SCALE) {
+        if (classicsSpinnerStyle == SpinnerStyleEnum.SCALE) {
             return (model.headerHeight - 150.0) / 2.0
         }
-        if (this.model.classicsSpinnerStyle == SpinnerStyleEnum.FIXED_BEHIND) {
-            return model.textTimeMarginTop
+        if (classicsSpinnerStyle == SpinnerStyleEnum.FIXED_BEHIND) {
+            return textTimeMarginTop
         }
         return (model.headerHeight - 150.0) / 2.0
     }
 
     func build() {
         Flex() {
-            if (model.refreshState == 2) { //松开过后的刷新样式
+            if (model.refreshState == REFRESHING) { //松开过后的刷新样式
                 Stack(Alignment.Start) {
                     if (model.getDrawableProgress()) {
                         Row() {
-                            Image(pullRefreshImage).width(model.drawableProgressSize).height(
-                                model.drawableProgressSize).rotate(
-                                x: 0.0,
-                                y: 0.0,
-                                z: 1.0,
-                                centerX: 50.percent,
-                                centerY: 50.percent,
-                                angle: pullRefreshImageAngle
-                            )
+                            Image(pullRefreshImage)
+                                .width(drawableProgressSize)
+                                .height(drawableProgressSize)
+                                .rotate(
+                                    x: 0.0,
+                                    y: 0.0,
+                                    z: 1.0,
+                                    centerX: 50.percent,
+                                    centerY: 50.percent,
+                                    angle: pullRefreshImageAngle
+                                )
                         }.margin(left: 100)
                     } else {
                         Path() //圆的轨道
-                            .commands(classicsSimple.svgPath).strokeWidth(classicsSimple.barWidth).fillOpacity(0).
-                            width(100).height(200).stroke(model.getAccentColor()).margin(left: 50.0,
-                            top: 50.0 + calculateTopPosition())
+                            .commands(classicsSimple.svgPath)
+                            .strokeWidth(classicsSimple.barWidth)
+                            .fillOpacity(0)
+                            .width(100)
+                            .height(200)
+                            .stroke(model.getAccentColor())
+                            .margin(left: 50.0, top: 50.0 + calculateTopPosition())
                     }
 
                     Column() {
                         Row() {
-                            Text(model.refreshHeaderRefreshing).fontSize(30).height(50).margin(
-                                top: calculateTopPosition(), left: model.drawableMarginRight).fontColor(
-                                model.getAccentColor()).maxLines(2).textOverflow(TextOverflow.Ellipsis)
+                            Text(model.refreshHeaderRefreshing)
+                                .fontSize(30)
+                                .height(50)
+                                .margin(top: calculateTopPosition(), left: drawableMarginRight)
+                                .fontColor(model.getTextColor())
+                                .maxLines(2)
+                                .textOverflow(TextOverflow.Ellipsis)
                         }
                         if (model.getTimeShowState()) {
                             Row() {
-                                Text("更新于${information}").fontSize(model.textSizeTime).align(Alignment.Center).height(
-                                    50).margin(top: calculateTopPosition(), left: model.drawableMarginRight).fontColor(
-                                    model.getAccentColor()).maxLines(2).textOverflow(TextOverflow.Ellipsis)
+                                Text("更新于${information}")
+                                    .fontSize(model.textSizeTime)
+                                    .align(Alignment.Center)
+                                    .height(50)
+                                    .margin(top: calculateTopPosition(), left: drawableMarginRight)
+                                    .fontColor(model.getTextColor())
+                                    .maxLines(2)
+                                    .textOverflow(TextOverflow.Ellipsis)
                             }.width(100.percent)
                         }
-                    }.width(70.percent).alignItems(HorizontalAlign.Center).margin(left: 80.0,
-                        top: (this.model.headerHeight - 150.0) / 2.0)
+                    }
+                        .width(70.percent)
+                        .alignItems(HorizontalAlign.Center)
+                        .margin(left: 80.0, top: (this.model.headerHeight - 150.0) / 2.0)
                 }.width(100.percent).height(100.percent)
-            } else if (model.refreshState == 1) { //拖住过程中的样式
+            } else if (model.refreshState == TO_REFRESH) { //拖住过程中的样式
                 if (model.headerHeight > (model.initHeaderHeight / 2.0)) {
                     Stack(Alignment.Start) {
-                        Path().commands(if (model.headerHeight < model.initHeaderHeight) {
-                            arrowDown
-                        } else {
-                            arrowUp
-                        }).strokeWidth(classicsSimple.barWidth).fillOpacity(0).stroke(model.getAccentColor()).margin(
-                            left: 80.0, top: calculateTopPosition()).visibility(
-                                if (model.getDrawableArrow()) {
-                                    Visibility.Visible
-                                } else {
-                                    Visibility.None
-                                })
+                        Path()
+                            .commands(if (model.headerHeight < model.initHeaderHeight) {
+                                arrowDown
+                            } else {
+                                arrowUp
+                            })
+                            .strokeWidth(classicsSimple.barWidth)
+                            .fillOpacity(0)
+                            .stroke(model.getAccentColor())
+                            .margin(left: 80.0, top: calculateTopPosition())
+                            .visibility(if (model.canDrawArrow) {
+                                Visibility.Visible
+                            } else {
+                                Visibility.None
+                            })
                         Column() {
                             Row() {
                                 Text(
                                     if (model.headerHeight < model.initHeaderHeight) {
-                                    model.refreshHeaderPullDown
-                                } else {
-                                    model.refreshHeaderRelease
-                                }).fontSize(model.textSizeTitle).height(50).fontColor(model.getAccentColor()).margin(
-                                    top: calculateTopPosition(), left: model.drawableMarginRight).maxLines(2).
-                                    textOverflow(TextOverflow.Ellipsis)
+                                        model.refreshHeaderPullDown
+                                    } else {
+                                        model.refreshHeaderRelease
+                                    })
+                                    .fontSize(model.textSizeTitle)
+                                    .height(50)
+                                    .fontColor(model.getTextColor())
+                                    .margin(top: calculateTopPosition(), left: drawableMarginRight)
+                                    .maxLines(2)
+                                    .textOverflow(TextOverflow.Ellipsis)
                             }
                             if (model.getTimeShowState()) {
                                 Row() {
-                                    Text("更新于${information}").fontSize(model.textSizeTime).fontColor(
-                                        model.getAccentColor()).height(50).margin(top: calculateTopPosition(),
-                                        left: model.drawableMarginRight).maxLines(2).textOverflow(TextOverflow.Ellipsis)
+                                    Text("更新于${information}")
+                                        .fontSize(model.textSizeTime)
+                                        .fontColor(model.getTextColor())
+                                        .height(50)
+                                        .margin(top: calculateTopPosition(), left: drawableMarginRight)
+                                        .maxLines(2)
+                                        .textOverflow(TextOverflow.Ellipsis)
                                 }
                             }
-                        }.width(70.percent).alignItems(HorizontalAlign.Center).margin(left: 80.0,
-                            top: (model.headerHeight - 150.0) / 2.0)
+                        }
+                            .width(70.percent)
+                            .alignItems(HorizontalAlign.Center)
+                            .margin(left: 80.0, top: (model.headerHeight - 150.0) / 2.0)
                     }.width(100.percent).height(100.percent)
                 }
-            } else if (model.refreshState == 3) {
+            } else if (model.refreshState == REFRESH_FINISH) {
                 Row() {
-                    Text(model.refreshHeaderRefreshFinish).fontSize(40).fontColor(model.getAccentColor()).margin(
-                        top: 60.0, left: px2vp(Int64(screenWidth / 3).px).getOrThrow().value).maxLines(2).textOverflow(
-                        TextOverflow.Ellipsis)
+                    Text(model.refreshHeaderRefreshFinish)
+                        .fontSize(40)
+                        .fontColor(model.getTextColor())
+                        .margin(top: 60.0, left: px2vp(Int64(screenWidth / 3).px).getOrThrow().value)
+                        .maxLines(2)
+                        .textOverflow(TextOverflow.Ellipsis)
                 }.alignItems(VerticalAlign.Center)
             }
         }.backgroundColor(model.getBackgroundShadowColor()).width(100.percent)
@@ -317,7 +377,7 @@ public class Classics {
 }
 
 @Observed
-public class ClassicsSimpleModel {
+public class ClassicsHeaderModel {
     //画笔宽度
     @Publish
     var barWidth: Float64 = 5.0
@@ -415,7 +475,7 @@ public class ClassicsSimpleModel {
     // 定时器
     var interval: ?Timer = Option<Timer>.None
 
-    func initData(): ClassicsSimpleModel {
+    func initData(): ClassicsHeaderModel {
         radius = circleRadius - barWidth
         startX = circleRadius
         startY = barWidth
@@ -444,7 +504,7 @@ public class ClassicsSimpleModel {
         return this
     }
 
-    func setCircleRadius(circleRadius: Float64): ClassicsSimpleModel {
+    func setCircleRadius(circleRadius: Float64): ClassicsHeaderModel {
         this.circleRadius = circleRadius
         return this
     }
@@ -453,7 +513,7 @@ public class ClassicsSimpleModel {
         return circleRadius
     }
 
-    func setBarColor(barColor: Color): ClassicsSimpleModel {
+    func setBarColor(barColor: Color): ClassicsHeaderModel {
         this.barColor = barColor
         return this
     }
@@ -462,7 +522,7 @@ public class ClassicsSimpleModel {
         return barColor
     }
 
-    func setRimColor(rimColor: Color): ClassicsSimpleModel {
+    func setRimColor(rimColor: Color): ClassicsHeaderModel {
         this.rimColor = rimColor
         return this
     }
@@ -471,7 +531,7 @@ public class ClassicsSimpleModel {
         return rimColor
     }
 
-    func setRimWidth(rimWidth: Float64): ClassicsSimpleModel {
+    func setRimWidth(rimWidth: Float64): ClassicsHeaderModel {
         this.rimWidth = rimWidth
         return this
     }
@@ -480,7 +540,7 @@ public class ClassicsSimpleModel {
         return this.rimWidth
     }
 
-    func setBarWidth(barWidth: Float64): ClassicsSimpleModel {
+    func setBarWidth(barWidth: Float64): ClassicsHeaderModel {
         this.barWidth = barWidth
         return this
     }
@@ -489,7 +549,7 @@ public class ClassicsSimpleModel {
         return barWidth
     }
 
-    func setProgress(targetProgress: Float64): ClassicsSimpleModel {
+    func setProgress(targetProgress: Float64): ClassicsHeaderModel {
         if (isSpinning) {
             mInitprogress = 0.0
             isSpinning = false
@@ -507,17 +567,17 @@ public class ClassicsSimpleModel {
         return mProgress
     }
 
-    func setSpinning(isSpinning: Bool): ClassicsSimpleModel {
+    func setSpinning(isSpinning: Bool): ClassicsHeaderModel {
         this.isSpinning = isSpinning
         return this
     }
 
-    func setLinearProgress(linearProgress: Bool): ClassicsSimpleModel {
+    func setLinearProgress(linearProgress: Bool): ClassicsHeaderModel {
         this.linearProgress = linearProgress
         return this
     }
 
-    func setSpinSpeed(spinSpeed: Float64): ClassicsSimpleModel {
+    func setSpinSpeed(spinSpeed: Float64): ClassicsHeaderModel {
         this.spinSpeed = spinSpeed
         return this
     }

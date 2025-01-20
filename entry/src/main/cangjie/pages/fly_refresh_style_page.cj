@@ -8,7 +8,6 @@ import refreshlayout.fly.*
 import std.time.*
 import std.sync.*
 
-@HybridComponentEntry
 @Component
 public class FlyRefreshStylePage {
     @State

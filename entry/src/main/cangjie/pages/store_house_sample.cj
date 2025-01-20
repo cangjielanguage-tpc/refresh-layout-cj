@@ -7,7 +7,6 @@ import ohos.state_macro_manage.*
 import refreshlayout.storehouse.*
 import refreshlayout.utils.*
 
-@HybridComponentEntry
 @Component
 public class StoreHouseSample {
     @State

@@ -45,7 +45,7 @@ public class DropBoxBottomRefresh {
         )
     ]
     var drawable3Colors: Array<Color> = [Color(0xff98d761)]
-    var lastRefreshState: RefreshStateEnum = RefreshStateEnum.NONE
+    var lastRefreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH
     var i: Int64 = 0
 
     protected override func aboutToAppear() {

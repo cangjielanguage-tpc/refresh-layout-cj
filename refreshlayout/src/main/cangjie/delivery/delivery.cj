@@ -51,7 +51,7 @@ public class Delivery {
         Color(0xfffec051),
         Color(0xfff7ad49)
     ]
-    var lastRefreshState: RefreshStateEnum = RefreshStateEnum.NONE
+    var lastRefreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH
 
     protected override func aboutToAppear() {
         model.setRefreshHeaderCallback({

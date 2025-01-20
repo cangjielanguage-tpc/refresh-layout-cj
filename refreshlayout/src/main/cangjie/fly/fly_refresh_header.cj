@@ -90,7 +90,7 @@ public class FlyRefreshHeader {
     }
 
     func changeStatus(model: SmartRefreshForFlyRefreshModel) {
-        if (model.refreshState == RefreshStateEnum.TO_REFRESH || model.refreshState == RefreshStateEnum.NONE) { //下拉中
+        if (model.refreshState == RefreshStateEnum.TO_REFRESH || model.refreshState == RefreshStateEnum.NONE_REFRESH) { //下拉中
             initHeight = binaryOperation(model.headerHeight > model.initHeaderHeight, model.headerHeight,
                 model.initHeaderHeight)
         } else if (model.refreshState == RefreshStateEnum.REFRESHING) { //刷新中
