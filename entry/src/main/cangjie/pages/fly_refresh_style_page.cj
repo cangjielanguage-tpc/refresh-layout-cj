@@ -35,13 +35,13 @@ public class FlyRefreshStylePage {
         mDataSet.append(ItemData(1.0, Color(0xFF76A9FC), pullRefreshImage9, "Meeting Minutes", DateTime.now()))
         mDataSet.append(ItemData(2.0, Color.GRAY, pullRefreshImage10, "Meeting Minutes", DateTime.now()))
         mDataSet.append(ItemData(3.0, Color.GRAY, pullRefreshImage11, "Meeting Minutes", DateTime.now()))
-        model.setRefreshCallback({
-            =>
-            Timer.once(3000 * Duration.millisecond) {
-                index = index + 1
-            }
-        })
-        i++
+//        model.setRefreshCallback({
+//            =>
+//            Timer.once(3000 * Duration.millisecond) {
+//                index = index + 1
+//            }
+//        })
+//        i++
     }
 
     @Builder

@@ -48,11 +48,11 @@ public class BezierCircle {
                     } else {
                         model.initHeaderHeight * multiple3
                     }
-                    if (model.refreshState == 1) {
+                    if (model.refreshState == RefreshStateEnum.TO_REFRESH) {
 //                        bounceCount = 0
 //                        let bottomCircleStartY = model.headerHeight * multiple3
 //                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
-                    } else if (model.refreshState == 2) {
+                    } else if (model.refreshState == RefreshStateEnum.REFRESHING) {
 //                        var bottomCircleStartY: Float64 = 0.0
 //                        if (bounceCount < 20) {
 //                            // 1000/30 约等于66
@@ -161,7 +161,7 @@ public class BezierCircle {
 
     func build() {
         Flex() {
-            if (model.refreshState == 2) {
+            if (model.refreshState == RefreshStateEnum.REFRESHING) {
                 Text("2222222222222")
                     .width(100.percent)
                     .height(100.percent)
@@ -195,7 +195,7 @@ public class BezierCircle {
 //                }
 //                .width(100.percent)
 //                .height(100.percent)
-            } else if (model.refreshState == 1) { //拖住过程中的样式
+            } else if (model.refreshState == RefreshStateEnum.TO_REFRESH) { //拖住过程中的样式
                 Text("11111111111")
                     .width(100.percent)
                     .height(100.percent)

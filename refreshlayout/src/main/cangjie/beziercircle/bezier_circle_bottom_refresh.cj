@@ -45,11 +45,11 @@ public class BezierCircleBottom {
                 =>
                     spawn (Main) {
 //                    let topHeight = model.initFooterHeight * multiple3
-                    if (1 == model.refreshState) {
+                    if (RefreshStateEnum.TO_REFRESH == model.refreshState) {
 //                        bounceCount = 0
 //                        let bottomCircleStartY = model.footerHeight * multiple3
 //                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
-                    } else if (2 == model.refreshState) {
+                    } else if (RefreshStateEnum.REFRESHING == model.refreshState) {
 //                        var bottomCircleStartY = 0.0
 //                        if (bounceCount < 20) { // 1000/30 约等于66
 //                            bounceCount += 1
@@ -155,7 +155,7 @@ public class BezierCircleBottom {
 
     func build() {
         Flex() {
-            if (model.refreshState == 2) { //松开过后的刷新样式
+            if (model.refreshState == RefreshStateEnum.REFRESHING) { //松开过后的刷新样式
                 Text("22222222222")
                     .width(100.percent)
                     .height(100.percent)
@@ -188,7 +188,7 @@ public class BezierCircleBottom {
 //                }
 //                .width(100.percent)
 //                .height(100.percent)
-            } else if (model.refreshState == 1) {
+            } else if (model.refreshState == RefreshStateEnum.TO_REFRESH) {
                 Text("11111111111")
                     .width(100.percent)
                     .height(100.percent)

@@ -50,23 +50,13 @@ public class SmartRefreshSecond {
             model.refreshHeaderCallback() // 调用回调方法
         }
         model.headerHeight = model.initHeaderHeight // 头部布局高度设置成默认头部高度
-        model.refreshState = 2 // 刷新状态更新 - 刷新中
+        model.refreshState = RefreshStateEnum.REFRESHING // 刷新状态更新 - 刷新中
         // 头部布局开始刷新
-        model.topCallback(
-            {
-                =>
-                // 刷新结束回调
-                refreshClose()
-            }
-        )
-    }
-
-    func isVisible(b: Bool): Visibility {
-        if (b) {
-            Visibility.Visible
-        } else {
-            Visibility.None
-        }
+        model.topCallback({
+            =>
+            // 刷新结束回调
+            refreshClose()
+        })
     }
 
     func build() {
@@ -89,7 +79,7 @@ public class SmartRefreshSecond {
                         }
                         .height(model.headerHeight)
                         .backgroundColor(model.backgroundColor)
-                        .visibility(isVisible(headerIsVisibleLoadMore))
+                        .visibility(isVisibleHeader())
                         .zIndex(10)
                         .key("header_view1")
                     }
@@ -101,7 +91,7 @@ public class SmartRefreshSecond {
                                 }
                                 .height(model.headerHeight)
                                 .backgroundColor(model.backgroundColor)
-                                .visibility(isVisible(headerIsVisibleLoadMore))
+                                .visibility(isVisibleHeader())
                                 .key("header_view2")
                             }
                             Flex() {
@@ -112,7 +102,7 @@ public class SmartRefreshSecond {
                             }
                             .height(model.footerHeight)
                             .backgroundColor(model.backgroundColor)
-                            .visibility(isVisible(footerIsVisibleLoadMore))
+                            .visibility(isVisibleFooter())
                             .key("footer_view")
                             if (model.expand) {
                                 Text("")
@@ -124,19 +114,50 @@ public class SmartRefreshSecond {
                     .scrollable(ScrollDirection.Vertical)
                     .scrollBar(BarState.Off)
                     .zIndex(5)
-                    .onWillScroll({
-                        xOffset,yOffset,scrollState,scrollSource =>
+                    .onWillScroll(
+                        {
+                            xOffset, yOffset, scrollState, scrollSource =>
+                            // 处理固定头部时，下拉头部出来然后又上拉的情况
                             var y = yOffset
-                            if(model.fixedContent && model.headerHeight>0.0 && yOffset > 0.0 && model.refreshState == 1){
+                            if (model.fixedContent && model.headerHeight > 0.0 && yOffset > 0.0 &&
+                                model.refreshState == RefreshStateEnum.TO_REFRESH) {
                                 // 固定顶部，顶部布局高度大于0，上拉偏移量，拖动状态。 - Scroll不滑动
                                 y = 0.0
                             }
-                            return OffsetResult(xOffset,y)
-                    })
+                            return OffsetResult(xOffset, y)
+                        }
+                    )
                     .onTouch({event => touchEventFunction(event)})
                 }
-            }
-            .width(100.percent)
+            }.width(100.percent)
+        }
+    }
+
+    /**
+     * 顶部控件是否显示
+     */
+    func isVisibleHeader(): Visibility {
+        if (headerIsVisibleLoadMore && (model.refreshPosition == RefreshPositionEnum.TOP_AND_BOTTOM ||
+            model.refreshPosition == RefreshPositionEnum.TOP)) {
+            // 控件状态显示，并且支持顶部加载
+            Visibility.Visible
+        } else {
+            model.headerHeight = 0.0
+            Visibility.None
+        }
+    }
+
+    /**
+     * 底部控件是否显示
+     */
+    func isVisibleFooter(): Visibility {
+        if (footerIsVisibleLoadMore && (model.refreshPosition == RefreshPositionEnum.TOP_AND_BOTTOM ||
+            model.refreshPosition == RefreshPositionEnum.BOTTOM)) {
+            // 控件状态显示，并且支持底部加载
+            Visibility.Visible
+        } else {
+            model.footerHeight = 0.0
+            Visibility.None
         }
     }
 
@@ -144,13 +165,13 @@ public class SmartRefreshSecond {
      * 刷新结束，重置数据状态
      */
     func refreshClose() {
-        model.refreshState = 0 // 刷新状态更新 - 初始状态未刷新
         model.headerHeight = 0.0 // 头部实际高度置为0
         headerIsVisibleLoadMore = false // 头部布局隐藏
         isHeader = true // 头部布局贝塞尔曲线可以绘制
         model.footerHeight = 0.0 // 尾部实际高度置为0
         footerIsVisibleLoadMore = false // 尾部布局隐藏
         isFooter = true // 尾部布局贝塞尔曲线可以绘制
+        model.refreshState = RefreshStateEnum.NONE // 刷新状态更新 - 初始状态未刷新
     }
 
     /**
@@ -186,7 +207,7 @@ public class SmartRefreshSecond {
      * 手指移动
      */
     func touchTypeMove(event: TouchEvent) {
-        if (model.refreshState == 2 || model.refreshState == 3) {
+        if (model.refreshState == RefreshStateEnum.REFRESHING || model.refreshState == RefreshStateEnum.REFRESH_FINISH) {
             // 正在刷新或者刷新结束动画中，直接返回不做任何操作
             fristY = event.touches[0].y // 每次滑动前移动偏移量
             topDownY = event.touches[0].y // 需要一直刷新的顶部偏移量，到顶部时不刷新
@@ -195,30 +216,30 @@ public class SmartRefreshSecond {
         }
         let componentInfoFooter: ComponentInfo = getRectangleById("footer_view") // 底部布局大小、位置、平移缩放旋转及仿射矩阵属性信息
         // 顶部布局大小、位置、平移缩放旋转及仿射矩阵属性信息
-        let componentInfoHeader: ComponentInfo = if(model.fixedContent){
+        let componentInfoHeader: ComponentInfo = if (model.fixedContent) {
             getRectangleById("header_view1")
-        }else {
+        } else {
             getRectangleById("header_view2")
         }
-        let heightFooter:Float64 = px2vp(componentInfoFooter.size.height.px).getOrThrow().value // 底部布局高度
-        let heightHeader:Float64 = px2vp(componentInfoHeader.size.height.px).getOrThrow().value // 顶部布局高度
+        let heightFooter: Float64 = px2vp(componentInfoFooter.size.height.px).getOrThrow().value // 底部布局高度
+        let heightHeader: Float64 = px2vp(componentInfoHeader.size.height.px).getOrThrow().value // 顶部布局高度
         // 判断是都滑动到顶部边界
         secondIsTop = if (tmpYOffset == 0.0) {
-             true
+            true
         } else {
             false
         }
         secondIsEnd = model.scroller.isAtEnd() // 判断是否滑动到底部边界
         secondY = event.touches[0].y // 每次滑动后移动偏移量
-        var h:Float64 = abs(secondY - fristY) // 两次滑动偏移量
+        var h: Float64 = abs(secondY - fristY) // 两次滑动偏移量
         // 本次滑动的方向
-        secondDragDirection = if((secondY - fristY) > 0.0){
+        secondDragDirection = if ((secondY - fristY) > 0.0) {
             true
-        }else{
+        } else {
             false
         }
-        if(!secondIsEnd){
-            if(heightFooter > 0.0){
+        if (!secondIsEnd) {
+            if (heightFooter > 0.0) {
                 // 底部布局高度大于0
                 secondIsEnd = true
             }
@@ -227,32 +248,32 @@ public class SmartRefreshSecond {
         fristIsTop = secondIsTop // 重置是否到顶部数据
         fristIsEnd = secondIsEnd // 重置是否到底部数据
         fristDragDirection = secondDragDirection // 重置拉动方向数据
-        model.refreshState = 1 // 状态置为拖动状态
-        if(secondDragDirection){
+        model.refreshState = RefreshStateEnum.TO_REFRESH // 状态置为拖动状态
+        if (secondDragDirection) {
             // 下拉
-            if(heightFooter <= 0.0 && !secondIsEnd){
+            if (heightFooter <= 0.0 && !secondIsEnd) {
                 // 未出现底部布局的下拉
-                if(heightHeader > 0.0 && secondIsTop){
+                if (heightHeader > 0.0 && secondIsTop) {
                     // 顶部布局高度大于0，并且在顶部 - 顶部布局出来了并且持续下拉
                     let dragOffsetY = abs(secondY - topDownY)
                     if (dragOffsetY <= model.initHeaderHeight) {
                         model.headerHeight = dragOffsetY
-                    }else {
-                        model.headerHeight = model.initHeaderHeight + pow( dragOffsetY - model.initHeaderHeight, 0.8)
+                    } else {
+                        model.headerHeight = model.initHeaderHeight + pow(dragOffsetY - model.initHeaderHeight, 0.8)
                     }
                     if (isHeader) {
                         isHeader = false // 不可以绘制
                         model.refreshHeaderCallback() // 调用回调方法
                     }
-                }else if(heightHeader <= 0.0 && secondIsTop){
+                } else if (heightHeader <= 0.0 && secondIsTop) {
                     // 顶部布局高度小于等于0，并且在顶部 - 顶部布局刚出边界
                     topDownY = secondY
                     headerIsVisibleLoadMore = true // 显示顶部布局
                     model.headerHeight = 0.1 // 增加0.1顶部布局高度
-                }else if(heightHeader <= 0.0 && !secondIsTop){
+                } else if (heightHeader <= 0.0 && !secondIsTop) {
                     // 顶部布局高度小于等于0，并且不在顶部 - 顶部布局未出现并且持续下拉
                     topDownY = secondY
-                }else if(heightHeader > 0.0 && !secondIsTop){
+                } else if (heightHeader > 0.0 && !secondIsTop) {
                     // 顶部布局高度小于等于大于0，并且不在顶部 - 错误状态
                     model.headerHeight = 0.0 // 重置顶部高度
                     headerIsVisibleLoadMore = false // 隐藏顶部布局
@@ -260,38 +281,38 @@ public class SmartRefreshSecond {
                 }
             } else {
                 // 出现底部布局的下拉
-                model.footerHeight = if((model.footerHeight  - h) >=0.0 ){
+                model.footerHeight = if ((model.footerHeight - h) >= 0.0) {
                     // 底部布局高度 = 上次底部布局高度 - 这次滑动偏移量
-                    model.footerHeight  - h
-                }else {
+                    model.footerHeight - h
+                } else {
                     0.0
                 }
             }
         } else {
             // 上拉
-            if(heightHeader <= 0.0 && !secondIsTop){
+            if (heightHeader <= 0.0 && !secondIsTop) {
                 // 未出现顶部布局的上拉
-                if(heightFooter > 0.0 && secondIsEnd){
+                if (heightFooter > 0.0 && secondIsEnd) {
                     // 底部布局高度大于0，并且在底部 - 底部布局出来了并且持续上拉
                     let dragOffsetY = abs(secondY - endDownY)
                     if (dragOffsetY <= model.initFooterHeight) {
                         model.footerHeight = dragOffsetY
                     } else {
-                        model.footerHeight = model.initFooterHeight + pow( dragOffsetY - model.initFooterHeight, 0.8)
+                        model.footerHeight = model.initFooterHeight + pow(dragOffsetY - model.initFooterHeight, 0.8)
                     }
                     if (isFooter) {
                         isFooter = false // 不可以绘制
                         model.refreshHeaderCallback() // 调用回调方法
                     }
-                }else if(heightFooter <= 0.0 && secondIsEnd){
+                } else if (heightFooter <= 0.0 && secondIsEnd) {
                     // 底部布局高度小于等于0，并且在底部 - 底部布局刚出边界
                     endDownY = secondY
                     footerIsVisibleLoadMore = true // 显示底部布局
                     model.footerHeight = 0.1 // 增加0.1底部布局高度
-                }else if(heightFooter <= 0.0 && !secondIsEnd){
+                } else if (heightFooter <= 0.0 && !secondIsEnd) {
                     // 底部布局高度小于等于0，并且不在底部 - 底部布局未出现并且持续上拉
                     endDownY = secondY
-                }else if(heightFooter > 0.0 && !secondIsEnd){
+                } else if (heightFooter > 0.0 && !secondIsEnd) {
                     // 底部布局高度小于等于大于0，并且不在底部 - 错误状态
                     model.footerHeight = 0.0 // 重置底部高度
                     footerIsVisibleLoadMore = false // 隐藏底部布局
@@ -299,10 +320,10 @@ public class SmartRefreshSecond {
                 }
             } else {
                 // 出现顶部布局的上拉
-                model.headerHeight = if((model.headerHeight  - h)>=0.0 ){
+                model.headerHeight = if ((model.headerHeight - h) >= 0.0) {
                     // 顶部布局高度 = 上次顶部布局高度 - 这次滑动偏移量
-                    model.headerHeight  - h
-                }else {
+                    model.headerHeight - h
+                } else {
                     0.0
                 }
             }
@@ -313,7 +334,7 @@ public class SmartRefreshSecond {
      * 手指抬起
      */
     func touchTypeUp(event: TouchEvent) {
-        if(model.refreshState == 1){
+        if (model.refreshState == RefreshStateEnum.TO_REFRESH) {
             if (model.headerHeight < model.initHeaderHeight && model.footerHeight < model.initFooterHeight) {
                 // 未滑动到指定位置
                 refreshClose()
@@ -321,32 +342,30 @@ public class SmartRefreshSecond {
                 // 顶部刷新
                 model.headerHeight = model.initHeaderHeight // 重置头部高度
                 model.scroller.scrollEdge(Edge.Top)
-                model.refreshState = 2 // 更改为刷新态
+                model.refreshState = RefreshStateEnum.REFRESHING // 更改为刷新态
                 headerIsVisibleLoadMore = true // 头部布局是否显示 - true:显示布局，false：不显示布局
                 footerIsVisibleLoadMore = false // 尾部布局是否显示 - true:显示布局，false：不显示布局
+
                 // 头部布局开始刷新
-                model.topCallback(
-                    {
-                        =>
-                        // 刷新结束回调
-                        refreshClose()
-                    }
-                )
+                model.topCallback({
+                    =>
+                    // 刷新结束回调
+                    refreshClose()
+                })
             } else if (model.headerHeight < model.initHeaderHeight && model.footerHeight >= model.initFooterHeight) {
                 // 底部刷新
                 model.footerHeight = model.initFooterHeight // 重置尾部高度
                 model.scroller.scrollEdge(Edge.Bottom)
-                model.refreshState = 2 // 更改为刷新态
+                model.refreshState = RefreshStateEnum.REFRESHING // 更改为刷新态
                 headerIsVisibleLoadMore = false // 头部布局是否显示 - true:显示布局，false：不显示布局
                 footerIsVisibleLoadMore = true // 尾部布局是否显示 - true:显示布局，false：不显示布局
+
                 // 尾部布局开始刷新
-                model.bottomCallback(
-                    {
-                        =>
-                        // 刷新结束回调
-                        refreshClose()
-                    }
-                )
+                model.bottomCallback({
+                    =>
+                    // 刷新结束回调
+                    refreshClose()
+                })
             } else if (model.headerHeight >= model.initHeaderHeight && model.footerHeight >= model.initFooterHeight) {
                 // 错误状态
                 refreshClose()
@@ -359,7 +378,7 @@ public class SmartRefreshSecond {
 public class SmartRefreshSecondModel {
     var scroller: Scroller = Scroller() // 可滚动容器组件的控制器
     @Publish
-    public var refreshState: Int64 = 0 // 刷新状态 | 0 NONE | 1 TOREFRESH | 2 REFRESHING | 3 REFRESHFINISH
+    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE // 刷新状态 - 内部判断不对外公开
     @Publish
     var expand: Bool = false // 是否显示标题,默认不显示
     @Publish
@@ -373,7 +392,7 @@ public class SmartRefreshSecondModel {
     @Publish
     var titleTextSize: Float64 = 16.0 // 标题文字大小。默认16
     @Publish
-    var refreshPosition: Int64 = 2 // 判断是否需要下拉刷新和上拉加载，TOP = 0, BOTTOM = 1, TOPANDBOTTOM = 2
+    var refreshPosition: RefreshPositionEnum = RefreshPositionEnum.TOP_AND_BOTTOM // 判断是否需要下拉刷新和上拉加载
     @Publish
     var initRefreshing: Bool = true // 第一次进入页面是否下拉刷新，默认刷新
     @Publish
@@ -409,7 +428,7 @@ public class SmartRefreshSecondModel {
      * @param expand 是否显示标题
      * @return SmartRefreshSecondModel 当前对象
      */
-    public func setExpand(expand: Bool) : SmartRefreshSecondModel{
+    public func setExpand(expand: Bool): SmartRefreshSecondModel {
         this.expand = expand
         return this
     }
@@ -420,7 +439,7 @@ public class SmartRefreshSecondModel {
      * @param titleName 标题内容
      * @return SmartRefreshSecondModel 当前对象
      */
-    public func setTitleName(titleName: String) : SmartRefreshSecondModel{
+    public func setTitleName(titleName: String): SmartRefreshSecondModel {
         this.titleName = titleName
         return this
     }
@@ -431,7 +450,7 @@ public class SmartRefreshSecondModel {
      * @param titleHeight 标题高度
      * @return SmartRefreshSecondModel 当前对象
      */
-    public func setTitleHeight(titleHeight: Float64) : SmartRefreshSecondModel{
+    public func setTitleHeight(titleHeight: Float64): SmartRefreshSecondModel {
         this.titleHeight = titleHeight
         return this
     }
@@ -442,7 +461,7 @@ public class SmartRefreshSecondModel {
      * @param titleBackgroundColor 标题背景颜色
      * @return SmartRefreshSecondModel 当前对象
      */
-    public func setTitleBackgroundColor(titleBackgroundColor: Color) : SmartRefreshSecondModel{
+    public func setTitleBackgroundColor(titleBackgroundColor: Color): SmartRefreshSecondModel {
         this.titleBackgroundColor = titleBackgroundColor
         return this
     }
@@ -453,8 +472,19 @@ public class SmartRefreshSecondModel {
      * @param titleTextColor 标题文字颜色
      * @return SmartRefreshSecondModel 当前对象
      */
-    public func setTitleTextColor(titleTextColor: Color) : SmartRefreshSecondModel{
+    public func setTitleTextColor(titleTextColor: Color): SmartRefreshSecondModel {
         this.titleTextColor = titleTextColor
+        return this
+    }
+
+    /**
+     * 判断是否需要下拉刷新和上拉加载
+     *
+     * @param refreshPosition 是否需要下拉刷新和上拉加载
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setRefreshPosition(refreshPosition: RefreshPositionEnum): SmartRefreshSecondModel {
+        this.refreshPosition = refreshPosition
         return this
     }
 
@@ -464,7 +494,7 @@ public class SmartRefreshSecondModel {
      * @param titleTextSize 标题文字大小
      * @return SmartRefreshSecondModel 当前对象
      */
-    public func setTitleTextSize(titleTextSize: Float64) : SmartRefreshSecondModel{
+    public func setTitleTextSize(titleTextSize: Float64): SmartRefreshSecondModel {
         this.titleTextSize = titleTextSize
         return this
     }
@@ -541,7 +571,7 @@ public class SmartRefreshSecondModel {
      * @param topCallback 下拉刷新接口回调
      * @return SmartRefreshSecondModel 当前对象
      */
-    public func setTopCallback(topCallback: (() -> Unit) -> Unit) : SmartRefreshSecondModel{
+    public func setTopCallback(topCallback: (() -> Unit) -> Unit): SmartRefreshSecondModel {
         this.topCallback = topCallback
         return this
     }
@@ -574,7 +604,7 @@ public class SmartRefreshSecondModel {
      * @param topCallback 上拉加载接口回调
      * @return SmartRefreshSecondModel 当前对象
      */
-    public func setBottomCallback(bottomCallback: (() -> Unit) -> Unit) : SmartRefreshSecondModel{
+    public func setBottomCallback(bottomCallback: (() -> Unit) -> Unit): SmartRefreshSecondModel {
         this.bottomCallback = bottomCallback
         return this
     }
