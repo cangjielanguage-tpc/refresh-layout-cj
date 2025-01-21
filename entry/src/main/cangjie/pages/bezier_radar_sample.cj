@@ -86,14 +86,14 @@ public class BezierRadarSample {
                 callback()
             }
         })
-        model.setFooterDataCallback({
-            callback =>
-            // 模拟网络刷新
-            Timer.once(5000 * Duration.millisecond) {
-                // 网络刷新结束
-                callback()
-            }
-        })
+//        model.setFooterDataCallback({
+//            callback =>
+//            // 模拟网络刷新
+//            Timer.once(5000 * Duration.millisecond) {
+//                // 网络刷新结束
+//                callback()
+//            }
+//        })
         return model
     }
 

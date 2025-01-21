@@ -6,11 +6,11 @@ package refreshlayout.bezierradar
 import ohos.state_macro_manage.*
 
 @Component
-public class BezierRadar {
+public class BezierRadarHeaderLayout {
     @Link
-    var smartModel: SmartRefreshForBezierRadarModel
+    var smartModel: BezierRadarModel
     @State
-    var radarModel: BezierRadarModel = BezierRadarModel().initData()
+    var radarModel: BezierRadarHeaderModel = BezierRadarHeaderModel().initData()
     @State
     var beforeEnableHorizontalDrag: Bool = false
     @State
@@ -21,45 +21,78 @@ public class BezierRadar {
     private let canvasSettings: RenderingContextSettings = RenderingContextSettings(antialias: true)
     private let canvasContext: CanvasRenderingContext2D = CanvasRenderingContext2D(this.canvasSettings)
     private var canvasReady: Bool = false
-    private var status: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH
+    private var status: RefreshStateEnum = NONE_REFRESH
     private var index: Int64 = 0
     private var screenWidth: Int32 = getDefaultDisplaySync().width
     private var screenHeight: Int32 = getDefaultDisplaySync().height
 
-    private var drawTimer: ?Timer = None
+    var headerRefreshTimer: ?Timer = None
 
+    // 动画刷新速率，30ms刷新一次
+    var timerRefreshRate: Duration = 30 * Duration.millisecond
+    // 记录结束动画持续时长
+    var endAnimationTime: Duration = 0 * Duration.millisecond
+    // 是否可以刷新，已经在刷新中为false，可以刷新为true
+    var refreshCanStart: Bool = true
+
+    var multiple3: Float64 = 3.0
+    var bounceCount: Int64 = 0
     @State
-    var isRefreshing: Bool = false
-    @State
-    var refreshGenerationId: Int64 = 0
+    var smoothPathCmd: String = ""
 
     protected override func aboutToAppear(): Unit {
-        smartModel.refreshHeaderFinishState = false
+        multiple3 = pxTovpRes()
         radarModel.setMWidth(Int64(screenWidth))
-        smartModel.setRefreshHeaderDraw({=> draw()})
-        smartModel.setRefreshHeaderFinish({=> stopDraw()})
+        smartModel.setHeaderDrawStartFunc({=> draw()})
         if (smartModel.initRefreshing) {
-            smartModel.refreshHeaderDraw()
+            smartModel.headerDrawStartFunc()
             smartModel.initRefreshing = false
         }
     }
 
     protected override func aboutToDisappear(): Unit {
-        stopDraw()
+        headerRefreshTimer?.cancel()
+        headerRefreshTimer = Option<Timer>.None
     }
 
     func draw(): Unit {
-        drawTimer = Timer.repeatDuring(smartModel.refreshDuration, 20 * Duration.millisecond, 30 * Duration.millisecond,
-            {
-            => initConfig()
-        }, style: CatchupStyle.Burst)
-    }
+        // 触发主界面数据刷新，控制只触发一次
+        if (smartModel.refreshState == REFRESHING && refreshCanStart) {
+            refreshCanStart = false
+        }
+        headerRefreshTimer = Timer.once(timerRefreshRate) {
+            =>
+                let initTopHeight = if (smartModel.headerHeight < smartModel.initHeaderHeight) {
+                    smartModel.headerHeight * multiple3
+                } else {
+                    smartModel.initHeaderHeight * multiple3
+                }
 
-    func stopDraw(): Unit {
-        smartModel.refreshHeaderFinishState = true
-        refreshGenerationId = 0
-        drawTimer?.cancel()
-        drawTimer = Option<Timer>.None
+                if (smartModel.refreshState == TO_REFRESH) {
+                    bounceCount = 0
+                    let bottomCircleStartY = smartModel.headerHeight * multiple3
+                    launch {
+                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
+                    }
+                    onDraw()
+                }else if (smartModel.refreshState == REFRESH_FINISH) { // 刷新完成后
+                    refreshCanStart = true
+                    // 更新持续时间
+                    endAnimationTime += timerRefreshRate
+                    // 判断持续时间是否超过设置
+                    if (endAnimationTime >= smartModel.getRefreshFinishStopDuration()) {
+                        // 超过就通知主界面结束刷新
+                        endAnimationTime = 0 * Duration.millisecond
+                        headerRefreshTimer?.cancel()
+                        headerRefreshTimer = Option<Timer>.None
+                        smartModel.headerDrawStopFunc()
+                    } else {
+                        initConfig() // 继续调用自己，保持刷新
+                    }
+                } else { // 刷新中，调用自己
+                    initConfig()
+                }
+        }
     }
 
     func initConfig(): Unit {
@@ -75,8 +108,6 @@ public class BezierRadar {
             beforeRadarFillColor = smartModel.getRadarFillColor()
         }
 
-        refreshGenerationId++
-
         if (status == RefreshStateEnum.TO_REFRESH || radarModel.mRadarAngle >= 360.0) {
             radarModel.mRadarAngle = 0.0
         }
@@ -84,32 +115,47 @@ public class BezierRadar {
             radarModel.mRadarAngle += 13.0
         }
         status = smartModel.refreshState
+        onDraw()
     }
 
     func build() {
         Flex(FlexParams(justifyContent: FlexAlign.Center)) {
-            if (smartModel.refreshState == RefreshStateEnum.REFRESHING || smartModel.refreshState == RefreshStateEnum.TO_REFRESH) {
+            if (smartModel.refreshState == TO_REFRESH) { //拖住过程中的样式
+                Stack(Alignment.Center) {
+                    Path()
+                        .width(100.percent)
+                        .height(smartModel.headerHeight)
+                        .commands(smoothPathCmd)
+                        .fill(radarModel.mBackWaveColor)
+                }
+            } else if (smartModel.refreshState == RefreshStateEnum.REFRESHING) {
                 Stack() {
-                    Text("${onDraw(refreshGenerationId)}").width(100.percent).visibility(Visibility.None)
-                    Canvas(canvasContext).width(100.percent).onReady(
-                        {
-                            =>
-                            canvasReady = true
-                            canvasContext.lineWidth(3)
-                        }
-                    ).onAreaChange({
-                        oldArea, newArea =>
-                            radarModel.mWidth = Int64(vp2px(newArea.width.vp).getOrThrow().value)
-                            radarModel.mHeight = Int64(vp2px(newArea.height.vp).getOrThrow().value)
-                    })
-                }.height(100.percent).width(100.percent)
+                    Canvas(canvasContext)
+                        .width(100.percent)
+                        .onReady(
+                            {
+                                =>
+                                canvasReady = true
+                                canvasContext.lineWidth(3)
+                            }
+                        )
+                        .onAreaChange(
+                            {
+                                oldArea, newArea =>
+                                //                            radarModel.mWidth = Int64(vp2px(newArea.width.vp).getOrThrow().value)
+                                //                            radarModel.mHeight = Int64(vp2px(newArea.height.vp).getOrThrow().value)
+                                radarModel.mWidth = Int64(newArea.width)
+                                radarModel.mHeight = Int64(newArea.height)
+                            }
+                        )
+                }.height(100.percent).width(100.percent).backgroundColor(radarModel.mBackWaveColor)
             }
         }.width(100.percent).height(100.percent).backgroundColor(Color.WHITE)
     }
 
-    func onDraw(id: Int64): Int8 {
+    func onDraw(): Unit {
         if (!canvasReady) {
-            return -1
+            return
         }
         let width: Int64 = radarModel.mWidth
         let height: Int64 = radarModel.mHeight
@@ -121,48 +167,42 @@ public class BezierRadar {
                 radarModel.isFirstGetTime = false
             }
             radarModel.lastTime = SystemDateTime.getTime(isNano: false)
-            if (radarModel.lastTime - radarModel.firstTime <= 600) {
+            if (radarModel.lastTime - radarModel.firstTime <= 600) { // 600ms内绘制贝塞尔效果
                 if (index < radarModel.waveArray.size) {
-                	radarModel.mWaveHeight = radarModel.waveArray[index]
+                    radarModel.mWaveHeight = radarModel.waveArray[index]
                 } else {
-                	radarModel.mWaveHeight = 0.0
+                    radarModel.mWaveHeight = 0.0
                 }
-                radarModel.drawWave(canvasContext, width)
+                launch{
+                    radarModel.drawWave(canvasContext, width)
+                }
                 index++
-            } else if ((radarModel.lastTime - radarModel.firstTime > 600) && (radarModel.lastTime - radarModel.firstTime <=
-                smartModel.getRefreshDuration() - 300)) {
-                radarModel.drawRadar(canvasContext, width, height)
-            } else if (radarModel.lastTime - radarModel.firstTime <= smartModel.getRefreshDuration() - 300) {
-                radarModel.mRippleRadius += radarModel.mRippleRadiusAdd
+            } else { // 绘制雷达效果
+                launch{
+                    radarModel.drawRadar(canvasContext, width, height)
+                }
+            }
+        } else if (smartModel.refreshState == RefreshStateEnum.REFRESH_FINISH) {
+            // 绘制结束动画
+            radarModel.mRippleRadius += radarModel.mRippleRadiusAdd
+            launch{
                 radarModel.drawRipple(canvasContext, width, height)
             }
-        } else if (smartModel.refreshState == RefreshStateEnum.TO_REFRESH) {
-            radarModel.isFirstGetTime = true
-            radarModel.mWaveHeight = 0.0
-            radarModel.firstTime = 0
-            radarModel.lastTime = 0
-            radarModel.mRippleRadius = 500.0
-            index = 0
-            if (smartModel.getOffset() >= 1.0) {
-                if (radarModel.mWavePulling) {
-                    radarModel.mWaveHeight = (smartModel.getOffset() - 1.0) * 500.0
-                }
-
-                if (radarModel.mEnableHorizontalDrag) {
-                    radarModel.mWaveOffsetX = vp2px(smartModel.getCurrentMouseX().vp).
-                        getOrThrow().value
-                }
-            }
-            radarModel.drawWave(canvasContext, width)
-            radarModel.mDotFraction = smartModel.getOffset()
-            radarModel.drawDot(canvasContext, width, height)
         }
-        return 0
+        draw()
+    }
+
+    func getOffset(): Float64 {
+        if (smartModel.headerHeight > smartModel.initHeaderHeight) {
+            return smartModel.headerHeight / smartModel.initHeaderHeight
+        } else {
+            return (smartModel.headerHeight - smartModel.latestYOffset) / smartModel.initHeaderHeight
+        }
     }
 }
 
 @Observed
-public class BezierRadarModel {
+public class BezierRadarHeaderModel {
     @Publish
     var mWidth: Int64 = 720
     @Publish
@@ -178,7 +218,7 @@ public class BezierRadarModel {
     @Publish
     var mEnableHorizontalDrag: Bool = false
     @Publish
-    var mWaveTop: Float64 = 300.0
+    var mWaveTop: Float64 = 200.0
     @Publish
     var mWaveHeight: Float64 = 0.0
     @Publish
@@ -214,21 +254,21 @@ public class BezierRadarModel {
 
     let pointNumber: Int64 = 7
 
-    func initData(): BezierRadarModel {
+    func initData(): BezierRadarHeaderModel {
         mDotRadius = if (let Some(v) <- vp2px(7.0.vp)) {
-        	v.value
+            v.value
         } else {
-        	0.0
+            0.0
         }
         mRadarRadius = if (let Some(v) <- vp2px(20.0.vp)) {
-        	v.value
+            v.value
         } else {
-        	0.0
+            0.0
         }
         mRadarCircle = if (let Some(v) <- vp2px(7.0.vp)) {
-        	v.value
+            v.value
         } else {
-        	0.0
+            0.0
         }
         mRadarScale = 1.0
         waveArray.concat(Array<Float64>(20, item: 0.0))
@@ -236,153 +276,124 @@ public class BezierRadarModel {
     }
 
     func drawWave(canvas: CanvasRenderingContext2D, width: Int64) {
-        launch {
-            canvas.clearRect(0, 0, mWidth, mHeight)
-            canvas.beginPath()
-            canvas.moveTo(0, 0)
-            canvas.lineTo(0.0, if (let Some(v) <- px2vp(mWaveTop.px)) {
-                v.value
-            } else {
-                0.0
-            })
+//        canvas.clearRect(0, 0, mWidth, mHeight)
+        canvas.beginPath()
+        canvas.moveTo(0, 0)
+        canvas.lineTo(0.0, mWaveTop)
 
-            var cpx = 0.0
-            var cpy = if (let Some(v) <- px2vp((mWaveTop + mWaveHeight).px)) {
-                v.value
-            } else {
-                0.0
-            }
+        var cpx = 0.0
+        var cpy = mWaveTop + mWaveHeight
 
-            var x = if (let Some(v) <- px2vp(width.px)) {
-                v.value
-            } else {
-                0.0
-            }
-            var y = if (let Some(v) <- px2vp(mWaveTop.px)) {
-                v.value
-            } else {
-                0.0
-            }
-
-            if (mWaveOffsetX >= 0.0) {
-                cpx = if (let Some(v) <- px2vp(mWaveOffsetX.px)) {
-                    v.value
-                } else {
-                    0.0
-                }
-            } else {
-                cpx = if (let Some(v) <- px2vp((width / 2).px)) {
-                    v.value
-                } else {
-                    0.0
-                }
-            }
-            canvas.quadraticCurveTo(cpx, cpy, x, y)
-
-            canvas.lineTo(x, 0.0)
-            canvas.fillStyle(mBackWaveColor)
-            canvas.fill()
+        var x = if (let Some(v) <- px2vp(width.px)) {
+            v.value
+        } else {
+            0.0
         }
+        var y = mWaveTop
+
+        if (mWaveOffsetX >= 0.0) {
+            cpx = mWaveOffsetX
+        } else {
+            cpx = if (let Some(v) <- px2vp((width / 2).px)) {
+                v.value
+            } else {
+                0.0
+            }
+        }
+        canvas.quadraticCurveTo(cpx, cpy, x, y)
+
+        canvas.lineTo(x, 0.0)
+        canvas.fillStyle(mBackWaveColor)
+        canvas.fill()
     }
 
     func drawDot(canvas: CanvasRenderingContext2D, width: Int64, height: Int64) {
         if (mDotAlpha > 0) {
-            launch {
-                canvas.fillStyle(mAccentColor)
+            canvas.fillStyle(mAccentColor)
 
-                var wide: Float64 = 0.0
-                var high: Float64 = 0.0
+            var wide: Float64 = 0.0
+            var high: Float64 = 0.0
 
-                if (mDotFraction > 1.0) {
-                    wide = (1.0 * Float64(width) / Float64(pointNumber)) * mDotFraction -
-                        (mDotFraction - 1.0) * (1.0 * Float64(width) / Float64(pointNumber)) / mDotFraction
-                    high = Float64(height) - ((mDotFraction - 1.0) * Float64(height) / location / mDotFraction)
+            if (mDotFraction > 1.0) {
+                wide = (1.0 * Float64(width) / Float64(pointNumber)) * mDotFraction -
+                    (mDotFraction - 1.0) * (1.0 * Float64(width) / Float64(pointNumber)) / mDotFraction
+                high = Float64(height) - ((mDotFraction - 1.0) * Float64(height) / location / mDotFraction)
+            } else {
+                wide = (1.0 * Float64(width) / Float64(pointNumber)) * mDotFraction
+                high = Float64(height)
+            }
+
+            for (i in 0..pointNumber) {
+                let index: Int64 = 1 + i - (1 + pointNumber) / 2
+                let alpha: Float32 = Float32(1.0 - (Float64(abs(index)) / Float64(pointNumber) * 2.0))
+
+                let color: Color = Color(255, 255, 255, alpha: alpha)
+                canvas.fillStyle(color)
+
+                var radius: Float64 = mDotRadius * (1.0 - 1.0 / (Float64(height) / 10.0 + 1.0))
+                var x: Float64 = Float64(width) / 2.0 - radius / 2.0 + wide * Float64(index)
+                var y: Float64 = high / location
+
+                var startAngle: Float64 = 0.0
+                var endAngle: Float64 = Float64.PI * 2.0
+
+                canvas.beginPath()
+                canvas.arc(if (let Some(v) <- px2vp(x.px)) {
+                    v.value
                 } else {
-                    wide = (1.0 * Float64(width) / Float64(pointNumber)) * mDotFraction
-                    high = Float64(height)
-                }
-
-                for (i in 0..pointNumber) {
-                    let index: Int64 = 1 + i - (1 + pointNumber) / 2
-                    let alpha: Float32 = Float32(1.0 - (Float64(abs(index)) / Float64(pointNumber) * 2.0))
-
-                    let color: Color = Color(255, 255, 255, alpha: alpha)
-                    canvas.fillStyle(color)
-
-                    var radius: Float64 = mDotRadius * (1.0 - 1.0 / (Float64(height) / 10.0 + 1.0))
-                    var x: Float64 = Float64(width) / 2.0 - radius / 2.0 + wide * Float64(index)
-                    var y: Float64 = high / location
-
-                    var startAngle: Float64 = 0.0
-                    var endAngle: Float64 = Float64.PI * 2.0
-
-                    canvas.beginPath()
-                    canvas.arc(
-                        if (let Some(v) <- px2vp(x.px)) {
-                            v.value
-                        } else {
-                            0.0
-                        },
-                        if (let Some(v) <- px2vp(y.px)) {
-                            v.value
-                        } else {
-                            0.0
-                        },
-                        if (let Some(v) <- px2vp(radius.px)) {
-                            v.value
-                        } else {
-                            0.0
-                        },
-                        startAngle, endAngle)
-                    canvas.fill()
-                }
+                    0.0
+                }, if (let Some(v) <- px2vp(y.px)) {
+                    v.value
+                } else {
+                    0.0
+                }, if (let Some(v) <- px2vp(radius.px)) {
+                    v.value
+                } else {
+                    0.0
+                }, startAngle, endAngle)
+                canvas.fill()
             }
         }
     }
 
     func drawRadar(canvas: CanvasRenderingContext2D, width: Int64, height: Int64) {
         launch {
+//            canvas.fillStyle(mBackWaveColor)
+//            canvas.rect(0, 0, mWidth, mHeight)
+
             var radius: Float64 = mRadarRadius * mRadarScale
             var circle: Float64 = mRadarCircle * mRadarScale
             canvas.fillStyle(mAccentColor)
             canvas.strokeStyle(mAccentColor)
             canvas.beginPath()
-            canvas.arc(
-                if (let Some(v) <- px2vp((Float64(width) / 2.0).px)) {
-                    v.value
-                } else {
-                    0.0
-                },
-                if (let Some(v) <- px2vp((Float64(height) / location).px)) {
-                    v.value
-                } else {
-                    0.0
-                },
-                if (let Some(v) <- px2vp(radius.px)) {
-                    v.value
-                } else {
-                    0.0
-                },
-                0.0, Float64.PI * 2.0)
+            canvas.arc(if (let Some(v) <- px2vp((Float64(width) / 2.0).px)) {
+                v.value
+            } else {
+                0.0
+            }, if (let Some(v) <- px2vp((Float64(height) / location).px)) {
+                v.value
+            } else {
+                0.0
+            }, if (let Some(v) <- px2vp(radius.px)) {
+                v.value
+            } else {
+                0.0
+            }, 0.0, Float64.PI * 2.0)
             canvas.fill()
             canvas.beginPath()
-            canvas.arc(
-                if (let Some(v) <- px2vp((Float64(width) / 2.0).px)) {
-                    v.value
-                } else {
-                    0.0
-                },
-                if (let Some(v) <- px2vp((Float64(height) / location).px)) {
-                    v.value
-                } else {
-                    0.0
-                },
-                if (let Some(v) <- px2vp((radius + circle).px)) {
-                    v.value
-                } else {
-                    0.0
-                },
-                0.0, Float64.PI * 2.0)
+            canvas.arc(if (let Some(v) <- px2vp((Float64(width) / 2.0).px)) {
+                v.value
+            } else {
+                0.0
+            }, if (let Some(v) <- px2vp((Float64(height) / location).px)) {
+                v.value
+            } else {
+                0.0
+            }, if (let Some(v) <- px2vp((radius + circle).px)) {
+                v.value
+            } else {
+                0.0
+            }, 0.0, Float64.PI * 2.0)
             canvas.stroke()
             canvas.strokeStyle(mRadarFillColor)
             canvas.fillStyle(mRadarFillColor)
@@ -416,7 +427,8 @@ public class BezierRadarModel {
                     v.value
                 } else {
                     0.0
-                })
+                }
+            )
             canvas.fill()
             radius = radius + circle
             canvas.beginPath()
@@ -472,7 +484,7 @@ public class BezierRadarModel {
         }
     }
 
-    func setMWidth(mWidth: Int64): BezierRadarModel {
+    func setMWidth(mWidth: Int64): BezierRadarHeaderModel {
         this.mWidth = mWidth
         return this
     }
@@ -481,7 +493,7 @@ public class BezierRadarModel {
         return mWidth
     }
 
-    func setMHeight(mHeight: Int64): BezierRadarModel {
+    func setMHeight(mHeight: Int64): BezierRadarHeaderModel {
         this.mHeight = mHeight
         return this
     }
@@ -490,7 +502,7 @@ public class BezierRadarModel {
         return mHeight
     }
 
-    func setMWaveOffsetX(mWaveOffsetX: Float64): BezierRadarModel {
+    func setMWaveOffsetX(mWaveOffsetX: Float64): BezierRadarHeaderModel {
         this.mWaveOffsetX = mWaveOffsetX
         return this
     }
@@ -499,7 +511,7 @@ public class BezierRadarModel {
         return mWaveOffsetX
     }
 
-    func setMRippleRadius(mRippleRadius: Float64): BezierRadarModel {
+    func setMRippleRadius(mRippleRadius: Float64): BezierRadarHeaderModel {
         this.mRippleRadius = mRippleRadius
         return this
     }
@@ -508,7 +520,7 @@ public class BezierRadarModel {
         return mRippleRadius
     }
 
-    func setMRippleRadiusAdd(mRippleRadiusAdd: Float64): BezierRadarModel {
+    func setMRippleRadiusAdd(mRippleRadiusAdd: Float64): BezierRadarHeaderModel {
         this.mRippleRadiusAdd = mRippleRadiusAdd
         return this
     }
@@ -517,7 +529,7 @@ public class BezierRadarModel {
         return mRippleRadiusAdd
     }
 
-    func setMEnableHorizontalDrag(mEnableHorizontalDrag: Bool): BezierRadarModel {
+    func setMEnableHorizontalDrag(mEnableHorizontalDrag: Bool): BezierRadarHeaderModel {
         this.mEnableHorizontalDrag = mEnableHorizontalDrag
         return this
     }
@@ -526,7 +538,7 @@ public class BezierRadarModel {
         return mEnableHorizontalDrag
     }
 
-    func setMBackWaveColor(mBackWaveColor: Color): BezierRadarModel {
+    func setMBackWaveColor(mBackWaveColor: Color): BezierRadarHeaderModel {
         this.mBackWaveColor = mBackWaveColor
         return this
     }
@@ -535,7 +547,7 @@ public class BezierRadarModel {
         return mBackWaveColor
     }
 
-    func setMRadarFillColor(mRadarFillColor: Color): BezierRadarModel {
+    func setMRadarFillColor(mRadarFillColor: Color): BezierRadarHeaderModel {
         this.mRadarFillColor = mRadarFillColor
         return this
     }
@@ -544,7 +556,7 @@ public class BezierRadarModel {
         return mRadarFillColor
     }
 
-    func setMAccentColor(mAccentColor: Color): BezierRadarModel {
+    func setMAccentColor(mAccentColor: Color): BezierRadarHeaderModel {
         this.mAccentColor = mAccentColor
         return this
     }
@@ -553,7 +565,7 @@ public class BezierRadarModel {
         return mAccentColor
     }
 
-    func setMWavePulling(mWavePulling: Bool): BezierRadarModel {
+    func setMWavePulling(mWavePulling: Bool): BezierRadarHeaderModel {
         this.mWavePulling = mWavePulling
         return this
     }
@@ -562,7 +574,7 @@ public class BezierRadarModel {
         return mWavePulling
     }
 
-    func setMWaveTop(mWaveTop: Float64): BezierRadarModel {
+    func setMWaveTop(mWaveTop: Float64): BezierRadarHeaderModel {
         this.mWaveTop = mWaveTop
         return this
     }
@@ -571,7 +583,7 @@ public class BezierRadarModel {
         return mWaveTop
     }
 
-    func setMWaveHeight(mWaveHeight: Float64): BezierRadarModel {
+    func setMWaveHeight(mWaveHeight: Float64): BezierRadarHeaderModel {
         this.mWaveHeight = mWaveHeight
         return this
     }
@@ -580,7 +592,7 @@ public class BezierRadarModel {
         return mWaveHeight
     }
 
-    func setMDotAlpha(mDotAlpha: UInt8): BezierRadarModel {
+    func setMDotAlpha(mDotAlpha: UInt8): BezierRadarHeaderModel {
         this.mDotAlpha = mDotAlpha
         return this
     }
@@ -589,7 +601,7 @@ public class BezierRadarModel {
         return mDotAlpha
     }
 
-    func setMDotRadius(mDotRadius: Float64): BezierRadarModel {
+    func setMDotRadius(mDotRadius: Float64): BezierRadarHeaderModel {
         this.mDotRadius = mDotRadius
         return this
     }
@@ -598,7 +610,7 @@ public class BezierRadarModel {
         return mDotRadius
     }
 
-    func setMRadarAngle(mRadarAngle: Float64): BezierRadarModel {
+    func setMRadarAngle(mRadarAngle: Float64): BezierRadarHeaderModel {
         this.mRadarAngle = mRadarAngle
         return this
     }
@@ -607,7 +619,7 @@ public class BezierRadarModel {
         return mRadarAngle
     }
 
-    func setLocation(location: Float64): BezierRadarModel {
+    func setLocation(location: Float64): BezierRadarHeaderModel {
         this.location = location
         return this
     }
@@ -616,7 +628,7 @@ public class BezierRadarModel {
         return location
     }
 
-    func setMRadarRadius(mRadarRadius: Float64): BezierRadarModel {
+    func setMRadarRadius(mRadarRadius: Float64): BezierRadarHeaderModel {
         this.mRadarRadius = mRadarRadius
         return this
     }
@@ -625,7 +637,7 @@ public class BezierRadarModel {
         return mRadarRadius
     }
 
-    func setMRadarCircle(mRadarCircle: Float64): BezierRadarModel {
+    func setMRadarCircle(mRadarCircle: Float64): BezierRadarHeaderModel {
         this.mRadarCircle = mRadarCircle
         return this
     }
@@ -634,7 +646,7 @@ public class BezierRadarModel {
         return mRadarCircle
     }
 
-    func setMRadarScale(mRadarScale: Float64): BezierRadarModel {
+    func setMRadarScale(mRadarScale: Float64): BezierRadarHeaderModel {
         this.mRadarScale = mRadarScale
         return this
     }

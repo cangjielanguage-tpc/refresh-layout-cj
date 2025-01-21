@@ -328,7 +328,6 @@ public class BaseLayout {
                 // 头部布局开始刷新
                 model.headerDataCallback({
                     =>
-                    // TODO：设置状态为REFRESH_FINISH 触发结束动画
                     model.refreshState = REFRESH_FINISH
                 })
             } else if (model.headerHeight < model.initHeaderHeight && model.footerHeight >= model.initFooterHeight) {
@@ -342,7 +341,6 @@ public class BaseLayout {
                 // 尾部布局开始刷新
                 model.footerDataCallback({
                     =>
-                    // TODO：设置状态为REFRESH_FINISH 触发结束动画
                     model.refreshState = REFRESH_FINISH
                 })
             } else if (model.headerHeight >= model.initHeaderHeight && model.footerHeight >= model.initFooterHeight) {
@@ -476,9 +474,9 @@ public class BaseModel {
     }
 
     /**
-     * 判断是否需要下拉刷新和上拉加载
+     * 选择下拉刷新和上拉加载模式
      *
-     * @param refreshPosition 是否需要下拉刷新和上拉加载
+     * @param refreshPosition 是否需要下拉刷新和上拉加载 TOP只有下拉刷新 BOTTOM只有上拉加载 TOP_AND_BOTTOM上拉和下拉都有
      * @return SmartRefreshSecondModel 当前对象
      */
     public func setRefreshPosition(refreshPosition: RefreshPositionEnum): BaseModel {
@@ -601,7 +599,7 @@ public class BaseModel {
      *
      * @param refreshFinishStopDuration 刷新完成后停留时间
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): BaseModel {
         this.refreshFinishStopDuration = refreshFinishStopDuration
@@ -731,7 +729,7 @@ public class BaseModel {
      *
      * @param accentColor 绘制圆环的颜色
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setAccentColor(accentColor: Color): BaseModel {
         this.accentColor = accentColor
@@ -752,7 +750,7 @@ public class BaseModel {
      *
      * @param textColor 文字颜色
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setTextColor(textColor: Color): BaseModel {
         this.textColor = textColor
@@ -773,7 +771,7 @@ public class BaseModel {
      *
      * @param drawableArrowSize 箭头的绘制长度
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setDrawableArrowSize(drawableArrowSize: Int32): BaseModel {
         if (drawableArrowSize <= 0 || drawableArrowSize > 300 || arrowInitSize < drawableArrowSize) {
@@ -798,7 +796,7 @@ public class BaseModel {
      *
      * @param arrowInitSize 箭头长度默认值
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setArrowInitSize(arrowInitSize: Int32): BaseModel {
         this.arrowInitSize = arrowInitSize
@@ -810,7 +808,7 @@ public class BaseModel {
      *
      * @param canDrawArrow 是否绘制箭头 true: 绘制 false: 不绘制
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setCanDrawArrow(canDrawArrow: Bool): BaseModel {
         this.canDrawArrow = canDrawArrow
@@ -822,7 +820,7 @@ public class BaseModel {
      *
      * @param drawableProgress 是否绘制圆环进度 true: 绘制 false: 不绘制
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setDrawableProgress(drawableProgress: Bool): BaseModel {
         this.drawableProgress = drawableProgress
@@ -843,7 +841,7 @@ public class BaseModel {
      *
      * @param timeShowState 是否显示时间信息 true: 显示 false: 不显示
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setTimeShowState(timeShowState: Bool): BaseModel {
         this.timeShowState = timeShowState
@@ -864,7 +862,7 @@ public class BaseModel {
      *
      * @param refreshHeaderPullDown 下拉过程中显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshHeaderPullDown(refreshHeaderPullDown: String): BaseModel {
         if (!refreshHeaderPullDown.isEmpty()) {
@@ -889,7 +887,7 @@ public class BaseModel {
      *
      * @param refreshHeaderRelease 可以触发刷新但未离手时显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshHeaderRelease(refreshHeaderRelease: String): BaseModel {
         if (!refreshHeaderRelease.isEmpty()) {
@@ -914,7 +912,7 @@ public class BaseModel {
      *
      * @param refreshHeaderRefreshing 刷新中显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshHeaderRefreshing(refreshHeaderRefreshing: String): BaseModel {
         if (!refreshHeaderRefreshing.isEmpty()) {
@@ -939,7 +937,7 @@ public class BaseModel {
      *
      * @param refreshHeaderRefreshFinish 刷新完成显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshHeaderRefreshFinish(refreshHeaderRefreshFinish: String): BaseModel {
         if (!refreshHeaderRefreshFinish.isEmpty()) {
@@ -964,7 +962,7 @@ public class BaseModel {
      *
      * @param refreshHeaderFailed 刷新失败显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshHeaderFailed(refreshHeaderFailed: String): BaseModel {
         if (!refreshHeaderFailed.isEmpty()) {
@@ -989,7 +987,7 @@ public class BaseModel {
      *
      * @param refreshFooterPullDown 上拉时显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshFooterPullDown(refreshFooterPullDown: String): BaseModel {
         if (!refreshFooterPullDown.isEmpty()) {
@@ -1014,7 +1012,7 @@ public class BaseModel {
      *
      * @param refreshFooterRelease 上拉超过一定高度可以触发刷新时显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshFooterRelease(refreshFooterRelease: String): BaseModel {
         if (!refreshFooterRelease.isEmpty()) {
@@ -1039,7 +1037,7 @@ public class BaseModel {
      *
      * @param refreshFooterRefreshing 上拉刷新中显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshFooterRefreshing(refreshFooterRefreshing: String): BaseModel {
         if (!refreshFooterRefreshing.isEmpty()) {
@@ -1064,7 +1062,7 @@ public class BaseModel {
      *
      * @param refreshFooterRefreshFinish 上拉刷新完成显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setRefreshFooterRefreshFinish(refreshFooterRefreshFinish: String): BaseModel {
         if (!refreshFooterRefreshFinish.isEmpty()) {
@@ -1089,7 +1087,7 @@ public class BaseModel {
      *
      * @param refreshFooterFailed 上拉刷新失败显示的信息
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setFefreshFooterFailed(refreshFooterFailed: String): BaseModel {
         if (!refreshFooterFailed.isEmpty()) {
@@ -1114,7 +1112,7 @@ public class BaseModel {
      *
      * @param textSizeTitle 标题文字大小
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setTextSizeTitle(textSizeTitle: Length): BaseModel {
         this.textSizeTitle = textSizeTitle
@@ -1135,7 +1133,7 @@ public class BaseModel {
      *
      * @param textSizeTime 时间信息文字大小
      *
-     * @return BaseModel 当前ClassicsMainModel对象
+     * @return BaseModel 当前BaseModel对象
      */
     public func setTextSizeTime(textSizeTime: Length): BaseModel {
         this.textSizeTime = textSizeTime

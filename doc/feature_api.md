@@ -7,838 +7,453 @@
 
 ### 1 组件主体
 
-#### 1.1 SmartRefreshModel 组件控制器类
+#### 1.1 BaseModel 组件控制器类
 
 ```cangjie
 @Observed
-public class SmartRefreshModel {
+public class BaseModel {
     /**
-     * 设置加载中是否可以滚动
+     * 设置是否在进入界面后自动触发一次刷新
      *
-     * @param enableScrollContentWhenLoaded 加载中是否可以滚动 true表示可以 false表示不可以
+     * @param initRefreshing 是否在进入界面后自动触发一次刷新 true: 刷新 false: 不刷新
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setEnableScrollContentWhenLoaded(enableScrollContentWhenLoaded: Bool): SmartRefreshModel
+    public func setInitRefreshing(initRefreshing: Bool): BaseModel 
 
     /**
-     * 设置刷新完成后暂停的时间
+     * 设置下拉头部布局是否跟随移动
      *
-     * @param refreshFinishStopDuration 暂停的时间
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param fixedContent 下拉头部布局是否跟随移动
+     * @return BaseModel 当前对象
      */
-    public func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): SmartRefreshModel
+    public func setFixedContent(fixedContent: Bool): BaseModel 
 
     /**
-     * 获取刷新完成后暂停的时间
+     * 设置头部组件的默认高度，单位为px，拉动超出此高度时会触发下拉刷新
      *
-     * @return Duration 暂停的时间
+     * @param initHeaderHeight 默认高度
+     *
+     * @return BaseModel 当前BaseModel对象
      */
-    public func getRefreshFinishStopDuration(): Duration
+    public func setInitHeaderHeight(initHeaderHeight: Float64): BaseModel 
 
     /**
-     * 设置头部反应触发率
+     * 设置尾部组件的默认高度，单位为px
      *
-     * @param headerTriggerRate 反应触发率
+     * @param initFooterHeight 默认高度
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setHeaderTriggerRate(headerTriggerRate: Int32): SmartRefreshModel
+    public func setInitFooterHeight(initFooterHeight: Float64): BaseModel 
 
     /**
-     * 设置尾部反应触发率
+     * 选择下拉刷新和上拉加载模式
      *
-     * @param footerTriggerRate 反应触发率
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param refreshPosition 是否需要下拉刷新和上拉加载 TOP只有下拉刷新 BOTTOM只有上拉加载 TOP_AND_BOTTOM上拉和下拉都有
+     * @return SmartRefreshSecondModel 当前对象
      */
-    public func setFooterTriggerRate(footerTriggerRate: Int32): SmartRefreshModel
+    public func setRefreshPosition(refreshPosition: RefreshPositionEnum): BaseModel 
 
     /**
-     * 设置尾部重点色
+     * 设置是否显示标题
      *
-     * @param classicsBottomAccentColor 尾部重点色
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param showTitle 是否显示标题
+     * @return BaseModel 当前对象
      */
-    public func setClassicsBottomAccentColor(classicsBottomAccentColor: Color): SmartRefreshModel
+    public func setShowTitle(showTitle: Bool): BaseModel 
 
     /**
-     * 获取尾部重点色
+     * 设置标题内容
      *
-     * @return Color 尾部重点色
+     * @param titleName 标题内容
+     * @return BaseModel 当前对象
      */
-    public func getClassicsBottomAccentColor(): Color
+    public func setTitleName(titleName: String): BaseModel 
 
     /**
-     * 获取尾部经典拖动样式
+     * 设置标题高度，单位vp
      *
-     * @param classicsBottomSpinnerStyle 样式对应的值
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param titleHeight 标题高度
+     * @return BaseModel 当前对象
      */
-    public func setClassicsBottomSpinnerStyle(classicsBottomSpinnerStyle: Int64): SmartRefreshModel
+    public func setTitleHeight(titleHeight: Float64): BaseModel }
 
     /**
-     * 设置是否绘制尾部箭头
+     * 设置标题背景颜色
      *
-     * @param classicsBottomDrawableArrow 是否绘制尾部箭头 true表示绘制 false表示不绘制
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param titleBackgroundColor 标题背景颜色
+     * @return BaseModel 当前对象
      */
-    public func setClassicsBottomDrawableArrow(classicsBottomDrawableArrow: Bool): SmartRefreshModel
+    public func setTitleBackgroundColor(titleBackgroundColor: Color): BaseModel 
 
     /**
-     * 获取是否绘制尾部箭头
+     * 设置标题文字颜色
      *
-     * @return Bool 是否绘制尾部箭头 true表示绘制 false表示不绘制
+     * @param titleTextColor 标题文字颜色
+     * @return BaseModel 当前对象
      */
-    public func getClassicsBottomDrawableArrow(): Bool
+    public func setTitleTextColor(titleTextColor: Color): BaseModel 
 
     /**
-     * 设置尾部绘制的尺寸
+     * 设置标题文字大小
      *
-     * @param classicsBottomDrawableSize 尾部绘制的尺寸
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param titleTextSize 标题文字大小
+     * @return BaseModel 当前对象
      */
-    public func setClassicsBottomDrawableSize(classicsBottomDrawableSize: Int32): SmartRefreshModel 
+    public func setTitleTextSize(titleTextSize: Float64): BaseModel 
 
     /**
-     * 设置尾部绘制箭头的尺寸
+     * 设置刷新头部和尾部的背景色
      *
-     * @param classicsBottomDrawableArrowSize 尾部绘制箭头的尺寸
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param color 刷新头部和尾部的背景色
+     * @return BaseModel 当前对象
      */
-    public func setClassicsBottomDrawableArrowSize(classicsBottomDrawableArrowSize: Int32): SmartRefreshModel
+    public func setBackgroundColor(color: Color): BaseModel 
 
     /**
-     * 设置尾部绘制右侧内边距
+     * 设置刷新头部和尾部进度条颜色
      *
-     * @param classicsBottomDrawableMarginRight 右侧内边距
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param shadowColor 刷新头部和尾部进度条颜色
+     * @return BaseModel 当前对象
      */
-    public func setClassicsBottomDrawableMarginRight(classicsBottomDrawableMarginRight: Int32): SmartRefreshModel
+    public func setBackgroundShadowColor(shadowColor: Color): BaseModel 
 
     /**
-     * 设置尾部加载拖动中的提示信息
+     * 用户设置数据获取方法，下拉刷新触发时会调用，数据获取完毕，调用回调方法通知头部组件结束
      *
-     * @param classicsBottomRefreshPullDown 尾部加载拖动中的提示信息
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param headerDataCallback 下拉刷新接口回调
+     * @return BaseModel 当前对象
      */
-    public func setRefreshFooterPullDown(classicsBottomRefreshPullDown: String): SmartRefreshModel
+    public func setHeaderDataCallback(headerDataCallback: (() -> Unit) -> Unit): BaseModel 
 
     /**
-     * 设置尾部释放时提示信息
+     * 用户设置数据获取方法，上拉加载触发时会调用，数据获取完毕，调用回调方法通知头部组件结束
      *
-     * @param classicsBottomRefreshRelease 尾部释放时提示信息
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @param footerDataCallback 上拉加载接口回调
+     * @return BaseModel 当前对象
      */
-    public func setRefreshFooterRelease(classicsBottomRefreshRelease: String): SmartRefreshModel
+    public func setFooterDataCallback(footerDataCallback: (() -> Unit) -> Unit): BaseModel 
 
     /**
-     * 设置尾部加载中提示信息
+     * 设置刷新完成后停留时间，用于完成结束动画
      *
-     * @param classicsBottomRefreshRefreshing 尾部加载中提示信息
+     * @param refreshFinishStopDuration 刷新完成后停留时间
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前ClassicsMainModel对象
      */
-    public func setRefreshFooterRefreshing(classicsBottomRefreshRefreshing: String): SmartRefreshModel
+    public func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): BaseModel 
+
+    // ------------ Classics专用 ---------------------------------------------------------------------------------------
 
     /**
-     * 设置尾部加载失败提示信息
+     * 设置绘制圆环的颜色
      *
-     * @param classicsBottomRefreshFailed 尾部加载失败提示信息
+     * @param accentColor 绘制圆环的颜色
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setFefreshFooterFailed(classicsBottomRefreshFailed: String): SmartRefreshModel
+    public func setAccentColor(accentColor: Color): BaseModel 
 
     /**
-     * 设置尾部标题信息的文字大小
+     * 获取当前绘制圆环的颜色
      *
-     * @param classicsBottomTextSizeTitle 尾部标题信息的文字大小
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return Color 绘制圆环的颜色
      */
-    public func setFooterTextSizeTitle(classicsBottomTextSizeTitle: Int32): SmartRefreshModel
-
-    /**
-     * 设置尾部时间信息的文字大小
-     *
-     * @param classicsBottomTextSizeTime 尾部时间信息的文字大小
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setFooterTextSizeTime(classicsBottomTextSizeTime: Int32): SmartRefreshModel
-
-    /**
-     * 设置内容不充满时是否可以加载更多
-     *
-     * @param enableLoadMoreWhenContentNotFull 内容不充满时是否可以加载更多 true表示可以 false表示不可以
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setEnableLoadMoreWhenContentNotFull(enableLoadMoreWhenContentNotFull: Bool): SmartRefreshModel
-
-    /**
-     * 获取内容不充满时是否可以加载更多
-     *
-     * @return Bool 内容不充满时是否可以加载更多 true表示可以 false表示不可以
-     */
-    public func getEnableLoadMoreWhenContentNotFull(): Bool
-
-    /**
-     * 设置刷新时是否可以修改内容
-     *
-     * @param disableContentWhenLoading 刷新时是否可以修改内容 true表示可以 false表示不可以
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setDisableContentWhenRefresh(disableContentWhenRefresh: Bool): SmartRefreshModel
-
-    /**
-     * 获取刷新时是否可以修改内容
-     *
-     * @return Bool 刷新时是否可以修改内容 true表示可以 false表示不可以
-     */
-    public func getDisableContentWhenRefresh(): Bool
-
-    /**
-     * 设置加载时是否可以修改内容
-     *
-     * @param disableContentWhenLoading 加载时是否可以修改内容 true表示可以 false表示不可以
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setDisableContentWhenLoading(disableContentWhenLoading: Bool): SmartRefreshModel
-
-    /**
-     * 获取加载时是否可以修改内容
-     *
-     * @return Bool 加载时是否可以修改内容 true表示可以 false表示不可以
-     */
-    public func getDisableContentWhenLoading(): Bool
-
-    /**
-     * 设置箭头绘制尺寸
-     *
-     * @param drawableArrowSize 箭头绘制尺寸
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setDrawableArrowSize(drawableArrowSize: Int32): SmartRefreshModel
-
-    /**
-     * 设置绘制尺寸
-     *
-     * @param drawableSize 绘制尺寸
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setDrawableSize(drawableSize: Int32): SmartRefreshModel
-
-    /**
-     * 设置是否绘制箭头标记
-     *
-     * @param drawableArrow 是否绘制箭头标记 true表示绘制 false表示不绘制
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setDrawableArrow(drawableArrow: Bool): SmartRefreshModel
-
-    /**
-     * 获取绘制箭头标记
-     *
-     * @return Bool 是否绘制箭头标记 true表示绘制 false表示不绘制
-     */
-    public func getDrawableArrow(): Bool
-
-    /**
-     * 设置是否绘制进度条
-     *
-     * @param drawableProgress 是否绘制进度条 true表示绘制 false表示不绘制
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setDrawableProgress(drawableProgress: Bool): SmartRefreshModel
-
-    /**
-     * 获取是否绘制进度条
-     *
-     * @return Bool 是否绘制进度条 true表示绘制 false表示不绘制
-     */
-    public func getDrawableProgress(): Bool
-
-    /**
-     * 设置绘制进度条的尺寸
-     *
-     * @param drawableProgressSize 进度条的尺寸
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setDrawableProgressSize(drawableProgressSize: Int64): SmartRefreshModel
-
-    /**
-     * 设置经典下拉样式
-     *
-     * @param classicsSpinnerStyle 下拉样式对应的值
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setClassicsSpinnerStyle(classicsSpinnerStyle: Int64): SmartRefreshModel
-
-    /**
-     * 设置右侧内边距
-     *
-     * @param drawableMarginRight 内边距
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setDrawableMarginRight(drawableMarginRight: Float64): SmartRefreshModel
-
-    /**
-     * 获取绘制的右侧内边距
-     *
-     * @return Float64 内边距
-     */
-    public func getDrawableMarginRight(): Float64
-
-    /**
-     * 设置重点色
-     *
-     * @param accentColor 重点色
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setAccentColor(accentColor: Color): SmartRefreshModel
-
-    /**
-     * 获取重点色
-     *
-     * @return Color 重点色
-     */
-    public func getAccentColor(): Color
-
-    /**
-     * 设置进度背景配色方案资源
-     *
-     * @param resource 颜色数组
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setProgressBackgroundColorSchemeResource(resource: Array<Color>): SmartRefreshModel
+    public func getAccentColor(): Color 
 
     /**
      * 设置文字颜色
      *
      * @param textColor 文字颜色
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setTextColor(textColor: UInt32): SmartRefreshModel
+    public func setTextColor(textColor: Color): BaseModel 
 
     /**
-     * 设置标题提示信息顶部内边距
+     * 获取当前文字颜色
      *
-     * @param textTimeMarginTop 标题提示信息顶部内边距
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return Color 文字颜色
      */
-    public func setTextTimeMarginTop(textTimeMarginTop: Float64): SmartRefreshModel
+    public func getTextColor(): Color 
 
     /**
-     * 设置标题提示信息的文字大小
+     * 设置箭头的绘制长度
      *
-     * @param textSizeTitle 标题提示信息的文字大小
+     * @param drawableArrowSize 箭头的绘制长度
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setTextSizeTitle(textSizeTitle: Length): SmartRefreshModel
+    public func setDrawableArrowSize(drawableArrowSize: Int32): BaseModel 
 
     /**
-     * 设置时间提示信息的文字大小
+     * 获取当前箭头的绘制长度
      *
-     * @param textSizeTime 时间提示信息的文字大小
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return Int32 箭头的绘制长度
      */
-    public func setTextSizeTime(textSizeTime: Length): SmartRefreshModel
+    public func getDrawableArrowSize(): Int32 
 
     /**
-     * 设置下拉放手时提示信息
+     * 设置箭头长度默认值
      *
-     * @param refreshHeaderRelease 下拉放手时提示信息
+     * @param arrowInitSize 箭头长度默认值
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setRefreshHeaderRelease(refreshHeaderRelease: String): SmartRefreshModel
+    public func setArrowInitSize(arrowInitSize: Int32): BaseModel 
 
     /**
-     * 设置下拉时提示信息
+     * 设置是否绘制箭头
      *
-     * @param refreshHeaderPullDown 下拉时提示信息
+     * @param canDrawArrow 是否绘制箭头 true: 绘制 false: 不绘制
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setRefreshHeaderPullDown(refreshHeaderPullDown: String): SmartRefreshModel
+    public func setCanDrawArrow(canDrawArrow: Bool): BaseModel 
 
     /**
-     * 设置刷新中提示信息
+     * 设置是否绘制圆环进度
      *
-     * @param refreshHeaderRefreshing 刷新中提示信息
+     * @param drawableProgress 是否绘制圆环进度 true: 绘制 false: 不绘制
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setRefreshHeaderRefreshing(refreshHeaderRefreshing: String): SmartRefreshModel
+    public func setDrawableProgress(drawableProgress: Bool): BaseModel 
 
     /**
-     * 设置刷新结束提示信息
+     * 获取当前是否绘制圆环进度
      *
-     * @param refreshHeaderRefreshFinish 刷新结束提示信息
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return Bool 是否绘制圆环进度 true: 绘制 false: 不绘制
      */
-    public func setRefreshHeaderRefreshFinish(refreshHeaderRefreshFinish: String): SmartRefreshModel
+    public func getDrawableProgress(): Bool 
 
     /**
-     * 设置刷新失败错误信息
+     * 设置设置是否显示时间信息
      *
-     * @param refreshHeaderFailed 刷新失败错误信息
+     * @param timeShowState 是否显示时间信息 true: 显示 false: 不显示
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setRefreshHeaderFailed(refreshHeaderFailed: String): SmartRefreshModel
+    public func setTimeShowState(timeShowState: Bool): BaseModel 
 
     /**
-     * 设置拖动速率
+     * 获取当前设置是否显示时间信息
      *
-     * @param dragRate 拖动速率
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return Bool 是否显示时间信息 true: 显示 false: 不显示
      */
-    public func setDragRate(dragRate: Float64): SmartRefreshModel
+    public func getTimeShowState(): Bool 
 
     /**
-     * 设置头部最大拖动速率
+     * 设置下拉过程中显示的信息
      *
-     * @param headerDragRate 拖动速率
+     * @param refreshHeaderPullDown 下拉过程中显示的信息
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setHeaderMaxDragRate(headerDragRate: Float64): SmartRefreshModel
+    public func setRefreshHeaderPullDown(refreshHeaderPullDown: String): BaseModel 
 
     /**
-     * 设置尾部最大拖动速率
+     * 获取当前下拉过程中显示的信息
      *
-     * @param footerDragRate 拖动速率
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return String 下拉过程中显示的信息
      */
-    public func setFooterMaxDragRate(footerDragRate: Float64): SmartRefreshModel
+    public func getRefreshHeaderPullDown(): String 
 
     /**
-     * 设置回弹持续时间
+     * 设置下拉到一定高度，可以触发刷新但未离手时显示的信息
      *
-     * @param duration 持续时间
+     * @param refreshHeaderRelease 可以触发刷新但未离手时显示的信息
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setReboundDuration(duration: Duration): SmartRefreshModel
+    public func setRefreshHeaderRelease(refreshHeaderRelease: String): BaseModel 
 
     /**
-     * 设置是否可以下拉刷新
+     * 获取下拉到一定高度，可以触发刷新但未离手时显示的信息
      *
-     * @param enableRefresh 下拉刷新状态 true表示可以刷新 false表示不可以刷新
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return String 可以触发刷新但未离手时显示的信息
      */
-    public func setEnableRefresh(enableRefresh: Bool): SmartRefreshModel
+    public func getRefreshHeaderRelease(): String 
 
     /**
-     * 获取是否可以下拉刷新
+     * 设置刷新中显示的信息
      *
-     * @return Bool 下拉刷新状态 true表示可以刷新 false表示不可以刷新
+     * @param refreshHeaderRefreshing 刷新中显示的信息
+     *
+     * @return BaseModel 当前BaseModel对象
      */
-    public func getEnableRefresh(): Bool
+    public func setRefreshHeaderRefreshing(refreshHeaderRefreshing: String): BaseModel 
 
     /**
-     * 设置是否可以加载更多
+     * 获取当前刷新中显示的信息
      *
-     * @param enableLoadMore 加载更多状态 true表示可以加载 false表示不可以加载
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return String 刷新中显示的信息
      */
-    public func setEnableLoadMore(enableLoadMore: Bool): SmartRefreshModel
+    public func getRefreshHeaderRefreshing(): String 
 
     /**
-     * 获取是否可以加载更多
+     * 设置刷新完成显示的信息
      *
-     * @return Bool 加载更多状态 true表示可以加载 false表示不可以加载
+     * @param refreshHeaderRefreshFinish 刷新完成显示的信息
+     *
+     * @return BaseModel 当前BaseModel对象
      */
-    public func getEnableLoadMore(): Bool
+    public func setRefreshHeaderRefreshFinish(refreshHeaderRefreshFinish: String): BaseModel 
 
     /**
-     * 设置头部的起始偏移量
+     * 获取当前刷新完成显示的信息
      *
-     * @param srlHeaderInsetStart 起始偏移量
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return String 刷新完成显示的信息
      */
-    public func setSrlHeaderInsetStart(srlHeaderInsetStart: Int32): SmartRefreshModel
+    public func getRefreshHeaderRefreshFinish(): String 
 
     /**
-     * 获取头部的起始偏移量
+     * 设置刷新失败显示的信息
      *
-     * @return Int32 起始偏移量
+     * @param refreshHeaderFailed 刷新失败显示的信息
+     *
+     * @return BaseModel 当前BaseModel对象
      */
-    public func getSrlHeaderInsetStart(): Int32
+    public func setRefreshHeaderFailed(refreshHeaderFailed: String): BaseModel 
 
     /**
-     * 设置尾部的起始偏移量
+     * 获取当前刷新失败显示的信息
      *
-     * @param srlFooterInsetStart 起始偏移量
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return String 刷新失败显示的信息
      */
-    public func setSrlFooterInsetStart(srlFooterInsetStart: Int32): SmartRefreshModel
+    public func getRefreshHeaderFailed(): String 
 
     /**
-     * 获取尾部的起始偏移量
+     * 设置上拉时显示的信息
      *
-     * @return Int32 起始偏移量
+     * @param refreshFooterPullDown 上拉时显示的信息
+     *
+     * @return BaseModel 当前BaseModel对象
      */
-    public func getSrlFooterInsetStart(): Int32
+    public func setRefreshFooterPullDown(refreshFooterPullDown: String): BaseModel 
 
     /**
-     * 是否刷新完成
+     * 获取当前上拉时显示的信息
      *
-     * @return Bool 是否刷新完成 true表示完成 false表示未完成
+     * @return String 上拉时显示的信息
      */
-    public func isFinishRefresh(): Bool
+    public func getRefreshFooterPullDown(): String 
 
     /**
-     * 获取刷新状态
+     * 设置上拉超过一定高度可以触发刷新时显示的信息
      *
-     * @return Int64 对应刷新状态的值
+     * @param refreshFooterRelease 上拉超过一定高度可以触发刷新时显示的信息
+     *
+     * @return BaseModel 当前BaseModel对象
      */
-    public func getState(): Int64
+    public func setRefreshFooterRelease(refreshFooterRelease: String): BaseModel 
 
     /**
-     * 是否加载完成
+     * 获取当前上拉超过一定高度可以触发刷新时显示的信息
      *
-     * @return Int64 对应加载状态的值
+     * @return String 上拉超过一定高度可以触发刷新时显示的信息
      */
-    public func isFinishLoadMore(): Int64
+    public func getRefreshFooterRelease(): String 
 
     /**
-     * 获取下拉的y方向的移动距离
+     * 设置上拉刷新中显示的信息
      *
-     * @return Float64 移动距离
+     * @param refreshFooterRefreshing 上拉刷新中显示的信息
+     *
+     * @return BaseModel 当前BaseModel对象
      */
-    public func getDownYOffset(): Float64
+    public func setRefreshFooterRefreshing(refreshFooterRefreshing: String): BaseModel 
 
     /**
-     * 设置是否扩展
+     * 获取当前上拉刷新中显示的信息
      *
-     * @param expand 是否扩展 true表示是 false表示否
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return String 上拉刷新中显示的信息
      */
-    public func setExpand(expand: Bool): SmartRefreshModel
+    public func getRefreshFooterRefreshing(): String 
 
     /**
-     * 设置标题名称
+     * 设置上拉刷新完成显示的信息
      *
-     * @param titleName 标题名称
+     * @param refreshFooterRefreshFinish 上拉刷新完成显示的信息
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setTitleName(titleName: String): SmartRefreshModel
+    public func setRefreshFooterRefreshFinish(refreshFooterRefreshFinish: String): BaseModel 
 
     /**
-     * 设置头部层叠优先级zIndex
+     * 获取当前上拉刷新完成显示的信息
      *
-     * @param zHeaderIndex 头部优先级值
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return String 上拉刷新完成显示的信息
      */
-    public func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshModel
+    public func getRefreshFooterRefreshFinish(): String 
 
     /**
-     * 设置尾部层叠优先级zIndex
+     * 设置上拉刷新失败显示的信息
      *
-     * @param zFooterIndex 尾部优先级值
+     * @param refreshFooterFailed 上拉刷新失败显示的信息
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshModel
+    public func setFefreshFooterFailed(refreshFooterFailed: String): BaseModel 
 
     /**
-     * 设置层叠优先级zIndex
+     * 获取当前上拉刷新完成显示的信息
      *
-     * @param zMainIndex 优先级值
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return String 上拉刷新完成显示的信息
      */
-    public func setZMainIndex(zMainIndex: Int32): SmartRefreshModel
+    public func getFefreshFooterFailed(): String 
 
     /**
-     * 设置尾部高度
+     * 设置标题文字大小
      *
-     * @param footerHeight 尾部高度
+     * @param textSizeTitle 标题文字大小
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前BaseModel对象
      */
-    public func setFooterHeight(footerHeight: Float64): SmartRefreshModel
+    public func setTextSizeTitle(textSizeTitle: Length): BaseModel 
 
     /**
-     * 设置下拉中触摸点的X轴坐标
+     * 获取标题文字大小
      *
-     * @param currentMouseX x坐标值
-     *
-     * @return SmartRefreshModel 当前实例对象
+     * @return Length 标题文字大小
      */
-    public func setCurrentMouseX(currentMouseX: Float64): SmartRefreshModel
+    public func getTextSizeTitle(): Length 
 
     /**
-     * 获取下拉中触摸点的X轴坐标
+     * 设置时间信息文字大小
      *
-     * @return Float64 当前触摸点的x坐标值
+     * @param textSizeTime 时间信息文字大小
+     *
+     * @return BaseModel 当前BaseModel对象
      */
-    public func getCurrentMouseX(): Float64
+    public func setTextSizeTime(textSizeTime: Length): BaseModel 
 
     /**
-     * 获取背景阴影颜色
+     * 获取时间信息文字大小
      *
-     * @return Color 背景阴影颜色
+     * @return Length 时间信息文字大小
      */
-    public func getBackgroundShadowColor(): Color
+    public func getTextSizeTime(): Length 
+
+    // ------------ Material专用 ---------------------------------------------------------------------------------------
 
     /**
-     * 设置背景阴影颜色
+     * 设置圆环的颜色数组，用于切换不同颜色
      *
-     * @param backgroundShadowColor 背景阴影颜色
+     * @param resource 颜色数组
      *
-     * @return SmartRefreshModel 当前实例对象
+     * @return BaseModel 当前对象
      */
-    public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshModel
-
-    /**
-     * 获取时间信息显示状态
-     *
-     * @return Bool true表示显示 false表示不显示
-     */
-    public func getTimeShowState(): Bool
-
-    /**
-     * 设置是否显示时间信息
-     *
-     * @param timeShowState 是否显示 true表示显示 false表示不显示
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setTimeShowState(timeShowState: Bool): SmartRefreshModel
-
-    /**
-     * 获取刷新的位置
-     *
-     * @return Int64 刷新位置对应的值 0表示顶部下拉刷新 1表示底部上拉加载更多 2表示上下一起
-     */
-    public func getRefreshPosition(): Int64
-
-    /**
-     * 设置刷新的位置
-     *
-     * @param refreshPosition 刷新位置对应的值 0表示顶部下拉刷新 1表示底部上拉加载更多 2表示上下一起
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setRefreshPosition(refreshPosition: Int64): SmartRefreshModel
-
-    /**
-     * 获取是否固定内容
-     *
-     * @return Bool true表示是 false表示不是
-     */
-    public func getFixedContent(): Bool
-
-    /**
-     * 设置下拉样式是否固定
-     *
-     * @param fixedContent 是否是固定内容 true表示是 false表示不是
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setFixedContent(fixedContent: Bool): SmartRefreshModel
-
-    /**
-     * 获取下拉偏移量，标准为1
-     *
-     * @return Float64 下拉偏移量
-     */
-    public func getOffset(): Float64
-
-    /**
-     * 获取上次刷新时间
-     *
-     * @return DateTime 上次刷新时间
-     */
-    public func getLastRefreshTime(): DateTime
-
-    /**
-     * 设置主题颜色
-     *
-     * @param color 要设置的颜色
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setBackgroundColor(color: Color): SmartRefreshModel
-
-    /**
-     * 设置头部数据刷新时的回调
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setRefreshHeaderDataCallback(callback: () -> Unit): SmartRefreshModel
-
-    /**
-     * 设置尾部数据刷新时的回调
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setRefreshBottomDataCallback(callback: () -> Unit): SmartRefreshModel
-
-    /**
-     * 设置头部刷新时的回调(WaveSwipe、waterSwipe)
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setRefreshHeaderCallback(callback: () -> Unit): SmartRefreshModel
-
-    /**
-     * 设置尾部刷新时的回调
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshModel
-
-    /**
-     * 获取主题颜色
-     *
-     * @return Color 主题颜色
-     */
-    public func getBackgroundColor(): Color
-
-    /**
-     * 是否在进入界面时开启刷新
-     *
-     * @param initRefreshing 是否开启刷新 true表示开启 false表示关闭
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setNoInit(initRefreshing: Bool): SmartRefreshModel
-
-    /**
-     * 刷新重置时间
-     *
-     * @param toRefreshDuration 刷新重置时间
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setToRefreshDuration(toRefreshDuration: Duration): SmartRefreshModel
-
-    /**
-     * 获取刷新重置时间
-     *
-     * @return Duration 重置时间
-     */
-    public func getToRefreshDuration(): Duration
-
-    /**
-     * 设置刷新时长
-     *
-     * @param refreshDuration 刷新时长
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setRefreshDuration(refreshDuration: Duration): SmartRefreshModel
-
-    /**
-     * 获取刷新时长
-     *
-     * @return Duration 刷新时长
-     */
-    public func getRefreshDuration(): Duration
-
-    /**
-     * 设置尾部初始高度
-     *
-     * @param initFooterHeight 尾部初始高度
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshModel
-
-    /**
-     * 获取初始尾部高度
-     *
-     * @return Float64 初始尾部高度值
-     */
-    public func getInitFooterHeight(): Float64
-
-    /**
-     * 设置头部初始高度(WaveSwipe、WaterSwipe)
-     *
-     * @param initHeaderHeight 头部初始高度
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshModel
-
-    /**
-     * 获取初始头部高度
-     *
-     * @return Float64 初始头部高度值
-     */
-    public func getInitHeaderHeight(): Float64
-
-    /**
-     * 设置头部高度(WaveSwipe、WaterSwipe)
-     *
-     * @param headerHeight 头部高度
-     *
-     * @return SmartRefreshModel 当前实例对象
-     */
-    public func setHeaderHeight(headerHeight: Float64): SmartRefreshModel
-
-    /**
-     * 获取头部高度
-     *
-     * @return Float64 头部高度值
-     */
-    public func getHeaderHeight(): Float64
+    public func setProgressBackgroundColorArray(resource: Array<Color>): BaseModel 
 }
 ```
 
-#### 1.2 SmartRefresh 自定义组件
+#### 1.2 BaseLayout 自定义组件
 
 ```cangjie
 // 创建组件控制器对象
-@State var refreshModel: SmartRefreshModel = SmartRefreshModel()
+@State var refreshModel: BaseModel = BaseModel()
 
 @Builder
 func testHeader() { /** 头部组件 **/ }
@@ -850,220 +465,148 @@ func testMain() { /** 列表主体 **/ }
 func testFooter() { /** 尾部组件 **/ }
 
 /**
- * SmartRefresh 自定义组件
+ * BaseLayout 自定义组件
  *
  * @param model 组件控制器对象
  * @param header 头部组件 需使用@Builder修饰
  * @param mainContent 列表主体 需使用@Builder修饰
  * @param footer 尾部组件 需使用@Builder修饰
  */
-SmartRefresh(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
+BaseLayout(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
 ```
 
-#### 1.3 BezierRadar 组件控制器类
-
-```cangjie
-@Observed
-public class SmartRefreshForBezierRadarModel {
-    /**
-     * 刷新开始时自动触发该方法，适合传入数据请求的方法
-     *
-     * @param callback 要触发的方法
-     * @return SmartRefreshForBezierRadarModel 当前实例对象
-     */
-    public func setRefreshHeaderStartCallback(callback: () -> Unit): SmartRefreshForBezierRadarModel 
-    
-    /**
-     * 结束头部刷新动画，一般在获取刷新数据完成之后调用
-     */
-    public func stopRefreshHeader(): Unit 
-}
-```
-
-#### 1.4 BezierRadar 自定义组件
-
-```cangjie
-// 创建组件控制器对象
-@State var refreshModel: SmartRefreshForBezierRadarModel = SmartRefreshForBezierRadarModel()
-
-@Builder
-func testHeader() { /** 头部组件 **/ }
-
-@Builder
-func testMain() { /** 列表主体 **/ }
-
-@Builder
-func testFooter() { /** 尾部组件 **/ }
-
-/**
- * SmartRefreshForBezierRadar 自定义组件
- *
- * @param model 组件控制器对象
- * @param header 头部组件 需使用@Builder修饰
- * @param mainContent 列表主体 需使用@Builder修饰
- * @param footer 尾部组件 需使用@Builder修饰
- */
-SmartRefreshForBezierRadar(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
-```
-
-#### 1.5 SmartRefreshForGameModel 组件控制器类
-
-```cangjie
-@Observed
-public class SmartRefreshForGameModel {
-    /**
-     * 设置游戏背景颜色
-     *
-     * @param Color 背景要修改的颜色
-     * @return SmartRefreshForGameModel 当前实例对象
-     */
-    public func setBackgroundColor(color: Color): SmartRefreshForGameModel {
-        this.backgroundColor = color
-        return this
-    }
-    
-    /**
-     * 设置游戏背景颜色
-     * 
-     * @return Color 返回当前背景的颜色
-     */
-    public func getBackgroundColor(): Color
-      
-    /**
-     * 自动刷新
-     * 
-     * @return Color 返回自动刷新的实例对象
-     */
-    public func autoRefresh()
-}
-```
-
-#### 1.6 SmartRefreshForGame自定义组件
-
-```cangjie
-// 创建组件控制器对象
-@State var refreshModel: SmartRefreshForGameModel = SmartRefreshForGameModel()
-
-@Builder
-func testHeader() { /** 头部组件 **/ }
-
-@Builder
-func testMain() { /** 列表主体 **/ }
-
-@Builder
-func testFooter() { /** 尾部组件 **/ }
-
-/**
- * SmartRefreshForGame 自定义组件
- *
- * @param model 组件控制器对象
- * @param header 头部组件 需使用@Builder修饰
- * @param mainContent 列表主体 需使用@Builder修饰
- * @param footer 尾部组件 需使用@Builder修饰
- */
-SmartRefreshForBezierRadar(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
-```
-
-#### 1.7 SmartRefreshForStoreHouseModel自定义组件
-
-```cangjie
-@Observed
-public class SmartRefreshForStoreHouseModel {
-    /**
-     * 设置显示类型
-     *
-     * @param StoreHouseDemandEnum 显示类型
-     * @return SmartRefreshForStoreHouseModel 当前实例对象
-     */
-    public func setDemand(demand: StoreHouseDemandEnum): SmartRefreshForStoreHouseModel
-    
-    /**
-     * 设置文本颜色
-     *
-     * @param color 字体颜色
-     * @return SmartRefreshForStoreHouseModel 当前实例对象
-     */
-    public func setTextColor(color: Color): SmartRefreshForStoreHouseModel
-    
-    /**
-     * 设置背景颜色
-     *
-     * @param color 背景颜色
-     * @return SmartRefreshForStoreHouseModel 当前实例对象
-     */
-    public func setColor(color: Color): SmartRefreshForStoreHouseModel
-}
-public enum StoreHouseDemandEnum {
-    | DEMAND_C // 显示中文信息
-    | DEMAND_I // 显示图标
-    | DEMAND_T // 显示商标
-    | DEMAND_N // 显示数字
-    | DEMAND_E // 显示英文信息
-}
-```
-
-#### 1.8 SmartRefreshForStoreHouse自定义组件
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForStoreHouseModel = SmartRefreshForStoreHouseModel()
-
-@Builder
-func testHeader() { /** 头部组件 **/ }
-
-@Builder
-func testMain() { /** 列表主体 **/ }
-
-@Builder
-func testFooter() { /** 尾部组件 **/ }
-
-/**
- * SmartRefreshForStoreHouse 自定义组件
- *
- * @param model 组件控制器对象
- * @param header 头部组件 需使用@Builder修饰
- * @param mainContent 列表主体 需使用@Builder修饰
- * @param footer 尾部组件 需使用@Builder修饰
- */
-SmartRefreshForStoreHouse(smartModel: model, header: testHeader, mainContent: testMain, footer: testFooter)
-```
-
-#### 1.9 SmartRefreshSecondModel自定义组件
+#### 1.3 BezierCircle 组件控制器类
 
 ```cangjie
 @Observed
 public class SmartRefreshSecondModel {
     /**
-     * 设置背景阴影颜色
+     * 设置是否显示标题
      *
-     * @param backgroundShadowColor 阴影颜色
-     * @return SmartRefreshSecondModel 当前实例对象
+     * @param expand 是否显示标题
+     * @return SmartRefreshSecondModel 当前对象
      */
-    public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshSecondModel
-    
+    public func setExpand(expand: Bool): SmartRefreshSecondModel 
+
     /**
-     * 设置下拉样式是否固定
+     * 设置标题内容
      *
-     * @param fixedContent 是否设置固定内容
-     * @return SmartRefreshSecondModel 当前实例对象
+     * @param titleName 标题内容
+     * @return SmartRefreshSecondModel 当前对象
      */
-    public func setFixedContent(fixedContent: Bool): SmartRefreshSecondModel
-    
+    public func setTitleName(titleName: String): SmartRefreshSecondModel 
+
     /**
-     * 设置背景颜色
+     * 设置标题高度，单位vp
      *
-     * @param color 背景颜色
-     * @return SmartRefreshSecondModel 当前实例对象
+     * @param titleHeight 标题高度
+     * @return SmartRefreshSecondModel 当前对象
      */
-    public func setBackgroundColor(color: Color): SmartRefreshSecondModel
+    public func setTitleHeight(titleHeight: Float64): SmartRefreshSecondModel 
+
+    /**
+     * 设置标题背景颜色
+     *
+     * @param titleBackgroundColor 标题背景颜色
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setTitleBackgroundColor(titleBackgroundColor: Color): SmartRefreshSecondModel 
+
+    /**
+     * 设置标题文字颜色
+     *
+     * @param titleTextColor 标题文字颜色
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setTitleTextColor(titleTextColor: Color): SmartRefreshSecondModel 
+
+    /**
+     * 选择下拉刷新和上拉加载模式
+     *
+     * @param refreshPosition 是否需要下拉刷新和上拉加载 TOP只有下拉刷新 BOTTOM只有上拉加载 TOP_AND_BOTTOM上拉和下拉都有
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setRefreshPosition(refreshPosition: RefreshPositionEnum): SmartRefreshSecondModel 
+
+    /**
+     * 设置标题文字大小
+     *
+     * @param titleTextSize 标题文字大小
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setTitleTextSize(titleTextSize: Float64): SmartRefreshSecondModel 
+
+    /**
+     * 设置第一次进入页面是否刷新
+     *
+     * @param initRefreshing 第一次进入页面是否刷新
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setNoInit(initRefreshing: Bool): SmartRefreshSecondModel 
+
+    /**
+     * 设置刷新头部和尾部的背景色
+     *
+     * @param color 刷新头部和尾部的背景色
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setBackgroundColor(color: Color): SmartRefreshSecondModel 
+
+    /**
+     * 设置刷新头部和尾部进度条颜色
+     *
+     * @param backgroundShadowColor 刷新头部和尾部进度条颜色
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshSecondModel 
+
+    /**
+     * 设置下拉头部布局是否跟随移动
+     *
+     * @param fixedContent 下拉头部布局是否跟随移动
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setFixedContent(fixedContent: Bool): SmartRefreshSecondModel 
+
+    /**
+     * 设置下拉头部布局高度
+     *
+     * @param initHeaderHeight 下拉头部布局高度
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshSecondModel 
+
+    /**
+     * 设置下拉刷新接口回调
+     *
+     * @param topCallback 下拉刷新接口回调
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setTopCallback(topCallback: (() -> Unit) -> Unit): SmartRefreshSecondModel 
+
+    /**
+     * 设置上拉底部布局高度
+     *
+     * @param initFooterHeight 上拉底部布局高度
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshSecondModel 
+
+    /**
+     * 设置上拉加载接口回调
+     *
+     * @param topCallback 上拉加载接口回调
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setBottomCallback(bottomCallback: (() -> Unit) -> Unit): SmartRefreshSecondModel 
 }
 ```
 
-#### 1.10 SmartRefreshSecond自定义组件
+#### 1.4 BezierCircle 自定义组件
 
 ```cangjie
 // 创建组件控制器对象
-@State var smartModel: SmartRefreshSecondModel = SmartRefreshSecondModel()
+@State var refreshModel: SmartRefreshSecondModel = SmartRefreshSecondModel()
 
 @Builder
 func testHeader() { /** 头部组件 **/ }
@@ -1082,321 +625,156 @@ func testFooter() { /** 尾部组件 **/ }
  * @param mainContent 列表主体 需使用@Builder修饰
  * @param footer 尾部组件 需使用@Builder修饰
  */
-SmartRefreshSecond(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
+SmartRefreshSecond(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
 ```
 
-#### 1.11 SmartRefreshForDeliverySample自定义组件
+#### 1.5 BezierRadar 组件控制器类
+
+```cangjie
+@Observed
+public class BezierRadarModel {
+    /**
+     * 设置是否在进入界面后自动触发一次刷新
+     *
+     * @param initRefreshing 是否在进入界面后自动触发一次刷新 true: 刷新 false: 不刷新
+     *
+     * @return BezierRadarModel 当前BezierRadarModel对象
+     */
+    public func setInitRefreshing(initRefreshing: Bool): BezierRadarModel 
+
+    /**
+     * 设置下拉头部布局是否跟随移动
+     *
+     * @param fixedContent 下拉头部布局是否跟随移动
+     * @return BezierRadarModel 当前对象
+     */
+    public func setFixedContent(fixedContent: Bool): BezierRadarModel 
+
+    /**
+     * 设置头部组件的默认高度，单位为px，拉动超出此高度时会触发下拉刷新
+     *
+     * @param initHeaderHeight 默认高度
+     *
+     * @return BezierRadarModel 当前BezierRadarModel对象
+     */
+    public func setInitHeaderHeight(initHeaderHeight: Float64): BezierRadarModel 
+
+    /**
+     * 选择下拉刷新和上拉加载模式
+     *
+     * @param refreshPosition 是否需要下拉刷新和上拉加载 TOP只有下拉刷新 BOTTOM只有上拉加载 TOP_AND_BOTTOM上拉和下拉都有
+     * @return SmartRefreshSecondModel 当前对象
+     */
+    public func setRefreshPosition(refreshPosition: RefreshPositionEnum): BezierRadarModel 
+
+    /**
+     * 设置是否显示标题
+     *
+     * @param showTitle 是否显示标题
+     * @return BezierRadarModel 当前对象
+     */
+    public func setShowTitle(showTitle: Bool): BezierRadarModel 
+
+    /**
+     * 设置标题内容
+     *
+     * @param titleName 标题内容
+     * @return BezierRadarModel 当前对象
+     */
+    public func setTitleName(titleName: String): BezierRadarModel 
+
+    /**
+     * 设置标题高度，单位vp
+     *
+     * @param titleHeight 标题高度
+     * @return BezierRadarModel 当前对象
+     */
+    public func setTitleHeight(titleHeight: Float64): BezierRadarModel 
+
+    /**
+     * 设置标题背景颜色
+     *
+     * @param titleBackgroundColor 标题背景颜色
+     * @return BezierRadarModel 当前对象
+     */
+    public func setTitleBackgroundColor(titleBackgroundColor: Color): BezierRadarModel 
+
+    /**
+     * 设置标题文字颜色
+     *
+     * @param titleTextColor 标题文字颜色
+     * @return BezierRadarModel 当前对象
+     */
+    public func setTitleTextColor(titleTextColor: Color): BezierRadarModel 
+
+    /**
+     * 设置标题文字大小
+     *
+     * @param titleTextSize 标题文字大小
+     * @return BezierRadarModel 当前对象
+     */
+    public func setTitleTextSize(titleTextSize: Float64): BezierRadarModel 
+
+    /**
+     * 设置刷新头部和尾部的背景色
+     *
+     * @param color 刷新头部和尾部的背景色
+     * @return BezierRadarModel 当前对象
+     */
+    public func setBackgroundColor(color: Color): BezierRadarModel }
+
+    /**
+     * 设置刷新头部和尾部进度条颜色
+     *
+     * @param shadowColor 刷新头部和尾部进度条颜色
+     * @return BezierRadarModel 当前对象
+     */
+    public func setBackgroundShadowColor(shadowColor: Color): BezierRadarModel 
+
+    /**
+     * 用户设置数据获取方法，下拉刷新触发时会调用，数据获取完毕，调用回调方法通知头部组件结束
+     *
+     * @param headerDataCallback 下拉刷新接口回调
+     * @return BezierRadarModel 当前对象
+     */
+    public func setHeaderDataCallback(headerDataCallback: (() -> Unit) -> Unit): BezierRadarModel 
+
+    /**
+     * 设置刷新完成后停留时间，用于完成结束动画
+     *
+     * @param refreshFinishStopDuration 刷新完成后停留时间
+     *
+     * @return BezierRadarModel 当前ClassicsMainModel对象
+     */
+    public func setRefreshFinishStopDuration(refreshFinishStopDuration: Duration): BezierRadarModel 
+}
+```
+
+#### 1.6 BezierRadar 自定义组件
 
 ```cangjie
 // 创建组件控制器对象
-@State var modelDelivery: SmartRefreshForDeliverySampleModel = SmartRefreshForDeliverySampleModel()
+@State var refreshModel: BezierRadarModel = BezierRadarModel()
 
 @Builder
-func header() { /** 头部组件 **/ }
+func testHeader() { /** 头部组件 **/ }
 
 @Builder
-func mainContent() { /** 列表主体 **/ }
+func testMain() { /** 列表主体 **/ }
 
 @Builder
-func footer() { /** 尾部组件 **/ }
+func testFooter() { /** 尾部组件 **/ }
 
 /**
- * SmartRefreshForDeliverySample 自定义组件
+ * SmartRefreshForBezierRadar 自定义组件
  *
  * @param model 组件控制器对象
  * @param header 头部组件 需使用@Builder修饰
  * @param mainContent 列表主体 需使用@Builder修饰
  * @param footer 尾部组件 需使用@Builder修饰
  */
-SmartRefreshForDeliverySample(modelDelivery: modelDelivery,
-                header: header,
-                mainContent: mainContent,
-                footer: footer)
+BezierRadarLayout(model: refreshModel, header: testHeader, mainContent: testMain, footer: testFooter)
 ```
-
-#### 1.12 SmartRefreshForDeliverySampleModel组件控制器类
-
-```cangjie
-@Observed
-public class SmartRefreshForDeliverySampleModel {
-    /**
-     * 获取下拉偏移量，标准为1
-     *
-     * 
-     * @return Float64 下拉偏移量
-     */
-    public func getOffset(): Float64
-    
-    /**
-     * 设置头部刷新时的回调
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshForDeliverySampleModel 当前实例对象
-     */
-    public func setRefreshHeaderCallback(callback: () -> Unit): SmartRefreshForDeliverySampleModel
-      
-    /**
-     * 设置背景阴影颜色
-     *
-     * @param backgroundShadowColor 阴影颜色
-     * @return SmartRefreshForDeliverySampleModel 当前实例对象
-     */
-    public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshForDeliverySampleModel
-    
-    /**
-     * 设置Z主索引
-     *
-     * @param zMainIndex 索引
-     * @return SmartRefreshForDeliverySampleModel 当前实例对象
-     */
-    public func setZMainIndex(zMainIndex: Int32): SmartRefreshForDeliverySampleModel
-     
-    /**
-     * 设置背景阴影颜色
-     *
-     * @param backgroundShadowColor 阴影颜色
-     * @return SmartRefreshForDeliverySampleModel 当前实例对象
-     */
-    public func setBackgroundColor(color: Color): SmartRefreshForDeliverySampleModel
-}
-```
-
-#### 1.13 SmartRefreshForDropBox自定义组件
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
-
-@Builder
-func header() { /** 头部组件 **/ }
-
-@Builder
-func mainContent() { /** 列表主体 **/ }
-
-@Builder
-func footer() { /** 尾部组件 **/ }
-
-/**
- * SmartRefreshForDeliverySample 自定义组件
- *
- * @param model 组件控制器对象
- * @param header 头部组件 需使用@Builder修饰
- * @param mainContent 列表主体 需使用@Builder修饰
- * @param footer 尾部组件 需使用@Builder修饰
- */
- SmartRefreshForDropBox(
-     modelDropBox: model,
-     header: dropBoxHeader,
-     mainContent: dropBoxMain,
-     footer: dropBoxFooter
-     )
-```
-
-#### 1.14 SmartRefreshForDropBoxModel组件控制器类
-
-```cangjie
-@Observed
-public class SmartRefreshForDropBoxModel {
-    /**
-     * 设置头部刷新时的回调
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshForDropBoxModel 当前实例对象
-     */
-    public func setRefreshHeaderCallback(callback: () -> Unit): SmartRefreshForDropBoxModel
-          
-    /**
-     * 设置底部刷新时的回调
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshForDropBoxModel 当前实例对象
-     */
-    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshForDropBoxModel
-    
-    /**
-     * 设置主题颜色
-     *
-     * @param color 要设置的颜色
-     *
-     * @return SmartRefreshForDropBoxModel 当前实例对象
-     */
-    public func setBackgroundColor(color: Color): SmartRefreshForDropBoxModel
-
-	/**
-     * 设置刷新时长
-     *
-     * @param refreshDuration 刷新时长
-     *
-     * @return SmartRefreshForDropBoxModel 当前实例对象
-     */
-	public func setRefreshDuration(refreshDuration: Duration): SmartRefreshForDropBoxModel
-}
-```
-
-#### 1.15 SmartRefreshForFlyRefresh自定义组件
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForFlyRefreshModel = SmartRefreshForFlyRefreshModel()
-
-@Builder
-func header() { /** 头部组件 **/ }
-
-@Builder
-func mainContent() { /** 列表主体 **/ }
-
-@Builder
-func footer() { /** 尾部组件 **/ }
-
-/**
- * SmartRefreshForDeliverySample 自定义组件
- *
- * @param model 组件控制器对象
- * @param header 头部组件 需使用@Builder修饰
- * @param mainContent 列表主体 需使用@Builder修饰
- * @param footer 尾部组件 需使用@Builder修饰
- */
- SmartRefreshForFlyRefresh(
-     modelFly: model,
-     header: header,
-     mainContent: mainContent,
-     footer: footer
- )
-```
-
-#### 1.16 SmartRefreshForFlyRefreshModel组件控制器类
-
-```cangjie
-@Observed
-public class SmartRefreshForGameModel {
-    /**
-     * 设置主题颜色
-     *
-     * @param color 要设置的颜色
-     *
-     * @return SmartRefreshForFlyRefreshModel 当前实例对象
-     */
-    public func setBackgroundColor(color: Color): SmartRefreshForFlyRefreshModel
-
-    /**
-     * 设置刷新时的回调(WaveSwipe、waterSwipe)
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshForFlyRefreshModel 当前实例对象
-     */
-    public func setRefreshCallback(callback: () -> Unit): SmartRefreshForFlyRefreshModel
-      
-    /**
-     * 设置是否初始化
-     *
-     * @param initRefreshing 初始化设置
-     * @return SmartRefreshForFlyRefreshModel 当前实例对象
-     */
-    public func setNoInit(initRefreshing: Bool): SmartRefreshForFlyRefreshModel
-}
-```
-
-#### 1.17 SmartRefreshForTaurus自定义组件
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
-
-@Builder
-func header() { /** 头部组件 **/ }
-
-@Builder
-func mainContent() { /** 列表主体 **/ }
-
-@Builder
-func footer() { /** 尾部组件 **/ }
-
-/**
- * SmartRefreshForDeliverySample 自定义组件
- *
- * @param model 组件控制器对象
- * @param header 头部组件 需使用@Builder修饰
- * @param mainContent 列表主体 需使用@Builder修饰
- * @param footer 尾部组件 需使用@Builder修饰
- */
- SmartRefreshForTaurus(
-     model: model,
-     header: testHeader,
-     mainContent: testMain,
-     footer: testFooter
- )
-```
-
-#### 1.18 SmartRefreshForTaurusModel组件控制器类
-
-```cangjie
-@Observed
-public class SmartRefreshForGameModel {
-    /**
-     * 设置是否扩展
-     *
-     * @param expand 是否扩展
-     * 
-     * @return SmartRefreshForTaurusModel 当前实例对象
-     */
-    public func setExpand(expand: Bool) : SmartRefreshForTaurusModel
-    
-    /**
-     * 设置标题名称
-     *
-     * @param titleName 标题名称
-     */
-    public func setTitleName(titleName: String)
-      
-    /**
-     * 设置底部高度
-     *
-     * @param zFooterIndex 底部高度
-     * @return SmartRefreshForTaurusModel 当前实例对象
-     */
-     public func setZFooterHeight(zFooterIndex: Int32): SmartRefreshForTaurusModel 
-     
-     /**
-     * 获取下拉偏移量，标准为1
-     *
-     * 
-     * @return Float64 下拉偏移量
-     */
-     public func getOffset(): Float64{
-     
-     /**
-     * 设置背景颜色
-     *
-     * @param Color 背景要修改的颜色
-     * @return SmartRefreshForTaurusModel 当前实例对象
-     */
-     public func setBackgroundColor(color: Color): SmartRefreshForTaurusModel 
-     
-     /**
-     * 设置底部刷新时的回调
-     *
-     * @param callback 回调方法
-     *
-     * @return SmartRefreshForTaurusModel 当前实例对象
-     */
-    public func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshForTaurusModel
-    
-     /**
-     * 设置底部初始化高度
-     *
-     * @param initFooterHeight 初始化底部高度
-     *
-     * @return SmartRefreshForTaurusModel 当前实例对象
-     */
-    public func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshForTaurusModel
-}
-```
-
-### 
 
 ### 2 头部下拉刷新组件
 
@@ -1404,7 +782,7 @@ public class SmartRefreshForGameModel {
 
 ```cangjie
 // 创建组件控制器对象
-@State var refreshModel: SmartRefreshModel = SmartRefreshModel()
+@State var refreshModel: BaseModel = BaseModel()
 
 // 创建头部组件 需使用@Builder修饰 方法名称可以自定义
 @Builder
@@ -1415,7 +793,7 @@ func testHeader() {
      * @param model 组件控制器对象
      * @param pullRefreshImage 要显示的图片资源
      */
-    Classics(model: refreshModel, pullRefreshImage: @r(app.media.classicsRefreshing))
+    ClassicsHeaderLayout(model: refreshModel, pullRefreshImage: @r(app.media.classicsRefreshing))
 }
 ```
 
@@ -1423,7 +801,7 @@ func testHeader() {
 
 ```cangjie
 // 创建组件控制器对象
-@State var refreshModel: SmartRefreshModel = SmartRefreshModel()
+@State var refreshModel: BaseModel = BaseModel()
 
 // 创建头部组件 需使用@Builder修饰 方法名称可以自定义
 @Builder
@@ -1433,33 +811,15 @@ func testHeader() {
      *
      * @param model 组件控制器对象
      */
-    Material(model: refreshModel)
+    MaterialHeaderLayout(model: refreshModel)
 }
 ```
 
-#### 2.3 BezierRadar样式
+#### 2.3 WaterSwipe样式
 
 ```cangjie
 // 创建组件控制器对象
-@State var refreshModel: SmartRefreshForBezierRadarModel = SmartRefreshForBezierRadarModel()
-
-// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
-@Builder
-func testHeader() {
-    /**
-     * BezierRadar样式头部组件
-     *
-     * @param smartModel 组件控制器对象
-     */
-    BezierRadar(smartModel: refreshModel)
-}
-```
-
-#### 2.4 WaterSwipe样式
-
-```cangjie
-// 创建组件控制器对象
-@State var refreshModel: SmartRefreshModel = SmartRefreshModel()
+@State var refreshModel: BaseModel = BaseModel()
 
 // 创建头部组件 需使用@Builder修饰 方法名称可以自定义
 @Builder
@@ -1473,11 +833,11 @@ func testHeader() {
 }
 ```
 
-#### 2.5 WaveSwipe样式
+#### 2.4 WaveSwipe样式
 
 ```cangjie
 // 创建组件控制器对象
-@State var refreshModel: SmartRefreshModel = SmartRefreshModel()
+@State var refreshModel: BaseModel = BaseModel()
 
 // 创建头部组件 需使用@Builder修饰 方法名称可以自定义
 @Builder
@@ -1491,33 +851,7 @@ func testHeader() {
 }
 ```
 
-#### 2.6 BattleCity样式
-
-```cangjie
-// 创建组件控制器对象
-@State var refreshModel: SmartRefreshForGameModel = SmartRefreshForGameModel()
-
-// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
-@Builder
-func testHeader() {
-	BattleCity(model: model, pullRefreshImage1: @r(app.media.plan_diren_b), pullRefreshImage2: @r(app.media.zidan_b), pullRefreshImage3: @r(app.media.plan_me_b))
-}
-```
-
-#### 2.7 HitBlock样式
-
-```cangjie
-// 创建组件控制器对象
-@State var modelGame: SmartRefreshForGameModel = SmartRefreshForGameModel()
-
-// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
-@Builder
-func testHeader() {
-	HitBlock(model: modelGame)
-}
-```
-
-#### 2.8 BezierCircle样式
+#### 2.5 BezierCircle样式
 
 ```cangjie
 // 创建组件控制器对象
@@ -1530,87 +864,24 @@ func testHeader() {
 }
 ```
 
-#### 2.9 StoreHouse样式
+#### 2.6 BezierRadar样式
 
 ```cangjie
 // 创建组件控制器对象
-@State var model: SmartRefreshForStoreHouseModel = SmartRefreshForStoreHouseModel()
+@State var refreshModel: BezierRadarModel = BezierRadarModel()
 
 // 创建头部组件 需使用@Builder修饰 方法名称可以自定义
 @Builder
 func testHeader() {
-	StoreHouse(smartModel: model)
+    /**
+     * BezierRadar样式头部组件
+     *
+     * @param smartModel 组件控制器对象
+     */
+    BezierRadarHeaderLayout(smartModel: refreshModel)
 }
 ```
 
-#### 2.10 Delivery样式
-
-```cangjie
-// 创建组件控制器对象
-@State var modelDelivery: SmartRefreshForDeliverySampleModel = SmartRefreshForDeliverySampleModel()
-
-// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
-@Builder
-func deliveryHeader() {
-Delivery(model: modelDelivery)
-}
-```
-
-#### 2.11 DropBox样式
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
-
-// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
-@Builder
-func dropBoxHeader() {
-	DropBox(model: model, boxColor:boxColor)
-}
-    
-```
-
-#### 2.12 FlyRefreshStylePage样式
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForFlyRefreshModel = SmartRefreshForFlyRefreshModel()
-
-// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
-    @Builder
-    func header() {
-        FlyRefreshHeader(model: model, pullRefreshImage1: pullRefreshImage1, pullRefreshImage2: pullRefreshImage2,
-            pullRefreshImage3: pullRefreshImage3, pullRefreshImage4: pullRefreshImage4,
-            pullRefreshImage5: pullRefreshImage5, pullRefreshImage6: pullRefreshImage6,
-            pullRefreshImage7: pullRefreshImage7, pullRefreshImage8: pullRefreshImage8)
-    }
-```
-
-#### 2.13 Phoenix样式
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
-
-// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
-@Builder
-func dropBoxHeader() {
-	DropBox(model: model, boxColor:boxColor)
-}
-```
-
-#### 2.14 Taurus样式
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
-
-// 创建头部组件 需使用@Builder修饰 方法名称可以自定义
-    @Builder
-    func testHeader() {
-        Taurus(model: model)
-    }
-```
 
 ### 3 底部上拉加载组件
 
@@ -1618,18 +889,32 @@ func dropBoxHeader() {
 
 ```cangjie
 // 创建组件控制器对象
-@State var model: SmartRefreshModel = SmartRefreshModel()
+@State var model: BaseModel = BaseModel()
 
 // 创建底部组件 需使用@Builder修饰 方法名称可以自定义
     @Builder
     func testFooter() {
         Column() {
-            ClassicsBottom(model: model)
+            ClassicsFooterLayout(model: model)
         }.width(100.percent).padding(20.lpx)
     }
 ```
 
-#### 3.2 BezierCircle样式
+#### 3.2 Material样式
+
+```cangjie
+// 创建组件控制器对象
+@State var model: BaseModel = BaseModel()
+
+// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
+    @Builder
+    func testFooter() {
+        Column() {
+            MaterialFooterLayout(model: model)
+        }.width(100.percent).padding(20.lpx)
+    }
+```
+#### 3.3 BezierCircle样式
 
 ```cangjie
 // 创建组件控制器对象
@@ -1641,69 +926,6 @@ func dropBoxHeader() {
         Column() {
             BezierCircleBottom(model: model)
         }.width(100.percent).padding(20.lpx)
-    }
-```
-
-#### 3.3 DropBox样式
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
-
-// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
-    @Builder
-    func dropBoxFooter() {
-        Column() {
-            DropBoxBottomRefresh(model: model, boxColor: boxColor)
-        }.width(100.percent).padding(20.lpx)
-    }
-```
-
-#### 3.4 Material样式
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshModel = SmartRefreshModel()
-
-// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
-    @Builder
-    func testFooter() {
-        Column() {
-            MaterialBottom(model: model)
-        }.width(100.percent).padding(20.lpx)
-    }
-```
-
-#### 3.5 Phoenix样式
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
-
-// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
-    @Builder
-    func testFooter() {
-        Column() {
-            PhoenixBottomRefresh(model: model, pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
-            pullRefreshImage3: @r(app.media.city))
-        }
-        .width(100.percent)
-    }
-```
-
-#### 3.6 Taurus样式
-
-```cangjie
-// 创建组件控制器对象
-@State var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
-
-// 创建底部组件 需使用@Builder修饰 方法名称可以自定义
-    @Builder
-    func testFooter() {
-        Column() {
-            TaurusBottomRefresh(model: model)
-        }
-        .width(100.percent)
     }
 ```
 

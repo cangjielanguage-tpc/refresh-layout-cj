@@ -292,6 +292,7 @@ public class WaveSwipe {
                             .width(100.percent)
                             .height(100.percent)
                             .fill(model.backgroundColor)
+                            .zIndex(99)
                             .margin(left: px2vp(Int64(screenWidth).px).getOrThrow().value, top: getTopMarginValue1())
                         Path()
                             .strokeWidth(3.0)
@@ -300,11 +301,12 @@ public class WaveSwipe {
                             .fill(model.backgroundColor)
                             .width(100.percent)
                             .height(100.percent)
+                            .zIndex(99)
                             .margin(
                                 left: px2vp(Int64(screenWidth - 140).px).getOrThrow().value + 10.0,
                                 top: getTopMarginValue2()
                             )
-                    }
+                    }.width(100.percent).height(Float64(screenHeight) / 2.0).backgroundColor(Color.TRANSPARENT)
                 }
             }
         }.width(100.percent)

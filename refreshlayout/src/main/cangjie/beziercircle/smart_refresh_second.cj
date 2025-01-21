@@ -165,13 +165,13 @@ public class SmartRefreshSecond {
      * 刷新结束，重置数据状态
      */
     func refreshClose() {
-        model.refreshState = RefreshStateEnum.NONE // 刷新状态更新 - 初始状态未刷新
         model.headerHeight = 0.0 // 头部实际高度置为0
         headerIsVisibleLoadMore = false // 头部布局隐藏
         isHeader = true // 头部布局贝塞尔曲线可以绘制
         model.footerHeight = 0.0 // 尾部实际高度置为0
         footerIsVisibleLoadMore = false // 尾部布局隐藏
         isFooter = true // 尾部布局贝塞尔曲线可以绘制
+        model.refreshState = RefreshStateEnum.NONE_REFRESH // 刷新状态更新 - 初始状态未刷新
     }
 
     /**
@@ -302,7 +302,7 @@ public class SmartRefreshSecond {
                     }
                     if (isFooter) {
                         isFooter = false // 不可以绘制
-                        model.refreshHeaderCallback() // 调用回调方法
+                        model.refreshBottomCallback() // 调用回调方法
                     }
                 } else if (heightFooter <= 0.0 && secondIsEnd) {
                     // 底部布局高度小于等于0，并且在底部 - 底部布局刚出边界
@@ -378,7 +378,7 @@ public class SmartRefreshSecond {
 public class SmartRefreshSecondModel {
     var scroller: Scroller = Scroller() // 可滚动容器组件的控制器
     @Publish
-    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE // 刷新状态 - 内部判断不对外公开
+    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH // 刷新状态 - 内部判断不对外公开
     @Publish
     var expand: Bool = false // 是否显示标题,默认不显示
     @Publish
@@ -478,9 +478,9 @@ public class SmartRefreshSecondModel {
     }
 
     /**
-     * 判断是否需要下拉刷新和上拉加载
+     * 选择下拉刷新和上拉加载模式
      *
-     * @param refreshPosition 是否需要下拉刷新和上拉加载
+     * @param refreshPosition 是否需要下拉刷新和上拉加载 TOP只有下拉刷新 BOTTOM只有上拉加载 TOP_AND_BOTTOM上拉和下拉都有
      * @return SmartRefreshSecondModel 当前对象
      */
     public func setRefreshPosition(refreshPosition: RefreshPositionEnum): SmartRefreshSecondModel {
@@ -607,5 +607,9 @@ public class SmartRefreshSecondModel {
     public func setBottomCallback(bottomCallback: (() -> Unit) -> Unit): SmartRefreshSecondModel {
         this.bottomCallback = bottomCallback
         return this
+    }
+
+    func getBackgroundColor(): Color {
+        return backgroundColor
     }
 }
