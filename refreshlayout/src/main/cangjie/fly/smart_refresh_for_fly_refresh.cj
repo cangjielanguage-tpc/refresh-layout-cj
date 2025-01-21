@@ -4,335 +4,246 @@
 package refreshlayout.fly
 
 import ohos.state_macro_manage.*
-//import ohos.system_date_time.*
-//import std.sync.*
-//import std.time.*
-//import ohos.state_manage.*
-//import std.math.*
-//import smartrefresh.utils.*
 
 @Component
 public class SmartRefreshForFlyRefresh {
     @Link
-    var modelFly: SmartRefreshForFlyRefreshModel
+    var modelFly: SmartRefreshForFlyRefreshModel // model数据
     @BuilderParam
-    var header: () -> Unit
+    var header: () -> Unit // 头部布局
     @BuilderParam
-    var mainContent: () -> Unit
+    var mainContent: () -> Unit // 内容布局
     @BuilderParam
-    var footer: () -> Unit
-    @State
-    var needScroller: Bool = false
-    @State
-    var headerIsVisibleLoadMore: Bool = true
-    @State
-    var footerIsVisibleLoadMore: Bool = false
-    var index: Int64 = 0
+    var footer: () -> Unit // 尾部布局
+    var isHeader: Bool = true // 头部布局贝塞尔曲线绘制 - true:可以绘制，false：不可以绘制
+    var fristY: Float64 = 0.0 // 上次滑动偏移量
+    var secondY: Float64 = 0.0 // 这次滑动偏移量
+    var fristDragDirection: Bool = true // 上次滑动的滑动方向 - true:下拉，false:上拉
+    var secondDragDirection: Bool = false // 这次滑动的滑动方向 - true:下拉，false:上拉
+    var fristIsTop: Bool = false // 上次滑动前是否到达顶部
+    var secondIsTop: Bool = false // 这次滑动后是否到达顶部
+    var topDownY: Float64 = 0.0 // 需要一直刷新的顶部偏移量，到顶部时不刷新
+    var tmpYOffset: Float64 = 0.0 // 每次滑动的竖直方向布局滑动偏移量 - 实时刷新
 
-    func refreshClose(location: RefreshLocationEnum) {
-        needScroller = true
-        modelFly.refreshState = RefreshStateEnum.NONE_REFRESH
+    protected override func aboutToAppear() {
+        modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight
+        if (modelFly.initRefreshing) {
+            //初始化刷新  头部允许刷新
+            scrollerInit()
+        }
     }
 
-    func binaryOperation(condition: Bool, leftOp: Float64, rightOp: Float64): Float64 {
-        if (condition) {
-            return leftOp
+    func scrollerInit(): Unit {
+        if (isHeader) {
+            isHeader = false // 不可以绘制
+            modelFly.refreshHeaderCallback() // 调用回调方法
         }
-        return rightOp
-    }
-
-    func binaryOperationVisibility(condition: Bool): Visibility {
-        if (condition) {
-            return Visibility.Visible
+        if(modelFly.refreshState == RefreshStateEnum.NONE_REFRESH){
+            modelFly.refreshState = RefreshStateEnum.REFRESHING // 更改为刷新态
+            modelFly.headerHeight = modelFly.initHeaderHeight // 重置头部高度
+            modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight + modelFly.headerHeight // 重置头部高度
+            modelFly.scroller.scrollEdge(Edge.Top)
+            Hilog.info(0x0000, "BezierCircle 2", "------REFRESHING")
+            Timer.once(300 * Duration.millisecond) {
+                launch({
+                    =>
+                    modelFly.headerHeight = 0.0 // 重置头部高度
+                    modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight + modelFly.headerHeight // 重置头部高度
+                    // 头部布局开始刷新
+                    modelFly.topCallback({
+                        =>
+                        // 刷新结束回调
+                        refreshClose()
+                    })
+                })
+            }
         }
-        return Visibility.None
     }
 
     func build() {
         Column() {
-            if (modelFly.expand) {
-                Flex(FlexParams(alignItems: ItemAlign.End)) {
-                    Text(modelFly.titleName).width(100.percent).fontColor(Color.WHITE).padding(30).fontSize(55)
-                }.height(modelFly.tempTitleHeight).backgroundColor(modelFly.backgroundColor)
-            }
-            if (modelFly.flyRefreshHeaderIsShow) { // for FlyRefreshHeader
-                Flex(FlexParams(alignItems: ItemAlign.End)) {
-                    header()
-                }.height(
-                    binaryOperation(modelFly.headerHeight > modelFly.initHeaderHeight, modelFly.headerHeight,
-                    modelFly.initHeaderHeight)).zIndex(modelFly.zHeaderIndex).backgroundColor(
-                    modelFly.getBackgroundShadowColor())
-            }
             Column() {
-                Stack(Alignment.Top) {
-                    if (!modelFly.fixedContent) {
-                        Flex() {
-                            header()
-                        }.height(modelFly.headerHeight).zIndex(modelFly.zHeaderIndex).backgroundColor(
-                            modelFly.getBackgroundShadowColor()).visibility(
-                            binaryOperationVisibility(headerIsVisibleLoadMore))
+                    Flex() {
+                        header()
                     }
+                    .height(modelFly.getInitAllHeaderHeight())
+                    .zIndex(10)
+                    .backgroundColor(modelFly.backgroundColor)
+                    .key("header_view")
                     Scroll(modelFly.scroller) {
                         Column() {
-                            if (needScroller) { //重置Scroller
-                                Text("0").visibility(Visibility.None)
-                            } else {
-                                Text("1").visibility(Visibility.None)
-                            }
-                            if (modelFly.fixedContent && !modelFly.flyRefreshHeaderIsShow) {
-                                Flex() {
-                                    header()
-                                }.height(modelFly.headerHeight).zIndex(modelFly.zHeaderIndex).backgroundColor(
-                                    modelFly.getBackgroundShadowColor()).visibility(
-                                    binaryOperationVisibility(headerIsVisibleLoadMore))
-                            }
-                            Flex() {
-                                mainContent()
-                            }.zIndex(modelFly.zMainIndex)
-                            Flex() {
-                                footer()
-                            }.height(modelFly.footerHeight).zIndex(modelFly.zFooterIndex).backgroundColor(
-                                modelFly.getBackgroundShadowColor()).visibility(
-                                binaryOperationVisibility(footerIsVisibleLoadMore))
-                        }.width(100.percent)
-                    }.scrollable(ScrollDirection.Vertical).scrollBar(BarState.Off).onScrollEdge(
-                        {
-                        edge => match (edge) {
-                            case Edge.Top =>
-                                modelFly.refreshHeaderCallbackState = true
-                                modelFly.refreshBottomCallbackState = false
-                                modelFly.scrollLocation = RefreshLocationEnum.HEAD
-                            case Edge.Top =>
-                                if (modelFly.dragArriveBottomEdgeState) {
-                                    modelFly.dragArriveBottomEdgeState = false
-                                    modelFly.refreshBottomCallbackState = true
-                                    modelFly.refreshHeaderCallbackState = false
-                                    modelFly.firstArriveBottomEdgeOffsetY = modelFly.scroller.currentOffset().yOffset
-                                }
-                                modelFly.scrollLocation = RefreshLocationEnum.FOOT
-                            case _ => index++
+                            mainContent()
+                            Text("")
+                                .width(100.percent)
+                                .height(modelFly.initAllHeaderHeight)
                         }
-                    }).onScroll(
+                        .width(100.percent)
+                    }
+                    .scrollable(ScrollDirection.Vertical)
+                    .scrollBar(BarState.Off)
+                    .zIndex(5)
+                    .onWillScroll(
                         {
-                            offset =>
-                            if (modelFly.fixedContent != modelFly.oldFixedContent) { //内容固定
-                                needScroller = true
-                                modelFly.oldFixedContent = modelFly.fixedContent
+                            xOffset, yOffset, scrollState, scrollSource =>
+                            // 处理固定头部时，下拉头部出来然后又上拉的情况
+                            var y = yOffset
+                            if (modelFly.headerHeight > 0.0 && yOffset > 0.0 &&
+                                modelFly.refreshState == RefreshStateEnum.TO_REFRESH) {
+                                // 固定顶部，顶部布局高度大于0，上拉偏移量，拖动状态。 - Scroll不滑动
+                                y = 0.0
                             }
-                            modelFly.latestYOffset = modelFly.scroller.currentOffset().yOffset
-                            if (modelFly.initRefreshing) { //初始化刷新
-                                scrollerInit()
-                            }
-                            scrollerEventFunction()
+                            return OffsetResult(xOffset, y)
                         }
-                    ).onScrollEnd(
-                        {
-                        => if (modelFly.scrollerEndState) {
-                            modelFly.scrollerEndState = false
-                            modelFly.scroller.scrollTo(
-                                xOffset: 0.0,
-                                yOffset: modelFly.scrollerEndYOffset,
-                                duration: 10.0,
-                                curve: Curve.Ease
-                            )
-                        }
-                    }).onTouch({
-                        event => touchEventFunction(event)
-                    })
-                }
+                    )
+                    .onTouch({event => touchEventFunction(event)})
             }
         }
     }
 
-    func scrollerInit() {
-        modelFly.initRefreshing = false
-        headerIsVisibleLoadMore = true
-        modelFly.headerHeight = modelFly.initHeaderHeight
-        modelFly.refreshState = RefreshStateEnum.REFRESHING
-        modelFly.scroller.scrollTo(
-            xOffset: 0.px,
-            yOffset: 0.px,
-            duration: 10.0,
-            curve: Curve.Ease
-        )
-        modelFly.refreshHeaderCallback()
-        modelFly.refreshTimeOut = Timer.once(modelFly.refreshDuration) {
-            =>
-            headerIsVisibleLoadMore = false
-            refreshClose(RefreshLocationEnum.HEAD)
-            modelFly.refreshTimeOut = Option<Timer>.None
-        }
+    /**
+     * 刷新结束，重置数据状态
+     */
+    func refreshClose() {
+        Hilog.info(0x0000, "BezierCircle 2", "------refreshClose")
+        modelFly.headerHeight = 0.0 // 头部实际高度置为0
+        modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight
+        isHeader = true // 头部布局贝塞尔曲线可以绘制
+        modelFly.refreshState = RefreshStateEnum.NONE_REFRESH // 刷新状态更新 - 初始状态未刷新
     }
 
-    func scrollerEventFunction() {
-        if (modelFly.scrollLocation == RefreshLocationEnum.HEAD && needScroller) {
-            closeHeaderRefresh()
-            needScroller = false
-            modelFly.scrollerEndYOffset = 0.0
-            modelFly.scrollerEndState = true
-            modelFly.scroller.scrollTo(
-                xOffset: 0.px,
-                yOffset: 0.px,
-                duration: modelFly.toRefreshDuration,
-                curve: Curve.Ease
-            )
-        }
-    }
-
-    func closeHeaderRefresh() {
-        modelFly.refreshHeaderCallbackState = true
-        modelFly.refreshBottomCallbackState = false
-        modelFly.headerRefreshId?.cancel()
-        modelFly.headerRefreshId = Option<Timer>.None
-    }
-
-    func closeFooterRefresh() {
-        modelFly.refreshHeaderCallbackState = false
-        modelFly.refreshBottomCallbackState = true
-        modelFly.headerRefreshId?.cancel()
-    }
-
-    func binaryOperation(condition: Bool, leftOp: Bool, rightOp: Bool): Bool {
-        if (condition) {
-            return leftOp
-        }
-        return rightOp
-    }
-
-    func touchEventFunction(event: TouchEvent) {
+    /**
+     * touch事件
+     */
+    func touchEventFunction(event: TouchEvent): Unit {
+        tmpYOffset = modelFly.scroller.currentOffset().yOffset // 每次滑动的竖直方向布局滑动偏移量 - 实时刷新
         match (event.eventType) {
             case TouchType.Down =>
-                modelFly.headerHeight = 210.0
-                modelFly.initScrollerYOffset = modelFly.scroller.currentOffset().yOffset
-                modelFly.scrollToEdgeStatus = true
-                // 记录按下的y坐标
-                modelFly.downY = event.touches[0].y
+                // 手指按下
+                touchTypeDown(event)
             case TouchType.Move =>
-                modelFly.currentMouseX = event.touches[0].screenX
-                modelFly.downYOffset = event.touches[0].y - modelFly.downY
-                modelFly.dragDirection = binaryOperation(modelFly.downYOffset > 0.0, true, false)
-                if (modelFly.dragDirection) {
-                    if (modelFly.downYOffset > modelFly.initScrollerYOffset) {
-                        headerIsVisibleLoadMore = true
-                        footerIsVisibleLoadMore = false
-                    }
-                    if (modelFly.refreshHeaderCallbackState) {
-                        modelFly.refreshHeaderCallbackState = false
-                        modelFly.refreshHeaderCallback()
-                    }
-                    dragDownDirection_Move(event)
-                } else { // 尾部刷新
-                    if (modelFly.firstArriveBottomEdgeOffsetY == 0.0 || modelFly.scrollLocation != RefreshLocationEnum.
-                        FOOT) { //第一次进入，高度为默认高度0
-                        headerIsVisibleLoadMore = false
-                        footerIsVisibleLoadMore = false
-                    } else {
-                        if (abs(modelFly.downYOffset) > (modelFly.firstArriveBottomEdgeOffsetY - modelFly.
-                            initScrollerYOffset)) {
-                            headerIsVisibleLoadMore = false
-                            footerIsVisibleLoadMore = true
-                        }
-                    }
-                    if (modelFly.refreshBottomCallbackState) {
-                        modelFly.refreshBottomCallbackState = false
-                        modelFly.refreshBottomCallback()
-                    }
-                    dragUpDirection_Move(event)
-                }
+                // 手指移动
+                touchTypeMove(event)
             case TouchType.Up =>
-                modelFly.downYOffset = event.touches[0].y - modelFly.downY
-                if (modelFly.downYOffset > 0.0) {
-                    dragDownDirection_UP(modelFly.downYOffset)
-                } else if (modelFly.downYOffset < 0.0) {
-                    dragUpDirection_UP(abs(modelFly.downYOffset))
-                }
-            case TouchType.Cancel => index++
-            case _ => index--
+                // 手指抬起
+                touchTypeUp(event)
+            case TouchType.Cancel => ()
+            case TouchType.Unknown => ()
         }
     }
 
-    func dragDownDirection_Move(event: TouchEvent) {
-        match (modelFly.refreshState) {
-            case RefreshStateEnum.NONE_REFRESH => modelFly.refreshState = RefreshStateEnum.TO_REFRESH
-            case RefreshStateEnum.TO_REFRESH =>
-                if ((event.touches[0].y - modelFly.downY) > 0.0) { //下拉超过默认值
-                    //下拉超出初始范围
-                    modelFly.headerHeight = modelFly.initHeaderHeight + (pow(event.touches[0].y - modelFly.downY, 0.8))
-                }
-                modelFly.refreshState = RefreshStateEnum.TO_REFRESH
-            case RefreshStateEnum.REFRESHING => if ((event.touches[0].y - modelFly.downY) > 0.0) { //刷新状态下拉
-                modelFly.headerHeight = modelFly.initHeaderHeight + (pow(event.touches[0].y - modelFly.downY, 0.8))
-            }
-            case _ => index = 0
-        }
+    /**
+     * 手指按下
+     */
+    func touchTypeDown(event: TouchEvent) {
+        fristY = event.touches[0].y // 每次滑动前移动偏移量
+        topDownY = event.touches[0].y // 需要一直刷新的顶部偏移量，到顶部时不刷新
     }
 
-    func dragDownDirection_UP(downYOffsetParam: Float64) {
-        if (modelFly.refreshState != RefreshStateEnum.NONE_REFRESH) {
-            if (modelFly.refreshState == RefreshStateEnum.TO_REFRESH) {
-                if (modelFly.headerHeight < modelFly.initHeaderHeight) { //未下滑到指定位置则不刷新(头部高度小于默认高度)
-                    headerIsVisibleLoadMore = false //小于头部固定高度时，则隐藏头部
-                    closeHeaderRefresh()
-                    refreshClose(RefreshLocationEnum.HEAD)
-                } else {
-                    modelFly.headerHeight = modelFly.initHeaderHeight //重置头部高度
-                    modelFly.scroller.scrollEdge(Edge.Start) //刷新，滑动至头部
-                    modelFly.scrollerEndYOffset = 0.0
-                    modelFly.scrollerEndState = true
-                    modelFly.refreshState = RefreshStateEnum.REFRESHING //更改为刷新态
-                    if (modelFly.refreshTimeOut == Option<Timer>.None) {
-                        modelFly.refreshTimeOut = Timer.once(modelFly.refreshDuration) {
-                            headerIsVisibleLoadMore = false
-                            closeHeaderRefresh()
-                            refreshClose(RefreshLocationEnum.HEAD)
-                            modelFly.refreshTimeOut = Option<Timer>.None
-                            modelFly.lastRefreshTime = DateTime.now()
-                        }
-                    }
-                }
-            } else if (modelFly.refreshState == RefreshStateEnum.REFRESHING) {
-                modelFly.headerHeight = modelFly.initHeaderHeight //重置头部高度
-            }
+    /**
+     * 手指移动
+     */
+    func touchTypeMove(event: TouchEvent) {
+        match(modelFly.refreshState){
+            case RefreshStateEnum.REFRESHING => Hilog.info(0x0000, "BezierCircle 2", "------REFRESHING")
+            case RefreshStateEnum.REFRESH_FINISH => Hilog.info(0x0000, "BezierCircle 2", "------REFRESH_FINISH")
+            case RefreshStateEnum.NONE_REFRESH => Hilog.info(0x0000, "BezierCircle 2", "------NONE")
+            case RefreshStateEnum.TO_REFRESH => Hilog.info(0x0000, "BezierCircle 2", "------TO_REFRESH")
         }
-    }
-
-    func dragUpDirection_Move(event: TouchEvent) {
-        var dragOffsetY = abs(event.touches[0].y - modelFly.downY)
-        if (modelFly.footerHeight < modelFly.initFooterHeight && modelFly.refreshState != RefreshStateEnum.REFRESHING) {
-            modelFly.footerHeight = dragOffsetY
+        if (modelFly.refreshState == RefreshStateEnum.REFRESHING || modelFly.refreshState == RefreshStateEnum.REFRESH_FINISH) {
+            // 正在刷新或者刷新结束动画中，直接返回不做任何操作
+            fristY = event.touches[0].y // 每次滑动前移动偏移量
+            topDownY = event.touches[0].y // 需要一直刷新的顶部偏移量，到顶部时不刷新
+            return
+        }
+        // 顶部布局大小、位置、平移缩放旋转及仿射矩阵属性信息
+        let componentInfoHeader: ComponentInfo = getRectangleById("header_view")
+        let heightHeader: Float64 = px2vp(componentInfoHeader.size.height.px).getOrThrow().value // 顶部布局高度
+        // 判断是都滑动到顶部边界
+        secondIsTop = if (tmpYOffset == 0.0) {
+            true
         } else {
-            if (modelFly.refreshState != RefreshStateEnum.REFRESHING
-                && (modelFly.downY - event.touches[0].y) > 0.0 && dragOffsetY > modelFly.initFooterHeight) { //非刷新状态上拉
-                modelFly.footerHeight = modelFly.initFooterHeight + pow(dragOffsetY - modelFly.initFooterHeight, 0.8)
-                modelFly.refreshState = RefreshStateEnum.TO_REFRESH
+            false
+        }
+        secondY = event.touches[0].y // 每次滑动后移动偏移量
+        var h: Float64 = abs(secondY - fristY) // 两次滑动偏移量
+        // 本次滑动的方向
+        secondDragDirection = if ((secondY - fristY) > 0.0) {
+            true
+        } else {
+            false
+        }
+        fristY = secondY // 重置移动偏移量数据
+        fristIsTop = secondIsTop // 重置是否到顶部数据
+        fristDragDirection = secondDragDirection // 重置拉动方向数据
+        modelFly.refreshState = RefreshStateEnum.TO_REFRESH // 状态置为拖动状态
+        Hilog.info(0x0000, "BezierCircle 2", "------fristDragDirection:${fristDragDirection},fristY:${fristY},fristIsTop:${fristIsTop}")
+        Hilog.info(0x0000, "BezierCircle 2", "------heightHeader:${heightHeader},secondIsTop:${secondIsTop},secondIsTop:${secondIsTop}")
+        if (secondDragDirection) {
+            // 下拉
+            if (heightHeader > modelFly.initHeaderTitleHeight && secondIsTop) {
+                // 顶部布局高度大于0，并且在顶部 - 顶部布局出来了并且持续下拉
+                let dragOffsetY = abs(secondY - topDownY)
+                if (dragOffsetY <= modelFly.initHeaderHeight) {
+                    modelFly.headerHeight = dragOffsetY
+                    modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight + modelFly.headerHeight
+                } else {
+                    modelFly.headerHeight = modelFly.initHeaderHeight
+                    modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight + modelFly.headerHeight
+                }
+                if (isHeader) {
+                    isHeader = false // 不可以绘制
+                    modelFly.refreshHeaderCallback() // 调用回调方法
+                }
+            } else if (heightHeader <= modelFly.initHeaderTitleHeight && secondIsTop) {
+                // 顶部布局高度小于等于0，并且在顶部 - 顶部布局刚出边界
+                topDownY = secondY
+                modelFly.headerHeight = 0.1 // 增加0.1顶部布局高度
+                modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight + modelFly.headerHeight
+            } else if (heightHeader <= modelFly.initHeaderTitleHeight && !secondIsTop) {
+                // 顶部布局高度小于等于0，并且不在顶部 - 顶部布局未出现并且持续下拉
+                topDownY = secondY
+            } else if (heightHeader > modelFly.initHeaderTitleHeight && !secondIsTop) {
+                // 顶部布局高度小于等于大于0，并且不在顶部 - 错误状态
+                modelFly.headerHeight = 0.0 // 重置顶部高度
+                modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight + modelFly.headerHeight
+                topDownY = secondY
             }
-            if (modelFly.refreshState == RefreshStateEnum.REFRESHING && dragOffsetY > 0.0) { //刷新状态下拉
-                modelFly.footerHeight = modelFly.initFooterHeight + pow(dragOffsetY, 0.8)
+        } else {
+            // 上拉
+            if (heightHeader <= modelFly.initHeaderTitleHeight && !secondIsTop) {
+            } else {
+                // 出现顶部布局的上拉
+                modelFly.headerHeight = if ((modelFly.headerHeight - h) >= 0.0) {
+                    // 顶部布局高度 = 上次顶部布局高度 - 这次滑动偏移量
+                    modelFly.headerHeight - h
+                } else {
+                    0.0
+                }
+                modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight + modelFly.headerHeight
             }
         }
     }
 
-    func dragUpDirection_UP(downYOffsetParam: Float64) {
-        if (modelFly.refreshState != RefreshStateEnum.NONE_REFRESH) {
-            if (modelFly.refreshState == RefreshStateEnum.TO_REFRESH) {
-                if (downYOffsetParam <= modelFly.initFooterHeight / 2.0) { //未下滑到指定位置则不刷新
-                    footerIsVisibleLoadMore = false //小于尾部固定高度时，则隐藏尾部
-                    refreshClose(RefreshLocationEnum.HEAD)
-                } else {
-                    modelFly.footerHeight = modelFly.initFooterHeight //重置尾部高度
-                    modelFly.scroller.scrollEdge(Edge.Bottom)
-                    modelFly.refreshState = RefreshStateEnum.REFRESHING //更改为刷新态
-                    if (modelFly.refreshTimeOut == Option<Timer>.None) {
-                        modelFly.refreshTimeOut = Timer.once(modelFly.refreshDuration) {
-                            footerIsVisibleLoadMore = false
-                            refreshClose(RefreshLocationEnum.HEAD)
-                            modelFly.refreshTimeOut = Option<Timer>.None
-                            modelFly.lastRefreshTime = DateTime.now()
-                        }
-                    }
-                }
-            } else if (modelFly.refreshState == RefreshStateEnum.REFRESHING) {
-                modelFly.footerHeight = modelFly.initFooterHeight //重置尾部高度
+    /**
+     * 手指抬起
+     */
+    func touchTypeUp(event: TouchEvent) {
+        if (modelFly.refreshState == RefreshStateEnum.TO_REFRESH) {
+            if (modelFly.headerHeight < modelFly.initHeaderHeight){
+                // 未滑动到指定位置
+                refreshClose()
+            } else {
+                // 顶部刷新
+                modelFly.refreshState = RefreshStateEnum.REFRESHING // 更改为刷新态
+                modelFly.headerHeight = 0.0 // 重置头部高度
+                modelFly.initAllHeaderHeight = modelFly.initHeaderTitleHeight + modelFly.headerHeight
+                modelFly.scroller.scrollEdge(Edge.Top)
+                // 头部布局开始刷新
+                modelFly.topCallback({
+                    =>
+                    // 刷新结束回调
+                    refreshClose()
+                })
             }
         }
     }
@@ -340,227 +251,137 @@ public class SmartRefreshForFlyRefresh {
 
 @Observed
 public class SmartRefreshForFlyRefreshModel {
-    @Publish var scroller: Scroller = Scroller()
-    @Publish var headerHeight: Float64 = 210.0 //实际头部高度
-    var initHeaderHeight: Float64 = 210.0 //标准头部高度
-    @Publish var downY: Float64 = 0.0
-    @Publish var currentMouseX: Float64 = 0.0 //获取下拉中鼠标的X轴坐标
-    @Publish var scrollLocation: RefreshLocationEnum = RefreshLocationEnum.HEAD
-    @Publish var refreshDuration: Duration = 5000 * Duration.millisecond //刷新态持续时间
-    @Publish var toRefreshDuration: Float64 = 250.0 //
-    @Publish var refreshTimeOut: ?Timer = Option<Timer>.None
-    @Publish var refreshInterval: Float64 = 0.0
-    @Publish var initRefreshing: Bool = true
-    @Publish var latestYOffset: Float64 = 0.0
-    @Publish var refreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH //刷新状态
-    @Publish var zHeaderIndex: Int32 = 2 //首部zIndex
-    @Publish var zMainIndex: Int32 = 2
-    @Publish var zFooterIndex: Int32 = 2
-    @Publish var backgroundColor: Color = Color.GRAY //主题色
-    @Publish var lastRefreshTime: DateTime = DateTime.now() //上次刷新时间
-    @Publish var refreshCallback: () -> Unit = {=>} //刷新时的回调
-    @Publish var refreshHeaderCallback: () -> Unit = {=>} //刷新时的回调
-    @Publish var refreshHeaderCallbackState: Bool = true
-    @Publish var refreshBottomCallback: () -> Unit = {=>} //刷新时的回调
-    @Publish var refreshBottomCallbackState: Bool = false
-    //waveSwipe
-    @Publish var downYOffset: Float64 = 0.0
-    @Publish var fixedContent: Bool = true
-    @Publish var oldFixedContent: Bool = true
-    @Publish var waterDropYTopCoordinate: Float64 = 0.0
-    @Publish var waterDropYMiddleCoordinate: Float64 = 400.0 //
-    @Publish var waterDropYBottomCoordinate: Float64 = 600.0 //
+    var scroller: Scroller = Scroller() // 可滚动容器组件的控制器
+    @Publish
+    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH // 刷新状态 - 内部判断不对外公开
+    @Publish
+    var refreshPosition: RefreshPositionEnum = RefreshPositionEnum.TOP // 判断是否需要下拉刷新和上拉加载 - 只有下拉加载。参数不公开
+    @Publish
+    var initRefreshing: Bool = true // 第一次进入页面是否下拉刷新，默认刷新
+    @Publish
+    var backgroundColor: Color = Color(0x33AAFF) // 刷新头部的背景色
+    @Publish
+    var backgroundShadowColor: Color = Color.WHITE // 刷新头部进度条颜色
+    @Publish
+    var initHeaderTitleHeight: Float64 = 200.0 // 下拉头部布局标题栏默认高度 - 头部最小的固定高度
+    @Publish
+    var initHeaderHeight: Float64 = 200.0 // 下拉头部布局默认高度 - 最多下拉的高度
+    @Publish
+    var headerHeight: Float64 = 0.0 // 实际头部刷新的高度 - 自动计算不对外公开
+    @Publish
+    var initAllHeaderHeight: Float64 = 0.0 // 下拉头部布局整体高度 - 不对外公开，下拉头部布局整体高度 = 下拉头部布局标题栏默认高度 + 实际头部刷新的高度
+    var refreshHeaderCallback: () -> Unit = {
+        =>
+    } // 头部布局刷新时的回调 - 给头部布局使用不对外公开
+    var topCallback: (() -> Unit) -> Unit = {
+        callback: () -> Unit => ()
+    } // 下拉刷新接口回调
 
-    //class
-    @Publish var refreshPosition: RefreshPositionEnum = RefreshPositionEnum.TOP
-    @Publish var timeShowState: Bool = true
-    @Publish var headerRefreshId: ?Timer = Option<Timer>.None
-    @Publish var backgroundShadowColor: Color = Color.GRAY
-
-    //bottom
-    @Publish var footerHeight: Float64 = 210.0 //实际头部高度
-    @Publish var initFooterHeight: Float64 = 210.0
-    @Publish var firstArriveBottomEdgeOffsetY: Float64 = 0.0
-    @Publish var dragArriveBottomEdgeState: Bool = true
-    @Publish var dragDirection: Bool = true //true：下拉  false上拉
-    @Publish var scrollToEdgeStatus: Bool = false //滚动事件是否结束
-    @Publish var initScrollerYOffset: Float64 = 0.0
-    @Publish var tempTitleHeight: Float64 = this.initHeaderHeight
-    @Publish var tempDownY: Float64 = -1.0
-    @Publish var titleName: String = ''
-    @Publish var expand: Bool = false
-    @Publish var flyRefreshHeaderIsShow: Bool = false
-    @Publish var scrollerEndYOffset: Float64 = 0.0 //和scrollerEndState结合使用
-    @Publish var scrollerEndState: Bool = false //和scrollerEndYOffset结合使用
-
-    func getDownYOffset(): Float64 {
-        return this.downYOffset
-    }
-    func setExpand(expand: Bool) {
-        this.expand = expand
-    }
-
-    func setTitleName(titleName: String) {
-        this.titleName = titleName
-    }
-
-    func setZHeaderIndex(zHeaderIndex: Int32): SmartRefreshForFlyRefreshModel {
-        this.zHeaderIndex = zHeaderIndex
-        return this;
-    }
-
-    func setZFooterHeight(zFooterIndex: Int32): SmartRefreshForFlyRefreshModel {
-        this.zFooterIndex = zFooterIndex
-        return this;
-    }
-
-    func setZMainIndex(zMainIndex: Int32): SmartRefreshForFlyRefreshModel {
-        this.zMainIndex = zMainIndex
-        return this;
-    }
-
-    func setFooterHeight(footerHeight: Float64): SmartRefreshForFlyRefreshModel {
-        this.footerHeight = footerHeight
-        return this;
-    }
-
-    func setCurrentMouseX(currentMouseX: Float64): SmartRefreshForFlyRefreshModel {
-        this.currentMouseX = currentMouseX
-        return this;
-    }
-
-    func getCurrentMouseX(): Float64 {
-        return this.currentMouseX;
-    }
-
-    func getBackgroundShadowColor(): Color {
-        return this.backgroundShadowColor
-    }
-
-    func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshForFlyRefreshModel {
-        this.backgroundShadowColor = backgroundShadowColor
-        return this
-    }
-
-    func getHeaderRefreshId(): ?Timer {
-        return this.headerRefreshId
-    }
-
-    func setHeaderRefreshId(headerRefreshId: ?Timer): SmartRefreshForFlyRefreshModel {
-        this.headerRefreshId = headerRefreshId
-        return this
-    }
-
-    func getTimeShowState(): Bool {
-        return this.timeShowState
-    }
-
-    func setTimeShowState(timeShowState: Bool): SmartRefreshForFlyRefreshModel {
-        this.timeShowState = timeShowState
-        return this
-    }
-
-    func getRefreshPosition(): RefreshPositionEnum {
-        return this.refreshPosition
-    }
-
-    func setRefreshPosition(refreshPosition: RefreshPositionEnum): SmartRefreshForFlyRefreshModel {
-        this.refreshPosition = refreshPosition
-        return this
-    }
-
-    func getFixedContent(): Bool {
-        return this.fixedContent
-    }
-
-    func setFixedContent(fixedContent: Bool): SmartRefreshForFlyRefreshModel {
-        this.fixedContent = fixedContent
-        return this
-    }
-
-    func getOffset(): Float64 { //下拉偏移量，标准为1
-        if (this.headerHeight > this.initHeaderHeight) {
-            return this.headerHeight / this.initHeaderHeight
-        } else {
-            return (this.headerHeight - this.latestYOffset) / this.initHeaderHeight
-        }
-    }
-
-    func getLastRefreshTime(): DateTime { //获取上次刷新时间
-        return this.lastRefreshTime
-    }
-
-    public func setBackgroundColor(color: Color): SmartRefreshForFlyRefreshModel { //设置主题色
-        this.backgroundColor = color
-        return this
-    }
-
-    public func setRefreshCallback(callback: () -> Unit): SmartRefreshForFlyRefreshModel { //设置头部刷新时的回调
-        this.refreshHeaderCallback = callback
-        return this
-    }
-
-    func setRefreshHeaderCallback(callback: () -> Unit): SmartRefreshForFlyRefreshModel { //设置头部刷新时的回调
-        this.refreshHeaderCallback = callback
-        return this
-    }
-
-    func setRefreshBottomCallback(callback: () -> Unit): SmartRefreshForFlyRefreshModel { //设置尾部刷新时的回调
-        this.refreshBottomCallback = callback
-        return this
-    }
-
-    func getBackgroundColor(): Color {
-        return this.backgroundColor
-    }
-
+    /**
+     * 设置第一次进入页面是否刷新
+     *
+     * @param initRefreshing 第一次进入页面是否刷新
+     * @return SmartRefreshForFlyRefreshModel 当前对象
+     */
     public func setNoInit(initRefreshing: Bool): SmartRefreshForFlyRefreshModel {
         this.initRefreshing = initRefreshing
         return this
     }
 
-    func setToRefreshDuration(toRefreshDuration: Float64): SmartRefreshForFlyRefreshModel {
-        this.toRefreshDuration = toRefreshDuration
+    /**
+     * 设置刷新头部的背景色
+     *
+     * @param color 刷新头部的背景色
+     * @return SmartRefreshForFlyRefreshModel 当前对象
+     */
+    public func setBackgroundColor(color: Color): SmartRefreshForFlyRefreshModel {
+        this.backgroundColor = color
         return this
     }
 
-    func getToRefreshDuration(): Float64 {
-        return this.toRefreshDuration
-    }
-
-    func setRefreshDuration(refreshDuration: Duration): SmartRefreshForFlyRefreshModel {
-        this.refreshDuration = refreshDuration
+    /**
+     * 设置刷新头部进度条颜色
+     *
+     * @param backgroundShadowColor 刷新头部进度条颜色
+     * @return SmartRefreshForFlyRefreshModel 当前对象
+     */
+    public func setBackgroundShadowColor(backgroundShadowColor: Color): SmartRefreshForFlyRefreshModel {
+        this.backgroundShadowColor = backgroundShadowColor
         return this
     }
 
-    func getRefreshDuration(): Duration {
-        return this.refreshDuration
-    }
-
-    func setInitFooterHeight(initFooterHeight: Float64): SmartRefreshForFlyRefreshModel {
-        this.initFooterHeight = initFooterHeight
+    /**
+     * 设置下拉头部布局标题栏默认高度
+     *
+     * @param initHeaderTitleHeight 下拉头部布局标题栏默认高度
+     * @return SmartRefreshForFlyRefreshModel 当前对象
+     */
+    public func setInitHeaderTitleHeight(initHeaderTitleHeight: Float64): SmartRefreshForFlyRefreshModel {
+        this.initHeaderTitleHeight = initHeaderTitleHeight
         return this
     }
 
-    func getInitFooterHeight(): Float64 {
-        return this.initFooterHeight
-    }
-
-    func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshForFlyRefreshModel {
+    /**
+     * 设置下拉头部布局高度
+     *
+     * @param initHeaderHeight 下拉头部布局高度
+     * @return SmartRefreshForFlyRefreshModel 当前对象
+     */
+    public func setInitHeaderHeight(initHeaderHeight: Float64): SmartRefreshForFlyRefreshModel {
         this.initHeaderHeight = initHeaderHeight
         return this
     }
 
-    func getInitHeaderHeight(): Float64 {
-        return this.initHeaderHeight
-    }
-
-    func setHeaderHeight(headerHeight: Float64): SmartRefreshForFlyRefreshModel {
+    /**
+     * 设置实际头部刷新的高度
+     *
+     * @param initHeaderHeight 实际头部刷新的高度
+     * @return SmartRefreshForFlyRefreshModel 当前对象
+     */
+    public func setHeaderHeight(headerHeight: Float64): SmartRefreshForFlyRefreshModel {
         this.headerHeight = headerHeight
         return this
     }
 
-    func getHeaderHeight(): Float64 {
-        return this.headerHeight
+    /**
+     * 获取头部布局整体高度
+     *
+     * @return Float64 头部布局整体高度
+     */
+    func getInitAllHeaderHeight(): Float64 {
+        this.initAllHeaderHeight = initHeaderTitleHeight + headerHeight
+        return initAllHeaderHeight
+    }
+
+    /**
+     * 获取头部布局整体高度
+     *
+     * @return Float64 头部布局整体高度
+     */
+    func setInitAllHeaderHeight(initAllHeaderHeight: Float64): SmartRefreshForFlyRefreshModel {
+        this.initAllHeaderHeight = initAllHeaderHeight
+        return this
+    }
+
+    /**
+     * 设置头部布局刷新时的回调 - 给头部布局使用不对外公开
+     *
+     * @param refreshHeaderCallback 头部布局刷新时的回调
+     * @return SmartRefreshForFlyRefreshModel 当前对象
+     */
+    func setRefreshHeaderCallback(refreshHeaderCallback: () -> Unit): SmartRefreshForFlyRefreshModel {
+        this.refreshHeaderCallback = refreshHeaderCallback
+        return this
+    }
+
+    /**
+     * 设置下拉刷新接口回调
+     *
+     * @param topCallback 下拉刷新接口回调
+     * @return SmartRefreshForFlyRefreshModel 当前对象
+     */
+    public func setTopCallback(topCallback: (() -> Unit) -> Unit): SmartRefreshForFlyRefreshModel {
+        this.topCallback = topCallback
+        return this
     }
 }

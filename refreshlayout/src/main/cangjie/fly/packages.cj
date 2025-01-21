@@ -16,3 +16,4 @@ internal import std.sync.CatchupStyle
 internal import std.math.{abs,pow}
 
 internal import refreshlayout.utils.*
+internal import ohos.hilog.*
