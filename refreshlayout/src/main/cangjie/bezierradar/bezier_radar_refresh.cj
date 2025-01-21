@@ -21,7 +21,7 @@ public class BezierRadar {
     private let canvasSettings: RenderingContextSettings = RenderingContextSettings(antialias: true)
     private let canvasContext: CanvasRenderingContext2D = CanvasRenderingContext2D(this.canvasSettings)
     private var canvasReady: Bool = false
-    private var status: RefreshStateEnum = RefreshStateEnum.NONE
+    private var status: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH
     private var index: Int64 = 0
     private var screenWidth: Int32 = getDefaultDisplaySync().width
     private var screenHeight: Int32 = getDefaultDisplaySync().height

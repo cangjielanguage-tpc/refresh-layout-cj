@@ -12,11 +12,10 @@ import std.time.*
 import std.sync.*
 import std.math.{abs, pow}
 
-@HybridComponentEntry
 @Component
 class WaveSwipeSample {
     @State
-    var model: SmartRefreshModel = SmartRefreshModel()
+    var model: BaseModel = BaseModel()
     @State
     var needScroller: Bool = false
 
@@ -25,7 +24,7 @@ class WaveSwipeSample {
 
     @Builder
     func testHeader() {
-        WaveSwipe(model: model)
+        WaveSwipe(model: initModel())
     }
 
     func pickColor(SelectColorParam: String) {
@@ -73,9 +72,39 @@ class WaveSwipeSample {
         }.width(100.percent).padding(20.lpx)
     }
 
-    func build() {
-        Column() {
-            SmartRefresh(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
-        }.backgroundColor(0xdddddd)
+    func initModel(): BaseModel {
+        model.setInitRefreshing(true)
+        model.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        model.setFooterDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        return model
+    }
+
+    var pageInfo: NavPathStack = NavPathStack()
+
+    public func build() {
+        NavDestination() {
+
+            Column() {
+                BaseLayout(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
+            }.backgroundColor(0xdddddd)
+        }.onReady({
+            context => pageInfo = context.pathStack
+        }).onBackPressed({
+            => false
+        })
     }
 }

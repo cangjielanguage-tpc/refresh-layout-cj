@@ -3,6 +3,8 @@
  */
 package refreshlayout.utils
 
+import tpc.UIKit.*
+
 /**
  * Created on 2024/8/19
  */
@@ -26,14 +28,14 @@ public enum RefreshLocationEnum {
 }
 
 public enum RefreshStateEnum {
-    | NONE
+    | NONE_REFRESH
     | TO_REFRESH
     | REFRESHING
     | REFRESH_FINISH
 
     public operator func ==(that: RefreshStateEnum): Bool {
         match ((this, that)) {
-            case (NONE, NONE) => true
+            case (NONE_REFRESH, NONE_REFRESH) => true
             case (TO_REFRESH, TO_REFRESH) => true
             case (REFRESHING, REFRESHING) => true
             case (REFRESH_FINISH, REFRESH_FINISH) => true
@@ -106,4 +108,24 @@ public enum StoreHouseDemandEnum {
     public operator func !=(that: StoreHouseDemandEnum): Bool {
         return !(this == that)
     }
+}
+
+// 通用显隐判断方法
+public func funcIsVisible(b: Bool): Visibility {
+    if (b) {
+        Visibility.Visible
+    } else {
+        Visibility.None
+    }
+}
+
+/**
+ * 获取当前手机的px/vp的比值
+ */
+public func pxTovpRes(): Float64 {
+    var pxTovp: Float64 = 0.0
+    let optValue: Float64 = 55.0
+    let res = px2vp(optValue.px).getOrThrow().value
+    pxTovp = optValue / res
+    return pxTovp
 }

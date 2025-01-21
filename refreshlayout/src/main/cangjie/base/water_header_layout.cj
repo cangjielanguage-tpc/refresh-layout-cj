@@ -8,7 +8,7 @@ import ohos.state_macro_manage.*
 @Component
 public class WaterSwipe {
     @Link
-    var model: SmartRefreshModel
+    var model: BaseModel
     @State
     var refresh: Bool = false
     private var waterTopPathCmd: String = ''
@@ -29,7 +29,7 @@ public class WaterSwipe {
     @State
     var pullRefreshImage: AppResource = @r(app.media.ic_loading)
     private var screenWidth: Int32 = getDefaultDisplaySync().width
-    private var arrowPositionStartX: Float64 = Float64(this.screenWidth) / 2.0
+    private var arrowPositionStartX: Float64 = Float64(screenWidth) / 2.0
     private var arrowPositionStartY: Float64 = 100.0
 
     // 动画刷新速率，30ms刷新一次
@@ -39,24 +39,25 @@ public class WaterSwipe {
     // 是否可以刷新，已经在刷新中为false，可以刷新为true
     var refreshCanStart: Bool = true
 
+    var headerRefreshTimer: ?Timer = Option<Timer>.None
+
     func ondraw(): Unit {
-        if (model.refreshState == 2 && refreshCanStart) {
+        if (model.refreshState == REFRESHING && refreshCanStart) {
             refreshCanStart = false
-            model.refreshHeaderStart()
         }
-        model.headerRefreshId = Timer.once(timerRefreshRate){
+        headerRefreshTimer = Timer.once(timerRefreshRate){
                 =>
                 let topCircleRadius: Int64 = 100
-                let initStartX: Float64 = Float64(Int64(this.screenWidth) / 2 - topCircleRadius)
+                let initStartX: Float64 = Float64(Int64(screenWidth) / 2 - topCircleRadius)
                 var initStartY: Float64
-                if (this.model.initHeaderHeight < 100.0) {
-                    initStartY = model.headerHeight - (this.model.headerHeight - this.model.initHeaderHeight)
+                if (model.initHeaderHeight < 100.0) {
+                    initStartY = model.headerHeight - (model.headerHeight - model.initHeaderHeight)
                 } else {
                     initStartY = model.headerHeight - 100.0
                 }
-                this.arrowPositionStartY = initStartY
+                arrowPositionStartY = initStartY
 
-                if (model.refreshState == 3) {
+                if (model.refreshState == REFRESH_FINISH) {
                     refreshCanStart = true
                     // 更新持续时间
                     endAnimationTime += timerRefreshRate
@@ -64,113 +65,123 @@ public class WaterSwipe {
                     if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
                     	// 超过就通知主界面结束刷新
                         endAnimationTime = 0 * Duration.millisecond
-                        model.refreshHeaderComplete()
+                        headerRefreshTimer?.cancel()
+                        headerRefreshTimer = Option<Timer>.None
+                        model.headerDrawStopFunc()
                     } else {
                         launch {
-                            this.bottomWaterCmd = ""
-                            this.middleWaterCmd = ""
-                            this.waterTopPathCmd = ""
-                            this.dragPathCmd = ""
+                            bottomWaterCmd = ""
+                            middleWaterCmd = ""
+                            waterTopPathCmd = ""
+                            dragPathCmd = ""
                         }
                         ondraw() // 继续调用自己，保持刷新
                     }
-                } else if (model.refreshState == 1) {
+                } else if (model.refreshState == TO_REFRESH) {
                     dragRefreshData.svgPath = ""
-                    this.waterTopPathCmd = "M ${initStartX},${initStartY} a ${topCircleRadius} ${topCircleRadius} 90 1 1 0 1 Z"
-                    this.bottomCircleRadius = 100.0 - pow(this.model.getOffset() , 0.8) * 45.0
-                    let bottomCircleStartX = initStartX + Float64(topCircleRadius) - this.bottomCircleRadius // 450 + 100
-                    let getOffset = this.model.getOffset() * this.model.initHeaderHeight
+                    waterTopPathCmd = "M ${initStartX},${initStartY} a ${topCircleRadius} ${topCircleRadius} 90 1 1 0 1 Z"
+                    bottomCircleRadius = 100.0 - pow(getOffset() , 0.8) * 45.0
+                    let bottomCircleStartX = initStartX + Float64(topCircleRadius) - bottomCircleRadius // 450 + 100
+                    let getOffset = getOffset() * model.initHeaderHeight
                     var bottomCircleStartY: Float64
-                    if (this.model.headerHeight > this.model.initHeaderHeight) {
-                        bottomCircleStartY = ((this.model.headerHeight - this.model.initHeaderHeight + initStartY) * 3.0)
+                    if (model.headerHeight > model.initHeaderHeight) {
+                        bottomCircleStartY = ((model.headerHeight - model.initHeaderHeight + initStartY) * 3.0)
                     } else {
                         bottomCircleStartY = initStartY
                     }
                     let leftMiddleX = (initStartX + bottomCircleStartX) / 2.0 + 20.0
                     let leftMiddleY = (initStartY + bottomCircleStartY) / 2.0
-                    let rightMiddleX = (initStartX + 2.0 * Float64(topCircleRadius) + bottomCircleStartX + 2.0 * this.
+                    let rightMiddleX = (initStartX + 2.0 * Float64(topCircleRadius) + bottomCircleStartX + 2.0 *
                         bottomCircleRadius) / 2.0 - 20.0
-                    let bottomCircleEndX = bottomCircleStartX + 2.0 * this.bottomCircleRadius
+                    let bottomCircleEndX = bottomCircleStartX + 2.0 * bottomCircleRadius
                     let topCircleEndX = initStartX + 2.0 * Float64(topCircleRadius)
-                    this.bottomWaterCmd = " M ${bottomCircleStartX} ${bottomCircleStartY} a ${this.bottomCircleRadius} ${this.bottomCircleRadius} 90 1 1 0 1 Z"
-                    this.middleWaterCmd = "M ${initStartX} ${initStartY} C ${initStartX} ${initStartY} ${leftMiddleX} ${leftMiddleY} ${bottomCircleStartX} ${bottomCircleStartY} M${bottomCircleStartX} ${bottomCircleStartY} L${bottomCircleEndX} ${bottomCircleStartY} C${bottomCircleEndX} ${bottomCircleStartY} ${rightMiddleX} ${leftMiddleY} ${topCircleEndX} ${initStartY} L${initStartX} ${initStartY} "
+                    bottomWaterCmd = " M ${bottomCircleStartX} ${bottomCircleStartY} a ${bottomCircleRadius} ${bottomCircleRadius} 90 1 1 0 1 Z"
+                    middleWaterCmd = "M ${initStartX} ${initStartY} C ${initStartX} ${initStartY} ${leftMiddleX} ${leftMiddleY} ${bottomCircleStartX} ${bottomCircleStartY} M${bottomCircleStartX} ${bottomCircleStartY} L${bottomCircleEndX} ${bottomCircleStartY} C${bottomCircleEndX} ${bottomCircleStartY} ${rightMiddleX} ${leftMiddleY} ${topCircleEndX} ${initStartY} L${initStartX} ${initStartY} "
                     //顶部圆形中的刷新
-                    let increase_distanceToAngle: Float64 = 360.0 * this.model.headerHeight / (this.model.initHeaderHeight * 2.0)
-                    let reduce_distanceToAngle: Float64 = 135.0 * this.model.headerHeight / (this.model.initHeaderHeight * 3.0)
+                    let increase_distanceToAngle: Float64 = 360.0 * model.headerHeight / (model.initHeaderHeight * 2.0)
+                    let reduce_distanceToAngle: Float64 = 135.0 * model.headerHeight / (model.initHeaderHeight * 3.0)
                     var arrowTopRadian: Float64 = 0.0
                     var arrowBottomRadian: Float64 = 0.0
                     if ((increase_distanceToAngle - reduce_distanceToAngle) < 180.0) {
-                        this.arrowAngleFlag = 0
+                        arrowAngleFlag = 0
                     } else {
-                        arrowTopRadian = (increase_distanceToAngle - this.arrowAngle - 10.0) * Float64.PI / 180.0 //减10是基于效果
-                        arrowBottomRadian = (increase_distanceToAngle - this.arrowAngle * 3.0 - 10.0) * Float64.PI / 180.0
-                        this.arrowAngleFlag = 1
+                        arrowTopRadian = (increase_distanceToAngle - arrowAngle - 10.0) * Float64.PI / 180.0 //减10是基于效果
+                        arrowBottomRadian = (increase_distanceToAngle - arrowAngle * 3.0 - 10.0) * Float64.PI / 180.0
+                        arrowAngleFlag = 1
                     }
                     let increaseRadian = increase_distanceToAngle * Float64.PI / 180.0
                     let reduceRadian = reduce_distanceToAngle * Float64.PI / 180.0
-                    this.dragRefreshData.radius = this.dragRefreshData.circleRadius - this.dragRefreshData.barWidth
-                    this.dragRefreshData.startX = this.arrowPositionStartX + (this.dragRefreshData.radius * cos(increaseRadian))
-                    this.dragRefreshData.startY = this.arrowPositionStartY + (this.dragRefreshData.radius * sin(increaseRadian))
-                    this.dragRefreshData.endX = this.arrowPositionStartX + (this.dragRefreshData.radius * cos(reduceRadian))
-                    this.dragRefreshData.endY = this.arrowPositionStartY + (this.dragRefreshData.radius * sin(reduceRadian))
-                    let arrowTopPointEndX = this.dragRefreshData.startX + (this.ArrowRadius * cos(arrowTopRadian))
-                    let arrowTopPointEndY = this.dragRefreshData.startY + (this.ArrowRadius * sin(arrowTopRadian))
-                    let arrowBottomPointEndX = this.dragRefreshData.startX + (this.ArrowRadius * cos(arrowBottomRadian))
-                    let arrowBottomPointEndY = this.dragRefreshData.startY + (this.ArrowRadius * sin(arrowBottomRadian))
-                    if (this.arrowAngleFlag == 0) {
-                        this.dragPathCmd = "M${this.dragRefreshData.endX} ${this.dragRefreshData.endY} A ${this.dragRefreshData.radius} ${this.dragRefreshData.radius}, 0, ${this.arrowAngleFlag}, ${this.dragRefreshData.directionFlag}, ${this.dragRefreshData.startX} ${this.dragRefreshData.startY}"
+                    dragRefreshData.radius = dragRefreshData.circleRadius - dragRefreshData.barWidth
+                    dragRefreshData.startX = arrowPositionStartX + (dragRefreshData.radius * cos(increaseRadian))
+                    dragRefreshData.startY = arrowPositionStartY + (dragRefreshData.radius * sin(increaseRadian))
+                    dragRefreshData.endX = arrowPositionStartX + (dragRefreshData.radius * cos(reduceRadian))
+                    dragRefreshData.endY = arrowPositionStartY + (dragRefreshData.radius * sin(reduceRadian))
+                    let arrowTopPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowTopRadian))
+                    let arrowTopPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowTopRadian))
+                    let arrowBottomPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowBottomRadian))
+                    let arrowBottomPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowBottomRadian))
+                    if (arrowAngleFlag == 0) {
+                        dragPathCmd = "M${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
                     } else {
-                        this.dragPathCmd = "M ${this.dragRefreshData.endX} ${this.dragRefreshData.endY} A ${this.dragRefreshData.radius} ${this.dragRefreshData.radius}, 0, ${this.arrowAngleFlag}, ${this.dragRefreshData.directionFlag}, ${this.dragRefreshData.startX} ${this.dragRefreshData.startY}"
-                        this.arrowPathCmd = "M${arrowTopPointEndX} ${arrowTopPointEndY}L ${this.dragRefreshData.startX} ${this.dragRefreshData.startY} L ${arrowBottomPointEndX} ${arrowBottomPointEndY}"
+                        dragPathCmd = "M ${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
+                        arrowPathCmd = "M${arrowTopPointEndX} ${arrowTopPointEndY}L ${dragRefreshData.startX} ${dragRefreshData.startY} L ${arrowBottomPointEndX} ${arrowBottomPointEndY}"
                     }
-                    this.refresh = !this.refresh
+                    refresh = !refresh
                     ondraw()
                 } else {
                     launch {
-                        this.bottomWaterCmd = ""
-                        this.middleWaterCmd = ""
-                        this.waterTopPathCmd = ""
-                        this.dragPathCmd = ""
+                        bottomWaterCmd = ""
+                        middleWaterCmd = ""
+                        waterTopPathCmd = ""
+                        dragPathCmd = ""
                         ondraw()
                     }
                 }
             }
     }
 
+    func getOffset(): Float64 {
+        if (model.headerHeight > model.initHeaderHeight) {
+            return Float64(model.headerHeight / model.initHeaderHeight)
+        } else {
+            return (Float64(model.headerHeight) - model.latestYOffset) / Float64(model.initHeaderHeight)
+        }
+    }
+
     protected override func aboutToAppear(): Unit {
-        model.setInitHeaderHeight(200.0).setHeaderHeight(200.0).setZHeaderIndex(99).setZMainIndex(-1).setBackgroundShadowColor(Color.WHITE)
-        model.setRefreshHeaderCallback({ =>
+        model.setBackgroundShadowColor(Color.WHITE).setRefreshPosition(RefreshPositionEnum.TOP)
+        model.setHeaderDrawStartFunc({ =>
             ondraw()
         })
         if (model.initRefreshing) {
-            model.refreshHeaderCallback()
+            model.headerDrawStartFunc()
             model.initRefreshing = false
         }
     }
 
     protected override func aboutToDisappear(): Unit {
-        if (model.headerRefreshId.isSome()) {
-            this.model.headerRefreshId.getOrThrow().cancel()
-            model.headerRefreshId = Option<Timer>.None
+        if (headerRefreshTimer.isSome()) {
+            headerRefreshTimer.getOrThrow().cancel()
+            headerRefreshTimer = Option<Timer>.None
         }
     }
 
     func build() {
         Flex(FlexParams(justifyContent:FlexAlign.Center)) {
-            if (model.refreshState == 2) {
+            if (model.refreshState == REFRESHING) {
                 Stack(Alignment.Center) {
                     Image(pullRefreshImage).width(50.0).height(50.0).margin(top: 30.0).backgroundColor(Color.WHITE)
                 }.width(100.percent).height(100.percent)
-            } else if (model.refreshState == 1) {
+            } else if (model.refreshState == TO_REFRESH) {
                 Stack(Alignment.Center) {
                         Stack(Alignment.Center) {
-                            Path().width(100.percent).height(this.model.headerHeight).commands(this.bottomWaterCmd).fill(
+                            Path().width(100.percent).height(model.headerHeight).commands(bottomWaterCmd).fill(
                                 model.backgroundColor)
-                            Path().width(100.percent).height(this.model.headerHeight).commands(this.middleWaterCmd).fill(
+                            Path().width(100.percent).height(model.headerHeight).commands(middleWaterCmd).fill(
                                 model.backgroundColor)
-                            Path().width(100.percent).height(this.model.headerHeight).commands(this.waterTopPathCmd).
+                            Path().width(100.percent).height(model.headerHeight).commands(waterTopPathCmd).
                                 fill(model.backgroundColor)
-                            Path().width(100.percent).height(this.model.headerHeight).commands(this.dragPathCmd).
+                            Path().width(100.percent).height(model.headerHeight).commands(dragPathCmd).
                                 strokeWidth(3.0).fill(model.backgroundColor).stroke(Color.WHITE).margin(top: 0.0,
                                 left: 0.0)
                         }
@@ -215,29 +226,29 @@ public class WaterSwipeModel {
     @Publish var lastTimeAnimated: Int64 = 0
 
     func initDate(): WaterSwipeModel {
-        this.radius = this.circleRadius - this.barWidth
-        this.startX = this.circleRadius
-        this.startY = this.barWidth
+        radius = circleRadius - barWidth
+        startX = circleRadius
+        startY = barWidth
 
         let closureRadian = 359.99 * Float64.PI / 180.0
 
-        let closureX = this.circleRadius + (this.radius * sin(closureRadian))
-        this.closureY = this.circleRadius - (this.radius * cos(closureRadian))
-        this.rimSvgPath = "M${this.startX} ${this.startY} A ${this.radius} ${this.radius}, 0, 1, ${this.directionFlag}, ${closureX} ${this.closureY}Z"
+        let closureX = circleRadius + (radius * sin(closureRadian))
+        closureY = circleRadius - (radius * cos(closureRadian))
+        rimSvgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, 1, ${directionFlag}, ${closureX} ${closureY}Z"
 
-        if (this.isSpinning) {
-            let radian = this.minAngle * Float64.PI / 180.0
-            this.endX = this.circleRadius + (this.radius * sin(radian))
-            this.endY = this.circleRadius - (this.radius * cos(radian))
-            this.svgPath = "M${this.startX} ${this.startY} A ${this.radius} ${this.radius}, 0, ${this.angleFlag}, ${this.directionFlag}, ${this.endX} ${this.endY}"
+        if (isSpinning) {
+            let radian = minAngle * Float64.PI / 180.0
+            endX = circleRadius + (radius * sin(radian))
+            endY = circleRadius - (radius * cos(radian))
+            svgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, ${angleFlag}, ${directionFlag}, ${endX} ${endY}"
         } else {
-            if (this.mTargetProgress == 1.0) {
-                this.maxAngle = 359.99
+            if (mTargetProgress == 1.0) {
+                maxAngle = 359.99
             } else {
-                this.maxAngle = this.mTargetProgress * 360.0
+                maxAngle = mTargetProgress * 360.0
             }
         }
-        this.lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds() / 1000000
+        lastTimeAnimated = DateTime.now().toUnixTimeStamp().toNanoseconds() / 1000000
         return this
     }
 

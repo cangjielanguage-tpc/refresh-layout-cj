@@ -45,7 +45,7 @@ public class SmartRefreshForStoreHouse {
 
     func refreshClose(location: RefreshLocationEnum) { // 重置Scroller
         needScroller = true
-        smartModel.refreshState = RefreshStateEnum.NONE
+        smartModel.refreshState = RefreshStateEnum.NONE_REFRESH
     }
 
     protected override func aboutToAppear(): Unit {
@@ -244,7 +244,7 @@ public class SmartRefreshForStoreHouse {
     // 下拉移动
     func dragDownDirection_Move(event: TouchEvent) {
         match (smartModel.refreshState) {
-            case RefreshStateEnum.NONE => smartModel.refreshState = RefreshStateEnum.TO_REFRESH
+            case RefreshStateEnum.NONE_REFRESH => smartModel.refreshState = RefreshStateEnum.TO_REFRESH
 
             case RefreshStateEnum.TO_REFRESH =>
                 let dragOffsetY = abs(event.touches[0].y - smartModel.downY) + smartModel.srlHeaderInsetStart
@@ -271,7 +271,7 @@ public class SmartRefreshForStoreHouse {
 
     // 下拉结束
     func dragDownDirection_UP(downYOffsetParam: Float64) {
-        if (smartModel.refreshState == RefreshStateEnum.NONE) {
+        if (smartModel.refreshState == RefreshStateEnum.NONE_REFRESH) {
             return
         }
         if (smartModel.refreshState == RefreshStateEnum.TO_REFRESH) {
@@ -335,7 +335,7 @@ public class SmartRefreshForStoreHouseModel {
     @Publish
     var initRefreshing: Bool = true
     @Publish
-    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE
+    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH
     @Publish
     var refreshDuration: Duration = 5000 * Duration.millisecond // 5000 * Duration.millisecond // 刷新态持续时间
     @Publish

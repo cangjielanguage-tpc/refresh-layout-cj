@@ -6,37 +6,36 @@ package ohos_app_cangjie_entry.pages
 import ohos.state_macro_manage.*
 import refreshlayout.base.*
 
-@HybridComponentEntry
 @Component
 class WaterSwipeSample {
     @State
-    var smartModel: SmartRefreshModel = SmartRefreshModel()
+    var model: BaseModel = BaseModel()
     let arr: Array<String> = ['默认主题', '橙色主题', '红色主题', '绿色主题', '蓝色主题', '默认主题', '橙色主题',
         '红色主题', '绿色主题', '蓝色主题']
 
     func pickColor(SelectColorParam: String): Unit {
         PromptAction.showToast(message: SelectColorParam)
-        smartModel.setBackgroundShadowColor(Color.WHITE)
+        model.setBackgroundShadowColor(Color.WHITE)
         if (SelectColorParam == this.arr[0]) {
-            this.smartModel.setBackgroundColor(Color.BLACK)
+            model.setBackgroundColor(Color.BLACK)
         }
         if (SelectColorParam == this.arr[1]) {
-            this.smartModel.setBackgroundColor(Color(0xFFA500))
+            model.setBackgroundColor(Color(0xFFA500))
         }
         if (SelectColorParam == this.arr[2]) {
-            this.smartModel.setBackgroundColor(Color.RED)
+            model.setBackgroundColor(Color.RED)
         }
         if (SelectColorParam == this.arr[3]) {
-            this.smartModel.setBackgroundColor(Color.GREEN)
+            model.setBackgroundColor(Color.GREEN)
         }
         if (SelectColorParam == this.arr[4]) {
-            this.smartModel.setBackgroundColor(Color.BLUE)
+            model.setBackgroundColor(Color.BLUE)
         }
     }
 
     @Builder
     func testHeader() {
-        WaterSwipe(model: smartModel, pullRefreshImage: @r(app.media.ic_loading))
+        WaterSwipe(model: initModel(), pullRefreshImage: @r(app.media.ic_loading))
     }
 
     @Builder
@@ -65,9 +64,39 @@ class WaterSwipeSample {
     func testFooter() {
     }
 
-    func build() {
-        Column() {
-            SmartRefresh(model: smartModel, header: testHeader, mainContent: testMain, footer: testFooter)
-        }.backgroundColor(0xdddddd)
+    func initModel(): BaseModel {
+        model.setInitRefreshing(true)
+        model.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        model.setFooterDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        return model
+    }
+
+    var pageInfo: NavPathStack = NavPathStack()
+
+    public func build() {
+        NavDestination() {
+
+            Column() {
+                BaseLayout(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
+            }.backgroundColor(0xdddddd)
+        }.onReady({
+            context => pageInfo = context.pathStack
+        }).onBackPressed({
+            => false
+        })
     }
 }

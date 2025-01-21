@@ -7,14 +7,10 @@ import ohos.state_macro_manage.*
 import refreshlayout.base.*
 import std.time.*
 
-/**
- * Created on 2024/8/22
- */
-@HybridComponentEntry
 @Component
-class MaterialRefreshSample {
+public class MaterialRefreshSample {
     @State
-    var model: SmartRefreshModel = SmartRefreshModel()
+    var model: BaseModel = BaseModel()
 
     let arr: Array<ThemeParam> = [
         ThemeParam(1, "红色主题"),
@@ -33,19 +29,19 @@ class MaterialRefreshSample {
 
     func pickColor(selectColorParam: String): Unit {
         if (selectColorParam == this.arr[0].name) {
-            this.model.setAccentColor(Color.RED)
+            this.model.setBackgroundColor(Color.RED)
         } else if (selectColorParam == this.arr[1].name) {
-            this.model.setAccentColor(Color.GREEN)
+            this.model.setBackgroundColor(Color.GREEN)
         } else if (selectColorParam == this.arr[2].name) {
-            this.model.setAccentColor(Color.BLUE)
+            this.model.setBackgroundColor(Color.BLUE)
         } else {
-            this.model.setAccentColor(Color(0xFFA500))
+            this.model.setBackgroundColor(Color(0xFFA500))
         }
     }
 
     @Builder
     func testHeader() {
-        Material(model: model)
+        MaterialHeaderLayout(model: initModel())
     }
 
     @Builder
@@ -74,15 +70,46 @@ class MaterialRefreshSample {
     @Builder
     func testFooter() {
         Column() {
-            MaterialBottom(model: model)
+//            MaterialBottom(model: initModel())
         }.width(100.percent).padding(20.lpx)
     }
 
-    func build() {
-        Column() {
-            SmartRefresh(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
-        }.backgroundColor(0xdddddd)
+    func initModel(): BaseModel {
+        model.setInitRefreshing(true)
+        model.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        model.setFooterDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        return model
     }
+
+    var pageInfo: NavPathStack = NavPathStack()
+
+    public func build() {
+        NavDestination() {
+
+            Column() {
+                BaseLayout(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
+            }.backgroundColor(0xdddddd)
+        }.onReady({
+            context => pageInfo = context.pathStack
+        }).onBackPressed({
+            => false
+        })
+    }
+
 }
 
 class ThemeParam {

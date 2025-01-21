@@ -31,7 +31,7 @@ public class SmartRefreshForFlyRefresh {
 
     func refreshClose(location: RefreshLocationEnum) {
         needScroller = true
-        modelFly.refreshState = RefreshStateEnum.NONE
+        modelFly.refreshState = RefreshStateEnum.NONE_REFRESH
     }
 
     func binaryOperation(condition: Bool, leftOp: Float64, rightOp: Float64): Float64 {
@@ -253,7 +253,7 @@ public class SmartRefreshForFlyRefresh {
 
     func dragDownDirection_Move(event: TouchEvent) {
         match (modelFly.refreshState) {
-            case RefreshStateEnum.NONE => modelFly.refreshState = RefreshStateEnum.TO_REFRESH
+            case RefreshStateEnum.NONE_REFRESH => modelFly.refreshState = RefreshStateEnum.TO_REFRESH
             case RefreshStateEnum.TO_REFRESH =>
                 if ((event.touches[0].y - modelFly.downY) > 0.0) { //下拉超过默认值
                     //下拉超出初始范围
@@ -268,7 +268,7 @@ public class SmartRefreshForFlyRefresh {
     }
 
     func dragDownDirection_UP(downYOffsetParam: Float64) {
-        if (modelFly.refreshState != RefreshStateEnum.NONE) {
+        if (modelFly.refreshState != RefreshStateEnum.NONE_REFRESH) {
             if (modelFly.refreshState == RefreshStateEnum.TO_REFRESH) {
                 if (modelFly.headerHeight < modelFly.initHeaderHeight) { //未下滑到指定位置则不刷新(头部高度小于默认高度)
                     headerIsVisibleLoadMore = false //小于头部固定高度时，则隐藏头部
@@ -313,7 +313,7 @@ public class SmartRefreshForFlyRefresh {
     }
 
     func dragUpDirection_UP(downYOffsetParam: Float64) {
-        if (modelFly.refreshState != RefreshStateEnum.NONE) {
+        if (modelFly.refreshState != RefreshStateEnum.NONE_REFRESH) {
             if (modelFly.refreshState == RefreshStateEnum.TO_REFRESH) {
                 if (downYOffsetParam <= modelFly.initFooterHeight / 2.0) { //未下滑到指定位置则不刷新
                     footerIsVisibleLoadMore = false //小于尾部固定高度时，则隐藏尾部
@@ -352,7 +352,7 @@ public class SmartRefreshForFlyRefreshModel {
     @Publish var refreshInterval: Float64 = 0.0
     @Publish var initRefreshing: Bool = true
     @Publish var latestYOffset: Float64 = 0.0
-    @Publish var refreshState: RefreshStateEnum = RefreshStateEnum.NONE //刷新状态
+    @Publish var refreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH //刷新状态
     @Publish var zHeaderIndex: Int32 = 2 //首部zIndex
     @Publish var zMainIndex: Int32 = 2
     @Publish var zFooterIndex: Int32 = 2

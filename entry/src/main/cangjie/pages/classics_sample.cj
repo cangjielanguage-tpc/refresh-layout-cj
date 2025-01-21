@@ -6,12 +6,12 @@ package ohos_app_cangjie_entry.pages
 import ohos.state_macro_manage.*
 import refreshlayout.base.*
 
-@HybridComponentEntry
 @Component
 public class ClassicsSample {
     @State
-    var model: SmartRefreshModel = SmartRefreshModel()
-    var arr: Array<String> = ['显示时间', '隐藏时间', '默认主题', '橙色主题', '红色主题', '绿色主题', '蓝色主题']
+    var model: BaseModel = BaseModel()
+//    var model: ClassicsMainModel = ClassicsMainModel()
+    var arr: Array<String> = ['显示时间-刷新开始', '隐藏时间-刷新结束', '默认主题', '橙色主题', '红色主题', '绿色主题', '蓝色主题']
 
     func pickColor(selectColorParam: String): Unit {
         if (selectColorParam == this.arr[0]) {
@@ -46,24 +46,24 @@ public class ClassicsSample {
 
     @Builder
     func testHeader() {
-        Classics(model: model, pullRefreshImage: @r(app.media.classicsRefreshing))
+//        ClassicsTopLayout(model: model, pullRefreshImage: @r(app.media.classicsRefreshing))
+        ClassicsHeaderLayout(model: initModel(), pullRefreshImage: @r(app.media.classicsRefreshing))
     }
 
     @Builder
     func card(item: String) {
         Row() {
-            Button(item).fontSize(40)
+            Button(item)
                 .width(100.percent)
-                .height(100.percent)
+                .height(100)
                 .backgroundColor(0xCCCCCC)
                 .onClick({
                     event => pickColor(item)
                 })
         }.width(100.percent)
-        .height(280.lpx)
         .margin(10.lpx)
         .backgroundColor(Color.WHITE)
-        .padding(20.lpx)
+        .padding(10.lpx)
         .alignItems(VerticalAlign.Top)
         .border(width: 2.lpx, color: Color(0xaaaaaa), style: BorderStyle.Solid)
     }
@@ -83,14 +83,49 @@ public class ClassicsSample {
     @Builder
     func testFooter() {
         Column() {
-            ClassicsBottom(model: model)
+            ClassicsFooterLayout(model: initModel())
         }.width(100.percent).padding(20.lpx)
     }
 
-    func build() {
-        Column() {
-//            testHeader()
-            SmartRefresh(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
-        }.backgroundColor(0xdddddd)
+    func initModel(): BaseModel {
+        model.setInitRefreshing(true)
+        model.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        model.setFooterDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        return model
+    }
+
+    var pageInfo: NavPathStack = NavPathStack()
+
+    public func build() {
+        NavDestination() {
+//            Button("界面跳转测试").onClick {
+//                =>
+//                    // NavPathInfo(name: String, param: String, onPop: (Class-PopInfo) -> Unit, isEntry: Bool = false)
+//                    pageInfo.pushPath(NavPathInfo(name: "BezierRadarSample", param: "跳转传递String类型参数"))
+//            }
+
+            Column() {
+//                ClassicsMainLayout(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
+                BaseLayout(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
+            }.backgroundColor(0xdddddd)
+        }.onReady({
+            context => pageInfo = context.pathStack
+        }).onBackPressed({
+            => false
+        })
     }
 }

@@ -39,7 +39,7 @@ public class SmartRefreshForDeliverySample {
 
     func refreshClose(location: RefreshLocationEnum) {
         needScroller = true
-        modelDelivery.refreshState = RefreshStateEnum.NONE
+        modelDelivery.refreshState = RefreshStateEnum.NONE_REFRESH
     }
 
     protected override func aboutToAppear() {
@@ -291,7 +291,7 @@ public class SmartRefreshForDeliverySample {
 
     func dragDownDirection_Move(event: TouchEvent) {
         match (modelDelivery.refreshState) {
-            case RefreshStateEnum.NONE => modelDelivery.refreshState = RefreshStateEnum.TO_REFRESH
+            case RefreshStateEnum.NONE_REFRESH => modelDelivery.refreshState = RefreshStateEnum.TO_REFRESH
             case RefreshStateEnum.TO_REFRESH =>
                 var dragOffsetY: Float64 = abs(event.touches[0].y - modelDelivery.downY) + modelDelivery.
                     srlHeaderInsetStart
@@ -316,7 +316,7 @@ public class SmartRefreshForDeliverySample {
     }
 
     func dragDownDirection_UP(downYOffsetParam: Float64) {
-        if (modelDelivery.refreshState != RefreshStateEnum.NONE) {
+        if (modelDelivery.refreshState != RefreshStateEnum.NONE_REFRESH) {
             if (modelDelivery.refreshState == RefreshStateEnum.TO_REFRESH) {
                 if (headerHeight < (modelDelivery.initHeaderHeight * modelDelivery.headerTriggerRate)) { //未下滑到指定位置则不刷新(头部高度小于默认高度)
                     headerIsVisibleLoadMore = false //小于头部固定高度时，则隐藏头部
@@ -378,7 +378,7 @@ public class SmartRefreshForDeliverySample {
     }
 
     func dragUpDirection_UP(downYOffsetParam: Float64) {
-        if (modelDelivery.refreshState != RefreshStateEnum.NONE) {
+        if (modelDelivery.refreshState != RefreshStateEnum.NONE_REFRESH) {
             if (this.modelDelivery.refreshState == RefreshStateEnum.TO_REFRESH) {
                 if (downYOffsetParam <= (modelDelivery.initFooterHeight * modelDelivery.footerTriggerRate)) { //未下滑到指定位置则不刷新
                     footerIsVisibleLoadMore = false //小于尾部固定高度时，则隐藏尾部
@@ -457,7 +457,7 @@ public class SmartRefreshForDeliverySampleModel {
     var refreshInterval: Float64 = 0.0
     var initRefreshing: Bool = true
     var latestYOffset: Float64 = 0.0
-    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE //刷新状态
+    var refreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH //刷新状态
     var zHeaderIndex: Int32 = 2 //首部zIndex
     var zMainIndex: Int32 = 2;
     var zFooterIndex: Int32 = 2;

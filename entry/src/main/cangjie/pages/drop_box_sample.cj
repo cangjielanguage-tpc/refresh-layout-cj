@@ -7,7 +7,6 @@ import ohos.state_macro_manage.*
 import refreshlayout.dropbox.*
 import std.time.*
 
-@HybridComponentEntry
 @Component
 public class DropBoxSample {
     let theme: Array<DropBoxThemeParam> = [

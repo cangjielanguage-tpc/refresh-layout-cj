@@ -6,7 +6,6 @@ package ohos_app_cangjie_entry.pages
 import ohos.state_macro_manage.*
 import refreshlayout.taurus.*
 
-@HybridComponentEntry
 @Component
 public class PhoenixSample {
     @State

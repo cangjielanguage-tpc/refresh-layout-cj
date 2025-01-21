@@ -39,7 +39,7 @@ public class SmartRefreshForDropBox {
 
     func refreshClose(location: RefreshLocationEnum) {
         needScroller = true
-        modelDropBox.refreshState = RefreshStateEnum.NONE
+        modelDropBox.refreshState = RefreshStateEnum.NONE_REFRESH
     }
 
     protected override func aboutToAppear() {
@@ -321,7 +321,7 @@ public class SmartRefreshForDropBox {
 
     func dragDownDirection_Move(event: TouchEvent) {
         match (modelDropBox.refreshState) {
-            case RefreshStateEnum.NONE => modelDropBox.refreshState = RefreshStateEnum.TO_REFRESH
+            case RefreshStateEnum.NONE_REFRESH => modelDropBox.refreshState = RefreshStateEnum.TO_REFRESH
             case RefreshStateEnum.TO_REFRESH =>
                 var dragOffsetY: Float64 = abs(event.touches[0].y - modelDropBox.downY) + modelDropBox
                     .srlHeaderInsetStart
@@ -347,7 +347,7 @@ public class SmartRefreshForDropBox {
     }
 
     func dragDownDirection_UP(downYOffsetParam: Float64) {
-        if (modelDropBox.refreshState != RefreshStateEnum.NONE) {
+        if (modelDropBox.refreshState != RefreshStateEnum.NONE_REFRESH) {
             if (modelDropBox.refreshState == RefreshStateEnum.TO_REFRESH) {
                 if (headerHeight < (modelDropBox.initHeaderHeight * modelDropBox.headerTriggerRate)) {
                     launch { //未下滑到指定位置则不刷新(头部高度小于默认高度)
@@ -417,7 +417,7 @@ public class SmartRefreshForDropBox {
     }
 
     func dragUpDirection_UP(downYOffsetParam: Float64) {
-        if (modelDropBox.refreshState != RefreshStateEnum.NONE) {
+        if (modelDropBox.refreshState != RefreshStateEnum.NONE_REFRESH) {
             if (modelDropBox.refreshState == RefreshStateEnum.TO_REFRESH) {
                 if (downYOffsetParam <= (modelDropBox.initFooterHeight * modelDropBox.footerTriggerRate)) { //未下滑到指定位置则不刷新
                     footerIsVisibleLoadMore = false //小于尾部固定高度时，则隐藏尾部
@@ -499,7 +499,7 @@ public class SmartRefreshForDropBoxModel {
     var refreshInterval: Float64 = 0.0
     var initRefreshing: Bool = true
     var latestYOffset: Float64 = 0.0
-    public var refreshState: RefreshStateEnum = RefreshStateEnum.NONE
+    public var refreshState: RefreshStateEnum = RefreshStateEnum.NONE_REFRESH
     var zHeaderIndex: Int32 = 2 //首部zIndex
     var zMainIndex: Int32 = 2
     var zFooterIndex: Int32 = 2

@@ -6,10 +6,6 @@ package ohos_app_cangjie_entry.pages
 import ohos.state_macro_manage.*
 import refreshlayout.game.*
 
-/**
- * Created on 2024/8/22
- */
-@HybridComponentEntry
 @Component
 class BattleCitySample {
     @State

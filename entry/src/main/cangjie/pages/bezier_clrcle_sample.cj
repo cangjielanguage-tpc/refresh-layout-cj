@@ -5,13 +5,13 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import refreshlayout.beziercircle.*
-import refreshlayout.utils.*
 
-@HybridComponentEntry
 @Component
 public class BezierCircleSample {
     @State
     var model: SmartRefreshSecondModel = SmartRefreshSecondModel()
+
+    var pageInfo: NavPathStack = NavPathStack()
 
     var arr: Array<String> = [
         'setFixedContent内容不偏移 ',
@@ -21,6 +21,16 @@ public class BezierCircleSample {
         '绿色主题',
         '蓝色主题',
         '黑色主题'
+    ]
+
+    var arrColor: Array<Color> = [
+        Color.GRAY,
+        Color.GRAY,
+        Color(0xFFA500),
+        Color.RED,
+        Color.GREEN,
+        Color.BLUE,
+        Color.BLACK
     ]
 
     func pickColor(selectColorParam: String): Unit {
@@ -62,7 +72,7 @@ public class BezierCircleSample {
     func card(item: String) {
         Row() {
             Button(item)
-                .fontSize(20)
+                .fontSize(30)
                 .width(100.percent)
                 .height(100.percent)
                 .backgroundColor(0xCCCCCC)
@@ -101,11 +111,16 @@ public class BezierCircleSample {
         .width(100.percent)
     }
 
-    func build() {
-        Column() {
-            SmartRefreshSecond(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
-        }
-        .backgroundColor(0xdddddd)
+    public func build() {
+        NavDestination() {
+            Column() {
+                SmartRefreshSecond(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
+            }.backgroundColor(0xdddddd)
+        }.onReady({
+            context => pageInfo = context.pathStack
+        }).onBackPressed({
+            => false
+        })
     }
 
     func initModel(): SmartRefreshSecondModel {
@@ -128,13 +143,12 @@ public class BezierCircleSample {
         })
         model.setBackgroundShadowColor(Color.WHITE)
         model.setBackgroundColor(Color.RED)
-        model.setExpand(false)
+        model.setExpand(true)
         model.setTitleName("标题")
         model.setTitleHeight(45.0)
         model.setTitleBackgroundColor(Color.RED)
         model.setTitleTextColor(Color.WHITE)
         model.setTitleTextSize(16.0)
-        model.setRefreshPosition(RefreshPositionEnum.TOP)
         return model
     }
 }

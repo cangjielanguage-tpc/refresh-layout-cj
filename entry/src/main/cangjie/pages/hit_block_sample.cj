@@ -6,7 +6,6 @@ package ohos_app_cangjie_entry.pages
 import ohos.state_macro_manage.*
 import refreshlayout.game.*
 
-@HybridComponentEntry
 @Component
 public class HitBlockSample {
     let arr: Array<HitBlockThemeParam> = [
