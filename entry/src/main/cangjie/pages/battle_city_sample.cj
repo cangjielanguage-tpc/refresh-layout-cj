@@ -5,6 +5,7 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import refreshlayout.game.*
+import std.sync.Timer
 
 @Component
 class BattleCitySample {

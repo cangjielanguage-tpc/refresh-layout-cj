@@ -34,7 +34,6 @@ public class BattleCity {
             welcomeIsStart = false
             gameIsStart = 0
         }
-        return ""
     }
 
     func build() {

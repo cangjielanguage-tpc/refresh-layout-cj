@@ -23,8 +23,10 @@ public class SmartRefreshForGame {
     var isMoveTopEnd: Bool = true
     @State
     var marginTop: Float64 = 0.0
+    var marginTopMax: Float64 = 0.0
     var isClick: Bool = false
     var index: Int64 = 0
+    var toDown: Bool = false
 
     protected override func aboutToAppear() {
         marginTop = -modelGame.initHeaderHeight
@@ -34,16 +36,21 @@ public class SmartRefreshForGame {
                     let that = this
                     if (!isClick) {
                         isClick = true
-                        modelGame.topCallback(
+                        Timer.once(
+                            3000 * Duration.millisecond,
                             {
                                 =>
-                                // 刷新结束回调
                                 isClick = false
-                                modelGame.isFinishSuccess = true
-                                modelGame.isNotifyFinish = 1
                                 if (!modelGame.isTouchMove) {
                                     finishRefreshFunction()
                                 }
+                            }
+                        )
+                        modelGame.topCallback(
+                            {
+                                =>
+                                modelGame.isFinishSuccess = true
+                                modelGame.isNotifyFinish = 1
                             }
                         )
                     }
@@ -56,24 +63,22 @@ public class SmartRefreshForGame {
     }
 
     func autoRefresh() {
-        launch {
-            if (marginTop <= -modelGame.initHeaderHeight) {
-                intervalId4 = Timer.repeat(Duration.Zero, 1 * Duration.millisecond,
-                    {
-                        => if (marginTop <= 0.0) {
-                            marginTop += 20.0
-                            modelGame.refreshState = 1
-                        } else {
-                            marginTop = 0.0
-                            modelGame.refreshState = 2
-                            if (modelGame.isNotifyFinish == 0) {
-                                modelGame.refreshCallback()
-                            }
-                            intervalId4?.cancel()
-                            intervalId4 = Option<Timer>.None
+        if (marginTop <= -modelGame.initHeaderHeight) {
+            intervalId4 = Timer.repeat(Duration.Zero, 1 * Duration.millisecond,
+                {
+                    => if (marginTop <= 0.0) {
+                        marginTop += 20.0
+                        modelGame.refreshState = 1
+                    } else {
+                        marginTop = 0.0
+                        modelGame.refreshState = 2
+                        if (modelGame.isNotifyFinish == 0) {
+                            modelGame.refreshCallback()
                         }
-                    })
-            }
+                        intervalId4?.cancel()
+                        intervalId4 = Option<Timer>.None
+                    }
+                })
         }
     }
 
@@ -84,20 +89,44 @@ public class SmartRefreshForGame {
         if (marginTop < 0.0) {
             return
         }
-        intervalId = Timer.repeat(Duration.Zero, 1 * Duration.millisecond,
+        intervalId2 = Timer.repeatDuring(
+            330 * Duration.millisecond,
+            500 * Duration.millisecond,
+            30 * Duration.millisecond,
             {
                 => if (marginTop > -modelGame.initHeaderHeight) {
                     marginTop -= 20.0
                     modelGame.refreshState = 1
                 } else {
-                    modelGame.refreshState = 0
                     marginTop = -modelGame.initHeaderHeight
-                    modelGame.setBackgroundColor(Color.GRAY)
+                    modelGame.refreshState = 0
                     modelGame.isNotifyFinish = 0
                     intervalId?.cancel()
                     intervalId = Option<Timer>.None
+                    intervalId2?.cancel()
+                    intervalId2 = Option<Timer>.None
+                    intervalId3?.cancel()
+                    intervalId3 = Option<Timer>.None
+                    intervalId4?.cancel()
+                    intervalId4 = Option<Timer>.None
                 }
-            })
+            }
+        )
+    }
+
+    func touchUpInsufficientCycle(): Unit {
+        Timer.once(
+            1 * Duration.millisecond,
+            {
+                => if (marginTop > -modelGame.initHeaderHeight) {
+                    marginTop = marginTop - 20.0
+                    touchUpInsufficientCycle()
+                } else {
+                    marginTop = -modelGame.initHeaderHeight
+                    modelGame.refreshState = 0
+                }
+            }
+        )
     }
 
     func build() {
@@ -121,30 +150,38 @@ public class SmartRefreshForGame {
                             let that = this
                             let moveY = event.touches[0].y
                             match (event.eventType) {
-                                case TouchType.Down => that.touchDownY = moveY
+                                case TouchType.Down => touchDownY = moveY
                                 case TouchType.Move =>
                                     let moveDistance = moveY - touchDownY
-                                    that.modelGame.downY = moveDistance
-                                    that.modelGame.isTouchMove = true
-                                    if (that.marginTop != 0.0) {
-                                        if (moveDistance >= 0.0 && that.isMoveTopEnd) {
-                                            that.marginTop = -(that.modelGame.initHeaderHeight - moveDistance)
-                                            that.modelGame.refreshState = 1
+                                    if (0.0 <= (moveY - touchDownY)) {
+                                        toDown = true
+                                    } else {
+                                        toDown = false
+                                    }
+                                    modelGame.downY = moveDistance
+                                    modelGame.isTouchMove = true
+                                    if (!(modelGame.refreshState == 2)) {
+                                        if (moveDistance >= 0.0) {
+                                            marginTop = -(modelGame.initHeaderHeight - moveDistance)
+                                            if (isMoveTopEnd) {
+                                                modelGame.refreshState = 1
+                                            }
                                         } else {
-                                            that.isMoveTopEnd = false
+                                            isMoveTopEnd = false
                                         }
                                     }
                                 case TouchType.Up =>
-                                    if (that.marginTop < 0.0) {
-                                        that.intervalId3 = Timer.repeat(
+                                    if (marginTop < 0.0) {
+                                        intervalId3 = Timer.repeatDuring(
+                                            220 * Duration.millisecond,
                                             Duration.Zero,
                                             1 * Duration.millisecond,
                                             {
-                                                => if (that.marginTop > -that.modelGame.initHeaderHeight) {
-                                                    that.marginTop = that.marginTop - 20.0
+                                                => if (marginTop > -modelGame.initHeaderHeight) {
+                                                    marginTop = marginTop - 20.0
                                                 } else {
-                                                    that.marginTop = 0.0 - that.modelGame.initHeaderHeight
-                                                    that.modelGame.refreshState = 0
+                                                    marginTop = -modelGame.initHeaderHeight
+                                                    modelGame.refreshState = 0
                                                     intervalId3?.cancel()
                                                     intervalId3 = Option<Timer>.None
                                                 }
@@ -152,19 +189,26 @@ public class SmartRefreshForGame {
                                         )
                                     } else {
                                         modelGame.isTouchMove = false
+                                        // 结束后是true，游戏页面没有收回去
                                         if (modelGame.isNotifyFinish == 1) {
                                             finishRefreshFunction()
                                         }
                                         if (marginTop >= 0.0) {
+                                            let tempHeight: Float64 = marginTop / 10.0 + 0.1
+                                            marginTop = 0.0
+                                            modelGame.refreshState = 2
+                                            if (modelGame.isNotifyFinish == 0) {
+                                                this.modelGame.refreshCallback()
+                                            }
                                             intervalId2 = Timer.repeat(
                                                 Duration.Zero,
                                                 1 * Duration.millisecond,
                                                 {
-                                                    => if (that.marginTop > 0.0) {
-                                                        that.marginTop = that.marginTop - 20.0
+                                                    => if (marginTop > 0.0 && (marginTop - tempHeight) > 0.0) {
+                                                        marginTop = marginTop - tempHeight
                                                     } else {
-                                                        that.marginTop = 0.0
-                                                        that.modelGame.refreshState = 2
+                                                        marginTop = 0.0
+                                                        modelGame.refreshState = 2
                                                         if (modelGame.isNotifyFinish == 0) {
                                                             this.modelGame.refreshCallback()
                                                         }
@@ -175,14 +219,26 @@ public class SmartRefreshForGame {
                                             )
                                         }
                                     }
-                                case _ =>
-                                    if (intervalId.isSome()) {
-                                        "TouchType is Unknown"
-                                    }
+                                case _ => ()
                             }
                         }
                     )
-            }.margin(top: this.marginTop)
+                    .onWillScroll(
+                        {
+                            xOffset, yOffset, scrollState, scrollSource =>
+                            var y = yOffset
+                            if (marginTopMax == 0.0) {
+                                marginTopMax = marginTop
+                            }
+                            if (marginTopMax >= marginTop && toDown) {
+                                y = 0.0
+                            } else {
+                                marginTopMax = marginTop
+                            }
+                            return OffsetResult(xOffset, y)
+                        }
+                    )
+            }.margin(top: marginTop)
         }.width(100.percent).height(100.percent)
     }
 }
@@ -199,6 +255,7 @@ public class SmartRefreshForGameModel {
     }
     @Publish
     var isTouchMove: Bool = false
+    @Publish
     var isNotifyFinish: Int8 = 0
 
     @Publish
@@ -235,6 +292,7 @@ public class SmartRefreshForGameModel {
     var ballSpeed: Float64 = 3.0
     @Publish
     var isFinishSuccess: Bool = true
+    @Publish
     var topCallback: (() -> Unit) -> Unit = {
         callback: () -> Unit => ()
     }
@@ -314,7 +372,7 @@ public class SmartRefreshForGameModel {
         return this.textLoadingFailed
     }
 
-    func finishRefresh(isSuccess: Bool) {
+    public func finishRefresh(isSuccess: Bool) {
         this.isFinishSuccess = isSuccess
         this.isNotifyFinish = 1
         if (!this.isTouchMove) {
