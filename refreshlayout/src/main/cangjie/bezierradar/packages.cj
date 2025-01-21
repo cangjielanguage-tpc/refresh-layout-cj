@@ -15,7 +15,7 @@ internal import std.time.DateTime
 internal import std.sync.Timer
 internal import std.sync.CatchupStyle
 
-internal import std.math.{pow, abs}
+internal import std.math.{abs, pow, cos, sin, min, sqrt}
 internal import std.math.MathExtension
 
 internal import refreshlayout.utils.*

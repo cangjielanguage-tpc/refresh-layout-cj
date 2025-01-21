@@ -11,7 +11,7 @@ public class BezierCircleBottom {
     var model: SmartRefreshSecondModel // model数据
 
     @State
-    var classicsSimple: BezierCircleBottomModel = BezierCircleBottomModel() // 底部model数据
+    var bezierCircleModel: BezierCircleBottomModel = BezierCircleBottomModel() // 底部model数据
 
     @State
     var smoothPathCmd: String = '' // path路径
@@ -26,9 +26,23 @@ public class BezierCircleBottom {
 
     public var footerRefreshId: ?Timer = Option<Timer>.None // 定时器对象
 
+    // 动画刷新速率，30ms刷新一次
+    var timerRefreshRate: Duration = 30 * Duration.millisecond
+    // 记录结束动画持续时长
+    var endAnimationTime: Duration = 0 * Duration.millisecond
+    // 是否可以刷新，已经在刷新中为false，可以刷新为true
+    var refreshCanStart: Bool = true
+
+    // 实心圆半径
+    var circleFillRadius: Float64 = px2vp(60.px).getOrThrow().value
+    // 圆环半径
+    var circleStrokeRadius: Float64 = px2vp(105.px).getOrThrow().value
+    // 圆环边框绘制宽度
+    var circleStrokeWidth: Float64 = px2vp(3.px).getOrThrow().value
+
     protected override func aboutToAppear(): Unit {
         multiple3 = pxTovpRes()
-        classicsSimple
+        bezierCircleModel
             .setBarColor(Color.WHITE)
             .setCircleRadius(110.0)
             .initData()
@@ -38,172 +52,164 @@ public class BezierCircleBottom {
     }
 
     func draw(): Unit {
-        footerRefreshId = Timer.repeat(
-            Duration.Zero,
-            50 * Duration.millisecond,
-            {
-                =>
-                    spawn (Main) {
-//                    let topHeight = model.initFooterHeight * multiple3
-                    if (RefreshStateEnum.TO_REFRESH == model.refreshState) {
-//                        bounceCount = 0
-//                        let bottomCircleStartY = model.footerHeight * multiple3
-//                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
-                    } else if (RefreshStateEnum.REFRESHING == model.refreshState) {
-//                        var bottomCircleStartY = 0.0
-//                        if (bounceCount < 20) { // 1000/30 约等于66
-//                            bounceCount += 1
-//                            if (bounceMaxOffset <= 0.0) {
-//                                bounceMaxOffset = 100.0 - Float64(bounceCount) * 5.0 // 第二次在50位置开始
-//                            }
-//                            bottomCircleStartY = (model.initFooterHeight - bounceMaxOffset) * multiple3
-//                            bounceMaxOffset -= 10.0
-//                        } else {
-//                            bottomCircleStartY = model.initFooterHeight * multiple3
-//                        }
-//                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
-//                        onDraw()
-                    } else {
-                        footerRefreshId?.cancel()
-                        footerRefreshId = Option<Timer>.None
+        footerRefreshId = Timer.once(timerRefreshRate) {
+            =>
+                let topHeight = model.initFooterHeight * multiple3
+                if (model.refreshState == REFRESH_FINISH) { // 刷新完成后
+                    footerRefreshId?.cancel()
+                    footerRefreshId = Option<Timer>.None
+                } else if (model.refreshState == RefreshStateEnum.TO_REFRESH) { // 刷新前
+                    bounceCount = 0
+                    let bottomCircleStartY = model.footerHeight * multiple3
+                    launch {
+                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
                     }
+                    onDraw()
+                } else if (model.refreshState == RefreshStateEnum.REFRESHING){
+                    var bottomCircleStartY = 0.0
+                    if (bounceCount < 20) { // 1000/30 约等于66
+                        bounceCount += 1
+                        if (bounceMaxOffset <= 0.0) {
+                            bounceMaxOffset = 100.0 - Float64(bounceCount) * 5.0 // 第二次在50位置开始
+                        }
+                        bottomCircleStartY = (model.initFooterHeight - bounceMaxOffset) * multiple3
+                        bounceMaxOffset -= 10.0
+                    } else {
+                        bottomCircleStartY = model.initFooterHeight * multiple3
+                    }
+                    let tmpCircleStartY = bottomCircleStartY
+                    launch {
+                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${tmpCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
+                    }
+                    onDraw()
                 }
-            },
-            style: CatchupStyle.Burst
-        )
+        }
     }
 
     func onDraw() {
         // 动态绘制
-        if (classicsSimple.isSpinning) {
-            if ((classicsSimple.barExtraLength + classicsSimple.minAngle) < 180.0) {
-                classicsSimple.angleFlag = 0
+        if (bezierCircleModel.isSpinning) {
+            if ((bezierCircleModel.barExtraLength + bezierCircleModel.minAngle) < 180.0) {
+                bezierCircleModel.angleFlag = 0
             } else {
-                classicsSimple.angleFlag = 1
+                bezierCircleModel.angleFlag = 1
             }
             // 增量时间
             let deltaTime = DateTime
                 .now()
                 .toUnixTimeStamp()
-                .toNanoseconds() - classicsSimple.lastTimeAnimated
-            let deltaNormalized = Float64(deltaTime) * classicsSimple.spinSpeed / 1000000000.0
-            classicsSimple.progress += deltaNormalized
-            if (classicsSimple.progress > 360.0) {
-                classicsSimple.progress -= 360.0
+                .toNanoseconds() - bezierCircleModel.lastTimeAnimated
+            let deltaNormalized = Float64(deltaTime) * bezierCircleModel.spinSpeed / 1000000000.0
+            bezierCircleModel.progress += deltaNormalized
+            if (bezierCircleModel.progress > 360.0) {
+                bezierCircleModel.progress -= 360.0
             }
-            let radian = classicsSimple.progress * Float64.PI / 180.0
-            classicsSimple.startX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
-            classicsSimple.startY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
+            let radian = bezierCircleModel.progress * Float64.PI / 180.0
+            bezierCircleModel.startX = bezierCircleModel.circleRadius + (bezierCircleModel.radius * sin(radian))
+            bezierCircleModel.startY = bezierCircleModel.circleRadius - (bezierCircleModel.radius * cos(radian))
             // 计算需要额外绘制的角度
             updateBarLength(deltaTime)
-            classicsSimple.lastTimeAnimated = DateTime
+            bezierCircleModel.lastTimeAnimated = DateTime
                 .now()
                 .toUnixTimeStamp()
                 .toNanoseconds()
             // 计算坐标
             calculation()
-            classicsSimple.targetAngle = classicsSimple.progress + classicsSimple.barExtraLength + classicsSimple
+            bezierCircleModel.targetAngle = bezierCircleModel.progress + bezierCircleModel.barExtraLength + bezierCircleModel
                 .minAngle
-            if (classicsSimple.targetAngle > 360.0) {
-                classicsSimple.targetAngle = classicsSimple.targetAngle - 360.0
+            if (bezierCircleModel.targetAngle > 360.0) {
+                bezierCircleModel.targetAngle = bezierCircleModel.targetAngle - 360.0
             }
-            classicsSimple.svgPath = "M${classicsSimple.startX} ${classicsSimple.startY} A ${classicsSimple.radius} ${classicsSimple.radius}, 0, ${classicsSimple.angleFlag}, ${classicsSimple.directionFlag}, ${classicsSimple.endX} ${classicsSimple.endY}"
-            classicsSimple.mProgress = "Progress:"
+            launch {
+                bezierCircleModel.svgPath = "M${bezierCircleModel.startX} ${bezierCircleModel.startY} A ${bezierCircleModel.radius} ${bezierCircleModel.radius}, 0, ${bezierCircleModel.angleFlag}, ${bezierCircleModel.directionFlag}, ${bezierCircleModel.endX} ${bezierCircleModel.endY}"
+            }
+            bezierCircleModel.mProgress = "Progress:"
+            draw()
         }
     }
 
     func calculation() {
         // 计算弧度
-        let radian = classicsSimple.targetAngle * Float64.PI / 180.0
-        classicsSimple.endX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
-        classicsSimple.endY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
+        let radian = bezierCircleModel.targetAngle * Float64.PI / 180.0
+        bezierCircleModel.endX = bezierCircleModel.circleRadius + (bezierCircleModel.radius * sin(radian))
+        bezierCircleModel.endY = bezierCircleModel.circleRadius - (bezierCircleModel.radius * cos(radian))
         // 控制起点终点无限接近时正常画圆
-        if ((classicsSimple.circleRadius - 1.0) < classicsSimple.endX && classicsSimple.endX < classicsSimple
-            .circleRadius && (classicsSimple.circleRadius - classicsSimple.endX) < 0.01) {
-            classicsSimple.endX = classicsSimple.circleRadius - 0.01
+        if ((bezierCircleModel.circleRadius - 1.0) < bezierCircleModel.endX && bezierCircleModel.endX < bezierCircleModel
+            .circleRadius && (bezierCircleModel.circleRadius - bezierCircleModel.endX) < 0.01) {
+            bezierCircleModel.endX = bezierCircleModel.circleRadius - 0.01
         }
     }
 
     func updateBarLength(deltaTimeInMilliSeconds: Int64) {
         // 到达最大小最小角的保持时间
-        if (classicsSimple.pausedTimeWithoutGrowing >= classicsSimple.pauseGrowingTime) {
-            classicsSimple.timeStartGrowing += deltaTimeInMilliSeconds
+        if (bezierCircleModel.pausedTimeWithoutGrowing >= bezierCircleModel.pauseGrowingTime) {
+            bezierCircleModel.timeStartGrowing += deltaTimeInMilliSeconds
             // 计算递增递减
-            if (classicsSimple.timeStartGrowing > classicsSimple.barSpinCycleTime) {
-                classicsSimple.timeStartGrowing -= classicsSimple.barSpinCycleTime
-                classicsSimple.pausedTimeWithoutGrowing = 0
+            if (bezierCircleModel.timeStartGrowing > bezierCircleModel.barSpinCycleTime) {
+                bezierCircleModel.timeStartGrowing -= bezierCircleModel.barSpinCycleTime
+                bezierCircleModel.pausedTimeWithoutGrowing = 0
                 // 递增递减切换
-                classicsSimple.barGrowingFromFront = !classicsSimple.barGrowingFromFront
+                bezierCircleModel.barGrowingFromFront = !bezierCircleModel.barGrowingFromFront
             }
-            let distance = cos(Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * Float64
+            let distance = cos(Float64(bezierCircleModel.timeStartGrowing / bezierCircleModel.barSpinCycleTime + 1) * Float64
                 .PI) / 2.0 + 0.5
             // 目标角度
-            let destLength = (classicsSimple.maxAngle - classicsSimple.minAngle)
-            if (classicsSimple.barGrowingFromFront) {
+            let destLength = (bezierCircleModel.maxAngle - bezierCircleModel.minAngle)
+            if (bezierCircleModel.barGrowingFromFront) {
                 // 递增
-                classicsSimple.barExtraLength = distance * destLength
+                bezierCircleModel.barExtraLength = distance * destLength
             } else {
                 //递减
                 let newLength = destLength * (1.0 - distance)
-                classicsSimple.progress += (classicsSimple.barExtraLength - newLength)
-                classicsSimple.barExtraLength = newLength
+                bezierCircleModel.progress += (bezierCircleModel.barExtraLength - newLength)
+                bezierCircleModel.barExtraLength = newLength
             }
         } else {
-            classicsSimple.pausedTimeWithoutGrowing += deltaTimeInMilliSeconds
+            bezierCircleModel.pausedTimeWithoutGrowing += deltaTimeInMilliSeconds
         }
     }
 
     func build() {
         Flex() {
             if (model.refreshState == RefreshStateEnum.REFRESHING) { //松开过后的刷新样式
-                Text("22222222222")
-                    .width(100.percent)
-                    .height(100.percent)
-                    .textAlign(TextAlign.Center)
-//                Stack(Alignment.Center) {
-//                    Path()
-//                        .width(100.percent)
-//                        .height(model.headerHeight)
-//                        .commands(smoothPathCmd)
-//                        .backgroundColor(Color.GRAY)
-//                        .fill(model.getBackgroundColor())
-//                        .translate(x: -11, y: -17)
-//                    Circle(width: 40, height: 40)
-//                        .fillOpacity(3)
-//                        .stroke(Color.WHITE)
-//                        .strokeWidth(2.0)
-//                        .fill(Color.WHITE)
-//                        .translate(x: 0, y: 3)
-//                    Path()
-//                        .strokeWidth(8.0)
-//                        .fillOpacity(0)
-//                        .stroke(classicsSimple.barColor)
-//                        .commands(classicsSimple.svgPath)
-//                        .width(80)
-//                        .height(80)
-//                        .zIndex(2)
-//                        .margin(left: 23, right: 18)
-//                        .opacity(1)
-//                        .translate(x: 4.0, y: 9.5)
-//                }
-//                .width(100.percent)
-//                .height(100.percent)
+                Stack(Alignment.Center) {
+                    Path()
+                        .width(100.percent)
+                        .height(model.headerHeight)
+                        .commands(smoothPathCmd)
+                        .backgroundColor(Color.WHITE)
+                        .fill(model.getBackgroundColor())
+                    Path()
+                        .strokeWidth(0.0)
+                        .stroke(Color.WHITE)
+                        .commands("M120 60 A 60 60 0 1 1 120 59") // .commands("M0 60 A 60 60, 1, 1, 1, 0 59.9")
+                        .width(circleFillRadius * 2.0)
+                        .height(circleFillRadius * 2.0)
+                        .fill(Color.WHITE)
+                    Path()
+                        .strokeWidth(circleStrokeWidth)
+                        .fillOpacity(0)
+                        .stroke(bezierCircleModel.barColor)
+                        .commands(bezierCircleModel.svgPath)
+                        .width(circleStrokeRadius * 2.0)
+                        .height(circleStrokeRadius * 2.0)
+                        .zIndex(2)
+                        .margin(right: 10.px, bottom: 10.px)
+                        .opacity(1)
+                }
+                .width(100.percent)
+                .height(100.percent)
             } else if (model.refreshState == RefreshStateEnum.TO_REFRESH) {
-                Text("11111111111")
-                    .width(100.percent)
-                    .height(100.percent)
-                    .textAlign(TextAlign.Center)
-//                Stack(Alignment.Center) {
-//                    Path()
-//                        .width(100.percent)
-//                        .height(model.headerHeight)
-//                        .commands(smoothPathCmd)
-//                        .backgroundColor(Color.GRAY)
-//                        .fill(model.getBackgroundColor())
-//                        .translate(x: -11)
-//                }
-////                .width(100.percent)
-////                .height(100.percent)
+                Stack(Alignment.Center) {
+                    Path()
+                        .width(100.percent)
+                        .height(model.headerHeight)
+                        .commands(smoothPathCmd)
+                        .backgroundColor(Color.WHITE)
+                        .fill(model.getBackgroundColor())
+                }
+                .width(100.percent)
+                .height(100.percent)
             }
         }
         .backgroundColor(model.backgroundColor)
