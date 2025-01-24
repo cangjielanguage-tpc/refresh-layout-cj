@@ -6,9 +6,9 @@ package refreshlayout.taurus
 import ohos.state_macro_manage.*
 
 @Component
-public class Taurus {
+public class TaurusHeaderLayout {
     @Link
-    var model: SmartRefreshForTaurusModel
+    var model: TaurusModel
     @State
     var angle: Int64 = 0
     @State
@@ -36,6 +36,16 @@ public class Taurus {
     var cloudColors: Array<UInt32> = [0xaac7dcf1, 0xdde8f3fd, 0xfffdfdfd, 0xeee8f3fd]
     var Offset: Float64 = 0.0
 
+    // 动画刷新速率，单位毫秒
+    private var timerRefreshRate: Duration = 50 * Duration.millisecond
+    // 记录结束动画持续时长
+    private var endAnimationTime: Duration = 0 * Duration.millisecond
+    // 是否可以刷新，已经在刷新中为false，可以刷新为true
+    private var refreshCanStart: Bool = true
+
+    // 定时器
+    private var headerRefreshTimer: ?Timer = Option<Timer>.None
+
     @Builder
     func Clouds(path: String, color: UInt32, xPosition: Float64) {
         Path()
@@ -60,59 +70,78 @@ public class Taurus {
     }
 
     protected override func aboutToAppear(): Unit {
-        model.setZFooterHeight(-1)
-        model.setRefreshHeaderCallback({
-             => startDraw()
+        model.setHeaderDrawStartFunc({
+            => startDraw()
         })
-        if(this.model.initRefreshing) {
-            model.refreshHeaderCallback()
+        if (model.initRefreshing) {
+            model.headerDrawStartFunc()
             model.initRefreshing = false
         }
     }
 
     protected override func aboutToDisappear(): Unit {
-        model.headerRefreshId?.cancel()
-        model.headerRefreshId = Option<Timer>.None
+        headerRefreshTimer?.cancel()
+        headerRefreshTimer = Option<Timer>.None
     }
 
     func startDraw(): Unit {
         Offset = model.getOffset()
-        this.model.headerRefreshId = Timer.repeat(
-            Duration.Zero,
-            100 * Duration.millisecond,
-            {
-                =>
-                launch {
-                    angle = (this.angle + 1) % 65535
-                }
-                if (model.refreshState == 2) {
-                	if (Int64(floor(Float64(angle / 30))) % 2 == 0) {
-                		mScale = mScale + 0.002
-                        mUpDown = mUpDown + 0.25
-                	} else if (Int64(floor(Float64(angle / 30))) % 2 == 1) {
-                		mScale = mScale - 0.002
-                        mUpDown = mUpDown - 0.25
-                	}
-                    if (flyAway == true) {
-                        x = x + 25.0
-                        y = y - 10.0
+
+        headerRefreshTimer = Timer.once(timerRefreshRate) {
+            => spawn (Main) {
+                if (model.refreshState == REFRESH_FINISH) { // 刷新完成后
+                    refreshCanStart = true
+                    // 更新持续时间
+                    endAnimationTime += timerRefreshRate
+                    // 判断持续时间是否超过设置
+                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                        // 超过就通知主界面结束刷新
+                        endAnimationTime = 0 * Duration.millisecond
+                        model.headerDrawStopFunc()
+                        headerRefreshTimer?.cancel()
+                        headerRefreshTimer = Option<Timer>.None
+                    } else {
+                        drawRefreshing()
                     }
-                    if (aircraftState) {
-                    	this.aircraftState = false
-                        Timer.once(2500 * Duration.millisecond) {
-                            =>
-                            flyAway = true
-                        }
-                    }
-                } else if (model.refreshState == 1) {
-                	aircraftState = true
-                    flyAway = false
-                    x = 0.0
-                    y = 0.0
+                } else if (model.refreshState == TO_REFRESH) { // 调用自己
+                    drawToRefresh()
+                } else if (model.refreshState == REFRESHING){
+                    drawRefreshing()
                 }
-                refresh = !refresh
             }
-        )
+        }
+    }
+
+    func drawRefreshing(): Unit {
+        angle = (angle + 1) % 65535
+        if (Int64(floor(Float64(angle / 30))) % 2 == 0) {
+            mScale = mScale + 0.002
+            mUpDown = mUpDown + 0.25
+        } else if (Int64(floor(Float64(angle / 30))) % 2 == 1) {
+            mScale = mScale - 0.002
+            mUpDown = mUpDown - 0.25
+        }
+        if (flyAway == true) {
+            x = x + 25.0
+            y = y - 10.0
+        }
+        if (aircraftState) {
+            this.aircraftState = false
+            Timer.once(2500 * Duration.millisecond) {
+                =>
+                flyAway = true
+            }
+        }
+        startDraw()
+    }
+
+    func drawToRefresh(): Unit {
+        angle = (angle + 1) % 65535
+        aircraftState = true
+        flyAway = false
+        x = 0.0
+        y = 0.0
+        startDraw()
     }
 
     func scaleValue(Offset: Float64): Float64 {
@@ -150,9 +179,16 @@ public class Taurus {
     }
 
     func build() {
-        Flex() {
-            if (model.refreshState == 2) {
-            	Stack(Alignment.TopStart) {
+
+        Flex(FlexParams(direction: FlexDirection.Column, alignItems: ItemAlign.Center, justifyContent: FlexAlign.Start)) {
+            if (model.showTitle) {
+                Flex() {
+                    Text(model.titleName).width(100.percent).fontColor(model.titleTextColor).padding(30).fontSize(55)
+                }.height(model.initHeaderTitleHeight).zIndex(10).backgroundColor(model.backgroundColor)
+            }
+
+            if (model.refreshState == REFRESHING) {
+                Stack(Alignment.TopStart) {
                     Path()
                         .commands(windPath[0])
                         .fill(0x6fffffff)
@@ -184,7 +220,7 @@ public class Taurus {
                 .width(100.percent)
                 .height(100.percent)
                 .backgroundColor(model.backgroundColor)
-            } else if (model.refreshState == 1) {
+            } else if (model.refreshState == TO_REFRESH) {
                 Stack(Alignment.TopStart) {
                     Clouds(cloudPaths[1], cloudColors[0], 140.0)
                     Clouds(cloudPaths[0], cloudColors[0], 140.0)
@@ -216,6 +252,6 @@ public class Taurus {
                 .height(100.percent)
                 .backgroundColor(model.backgroundColor)
             }
-        }
+        }.backgroundColor(model.backgroundColor).width(100.percent).height(model.getInitAllHeaderHeight())
     }
 }
