@@ -13,10 +13,10 @@ public class HitBlockGameCover {
     @Watch[onGameChange]
     var gameState: Bool = false
     var maxHeight: Float64 = 0.0
-    @Prop
-    @Watch[onYchange]
-    var downY: Float64
-    var textColor: Color
+//    @Prop
+//    @Watch[onYchange]
+//    var downY: Float64
+//    var textColor: Color
     @State
     var topAnimy: Float32 = 1.0
     @State
@@ -39,24 +39,33 @@ public class HitBlockGameCover {
         }
     }
 
-    func onYchange() {
-        if (modelCover.downY < maxHeight) {
-            tipText = this.modelCover.maskTextTopPull
-        } else {
-            tipText = this.modelCover.maskTextTopRelease
-        }
-    }
 
-    func getBackgroundColor(): Color {
-        if (textColor.toUInt32() == Color.BLUE.toUInt32()) {
-            textColor = Color.WHITE
-        }
-        if (textColor.toUInt32() == Color.WHITE.toUInt32()) {
+    func fontColor(): Color {
+        if (modelCover.backgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
             return Color.BLACK
         } else {
             return Color.WHITE
         }
     }
+
+//    func onYchange() {
+//        if (modelCover.downY < maxHeight) {
+//            tipText = this.modelCover.maskTextTopPull
+//        } else {
+//            tipText = this.modelCover.maskTextTopRelease
+//        }
+//    }
+
+//    func getBackgroundColor(): Color {
+//        if (textColor.toUInt32() == Color.BLUE.toUInt32()) {
+//            textColor = Color.WHITE
+//        }
+//        if (textColor.toUInt32() == Color.WHITE.toUInt32()) {
+//            return Color.BLACK
+//        } else {
+//            return Color.WHITE
+//        }
+//    }
 
     func animateOpt1(): AnimateParam {
         return AnimateParam(
@@ -81,8 +90,8 @@ public class HitBlockGameCover {
     func build() {
         Flex(FlexParams(direction: FlexDirection.Column, alignItems: alignItems, justifyContent: justifyContent1)) {
             Flex(FlexParams(direction: FlexDirection.Column, alignItems: alignItems, justifyContent: justifyContent2)) {
-                Text(tipText).fontSize(px2fp(modelCover.maskTextSizeTop.px).getOrThrow().value).fontColor(textColor)
-            }.width(100.percent).height(50.percent).backgroundColor(getBackgroundColor()).scale(
+                Text(tipText).fontSize(px2fp(modelCover.maskTextSizeTop.px).getOrThrow().value).fontColor(fontColor())
+            }.width(100.percent).height(50.percent).backgroundColor(modelCover.backgroundColor).scale(
                 y: topAnimy,
                 centerX: 0.percent,
                 centerY: 0.percent
@@ -90,8 +99,8 @@ public class HitBlockGameCover {
 
             Flex(FlexParams(direction: FlexDirection.Column, alignItems: alignItems, justifyContent: justifyContent3)) {
                 Text(modelCover.maskTextBottom).fontSize(px2fp(modelCover.maskTextSizeBottom.px).getOrThrow().value).
-                    fontColor(textColor)
-            }.width(100.percent).height(50.percent).backgroundColor(getBackgroundColor()).scale(
+                    fontColor(fontColor())
+            }.width(100.percent).height(50.percent).backgroundColor(modelCover.backgroundColor).scale(
                 y: bottomAnimY,
                 centerX: 100.percent,
                 centerY: 100.percent

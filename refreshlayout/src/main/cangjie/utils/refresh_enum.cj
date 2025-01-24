@@ -129,3 +129,22 @@ public func pxTovpRes(): Float64 {
     pxTovp = optValue / res
     return pxTovp
 }
+
+public enum GameStateEnum{
+    |NONE // 游戏未开始
+    |START // 游戏开始 - 游戏中
+    |END // 游戏结束
+
+    public operator func ==(that: GameStateEnum): Bool {
+        match ((this, that)) {
+            case (NONE, NONE) => true
+            case (START, START) => true
+            case (END, END) => true
+            case _ => false
+        }
+    }
+
+    public operator func !=(that: GameStateEnum): Bool {
+        return !(this == that)
+    }
+}

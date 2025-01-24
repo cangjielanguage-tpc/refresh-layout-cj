@@ -7,363 +7,329 @@ import ohos.state_macro_manage.*
 
 @Component
 public class AirplaneGameBody {
+    @Link
+    var model: SmartRefreshForGameModel // model数据
     @State
-    var model: SmartRefreshForGameModel = SmartRefreshForGameModel()
+    var enemyPlainList: ObservedArrayList<BulletModel> = ObservedArrayList<BulletModel>() // 敌方坦克对象列表
     @State
-    var index: Int64 = 0
-    @State
-    var enemyPlainList: ObservedArrayList<BulletModel> = ObservedArrayList<BulletModel>()
-    @State
-    var bulletList: ObservedArrayList<BulletModel> = ObservedArrayList<BulletModel>()
-    @State
-    var myPlainY: Float64 = 0.0
-    @State
-    var isGameOver: Bool = false
-    @State
-    var tipText: String = '玩个游戏解解闷'
-    var flySpeed: Float64 = 3.0
-    var bulletSpeed: Float64 = 8.0
-    var enemyShowTime: Duration = 1000 * Duration.millisecond
-    var bulletShowTime: Duration = 500 * Duration.millisecond
-    var enemyPlainSize: Float64 = 50.0
-    var myPlainSize: Float64 = 60.0
-    var bulletSize: Float64 = 20.0
-    var timeOutPlain: ?Timer = Option<Timer>.None
-    var timeOutBullet: ?Timer = Option<Timer>.None
-    var screenWidth: Float64 = px2vp(Int64(getDefaultDisplaySync().width).px).getOrThrow().value
-    var bulletIndex: Int64 = 1
-    var enemyIndex: Int64 = 0
-    @Prop
-    @Watch[onGameStateChange]
-    var gameIsStart: Int8
-    @Prop
-    @Watch[onYStateChange]
-    var downY: Float64
-    var initBackgroundColor: Color
-    var maxHeight: Float64 = px2vp(150.px).getOrThrow().value
-    @Prop
-    @Watch[onFinishChange]
-    var isNotifyFinish: Int8
-    @State
-    var pullRefreshImage1: AppResource = @r(app.media.plan_diren_b)
-    @State
-    var pullRefreshImage2: AppResource = @r(app.media.zidan_b)
-    @State
-    var pullRefreshImage3: AppResource = @r(app.media.plan_me_b)
-    var m: Random = Random()
-    var accelerationTime: Float64 = 0.0
-    var timeDraw: ?Timer = Option<Timer>.None
-    var callBack: () -> Unit = {
-        =>
-    }
+    var bulletList: ObservedArrayList<BulletModel> = ObservedArrayList<BulletModel>() // 子弹对象列表
+    var flySpeed: Float64 = 3.0 // 坦克每次移动步数
+    var bulletSpeed: Float64 = 8.0 //子弹每次移动步数
+    var screenWidth: Float64 = px2vp(Int64(getDefaultDisplaySync().width).px).getOrThrow().value // 屏幕宽度 - 单位vp
+    var pullRefreshImage1: AppResource = @r(app.media.plan_diren_b) // 图片1 - 敌人坦克
+    var pullRefreshImage2: AppResource = @r(app.media.zidan_b) // 图片1 - 子弹
+    var pullRefreshImage3: AppResource = @r(app.media.plan_me_b) // 图片1 - 自己坦克
+    var pullRefreshImage4: AppResource = @r(app.media.plan_diren) // 图片2 - 敌人坦克
+    var pullRefreshImage5: AppResource = @r(app.media.zidan) // 图片2 - 子弹
+    var pullRefreshImage6: AppResource = @r(app.media.plan_me) // 图片2 - 自己坦克
+    var startGameBool: Bool = true // 游戏结束标志
+    var tankIndex: Int64 = 0 // 敌人坦克循环自增数量
+    var bulletIndex: Int64 = 0 // 子弹循环自增数量
+    var translateY: Float64 = 0.0 // 自己坦克偏移Y轴高度
+    var timer: ?Timer = Option<Timer>.None // 定时器 - 开子线程使用
 
-    func onFinishChange() {
-        if (model.isNotifyFinish == 1) {
-                if (model.isFinishSuccess) {
-                    tipText = model.textLoadingFinish
-                } else {
-                    tipText = model.textLoadingFailed
-                }
-            }
-    }
-
-    func onGameStateChange() {
-        if (gameIsStart == 1) {
-            startGame()
-        } else {
-            stopGame()
-        }
-    }
-
-    func onYStateChange() {
-            if (model.downY < 0.0) {
-                myPlainY = 0.0
-            } else if (model.downY > (maxHeight - myPlainSize)) {
-                myPlainY = (maxHeight - myPlainSize)
-            } else {
-                myPlainY = model.downY
-            }
-    }
-
-    func startGame() {
-            timeOutBullet = Option<Timer>.None
-            timeOutPlain = Option<Timer>.None
-            gameIsStart = 1
-            isGameOver = false
-            tipText = model.textLoading
-    }
-
-    func stopGame() {
-            timeDraw?.cancel()
-            timeDraw = Option<Timer>.None
-            timeOutBullet?.cancel()
-            timeOutBullet = Option<Timer>.None
-            timeOutPlain?.cancel()
-            timeOutPlain = Option<Timer>.None
-            gameIsStart = 0
-            isGameOver = false
-            bulletList = ObservedArrayList<BulletModel>()
-            enemyPlainList = ObservedArrayList<BulletModel>()
-            tipText = model.textLoading
-    }
-
-    protected override func aboutToDisappear(): Unit {
-        timeOutBullet?.cancel()
-        timeOutBullet = Option<Timer>.None
-        timeOutPlain?.cancel()
-        timeOutPlain = Option<Timer>.None
-        timeDraw?.cancel()
-        timeDraw = Option<Timer>.None
-    }
-
-    func accelerationTimeFunction() {
-        if (0 <= index && 200 >= index) {
-            accelerationTime = 0.0
-        } else if (200 < index && 400 >= index) {
-            accelerationTime = 1.0
-        } else if (400 < index && 600 >= index) {
-            accelerationTime = 2.0
-        } else if (600 < index && 800 >= index) {
-            accelerationTime = 3.0
-        } else if (800 < index && 1000 >= index) {
-            accelerationTime = 4.0
-        } else if (1000 < index && 1200 >= index) {
-            accelerationTime = 5.0
-        } else if (1200 < index && 1400 >= index) {
-            accelerationTime = 6.0
-        } else {
-            accelerationTime = 7.0
-        }
-    }
-
-    protected override func aboutToAppear() {
-        tipText = model.textLoading
-        if (initBackgroundColor.toUInt32() == Color.BLACK.toUInt32()) {
-            initBackgroundColor = Color.WHITE
-        }
-
-        timeDraw = Timer.repeat(
+    protected override func aboutToAppear():Unit {
+        model.gameText = model.textLoading
+        enemyPlainList.clear()
+        bulletList.clear()
+        model.gameState = GameStateEnum.START
+        startGameBool = true
+        // 子线程创建敌人坦克、创建子弹、子弹走步数、敌人坦克走步数
+        timer = Timer.once(
             Duration.Zero,
-            10 * Duration.millisecond,
             {
-                => launch {
-                    if (gameIsStart == 1) {
-                        if (!isGameOver) {
-                            accelerationTimeFunction()
-                            index++
-                        } else {
-                            timeOutBullet?.cancel()
-                            timeOutBullet = Option<Timer>.None
-                            timeOutPlain?.cancel()
-                            timeOutPlain = Option<Timer>.None
-                            if (model.refreshState == 0) {
-                                timeDraw?.cancel()
-                                timeDraw = Option<Timer>.None
+                => while (startGameBool) {
+                    for (i in 0..1) {
+                        for (i in 0..25) {
+                            sleep(20 * Duration.millisecond) // 延迟坦克和子弹走步数
+                            if (startGameBool) {
+                                // 游戏未结束 - 子弹和坦克走步数
+                                drawStepTankAndBullet()
+                            } else {
+                                // 游戏结束
+                                launch {
+                                    startGameBool = false
+                                    timer?.cancel()
+                                    timer = Option<Timer>.None
+                                    model.gameText = model.textGameOver
+                                    enemyPlainList.clear()
+                                    bulletList.clear()
+                                    onFinishGame()
+                                }
+                                return
                             }
                         }
+                        if (startGameBool) {
+                            // 游戏未结束 - 创建子弹
+                            bulletIndex++
+                            drawBullet(bulletIndex)
+                        } else {
+                            // 游戏结束
+                            launch {
+                                startGameBool = false
+                                timer?.cancel()
+                                timer = Option<Timer>.None
+                                model.gameText = model.textGameOver
+                                enemyPlainList.clear()
+                                bulletList.clear()
+                                onFinishGame()
+                            }
+                            return
+                        }
+                    }
+                    if (startGameBool) {
+                        // 游戏未结束 - 创建坦克
+                        tankIndex++
+                        drawTank(tankIndex)
                     } else {
-                        timeOutBullet?.cancel()
-                        timeOutBullet = Option<Timer>.None
-                        timeOutPlain?.cancel()
-                        timeOutPlain = Option<Timer>.None
+                        // 游戏结束
+                        launch {
+                            startGameBool = false
+                            timer?.cancel()
+                            timer = Option<Timer>.None
+                            model.gameText = model.textGameOver
+                            enemyPlainList.clear()
+                            bulletList.clear()
+                            onFinishGame()
+                        }
+                        return
                     }
                 }
             }
         )
-        index = index
     }
 
-
-    func onDraw(indexParam: Int64) {
-        launch {
-            if (gameIsStart == 0) {
-                return
-            }
-            drawEnemyPlain(indexParam)
-            drawBullet(indexParam)
-            enemyPlainCollision()
-            isDie()
-        }
-    }
-
-    func getEnemyInitHeight(): Float64 {
-        var height = m.nextFloat64() * (180.0 - this.enemyPlainSize)
-        return height
-    }
-
-    func drawEnemyPlain(enemyIndex: Int64) {
-        if (timeOutPlain == Option<Timer>.None) {
-            timeOutPlain = Timer.once(enemyShowTime) {
-                =>
-                var temp: BulletModel = BulletModel(
-                    enemyIndex,
-                    (0.0 - enemyPlainSize),
-                    getEnemyInitHeight()
-                )
-                enemyPlainList.append(temp)
-                timeOutPlain?.cancel()
-                timeOutPlain = Option<Timer>.None
-            }
-        }
-        var i: Int64 = 0
-        for (enemyPlainListIndex in 0..(enemyPlainList.size)) {
-            enemyPlainList[enemyPlainListIndex - i].x = enemyPlainList[enemyPlainListIndex - i].x + (flySpeed +
-                accelerationTime)
-            if (enemyPlainList[enemyPlainListIndex - i].x > screenWidth) {
-                enemyPlainList.remove(enemyPlainListIndex - i)
-                i++
-            }
-        }
-    }
-
-    func drawBullet(bulletIndex: Int64) {
-        if (timeOutBullet == Option<Timer>.None) {
-            timeOutBullet = Timer.once(bulletShowTime) {
-                var temp: BulletModel = BulletModel(
-                    bulletIndex,
-                    (screenWidth - myPlainSize),
-                    myPlainY + (myPlainSize / 2.0) - (bulletSize / 2.0)
-                )
-                bulletList.append(temp)
-                timeOutBullet?.cancel()
-                timeOutBullet = Option<Timer>.None
-            }
-        }
-        var i: Int64 = 0
-        for (bulletListIndex in 0..(bulletList.size)) {
-            bulletList[bulletListIndex - i].x = bulletList[bulletListIndex - i].x - (bulletSpeed + accelerationTime)
-            if (bulletList[bulletListIndex - i].x < -50.0) {
-                bulletList.remove(bulletListIndex - i)
-                i++
-            }
-        }
-    }
-
-    func enemyPlainCollision() {
-        var enemyPlainListRemove: Int64 = 0
-        for (i in 0..(enemyPlainList.size)) {
-            var bulletListRemove: Int64 = 0
-            var enemyItem: BulletModel = enemyPlainList[i - enemyPlainListRemove]
-            for (j in 0..(bulletList.size)) {
-                var bulletListItem: BulletModel = bulletList[j - bulletListRemove]
-                var bulletX: Float64 = bulletListItem.x
-                var bulletY: Float64 = bulletListItem.y + (bulletSize / 2.0)
-                var enemyX: Float64 = enemyItem.x
-                var enemyY: Float64 = enemyItem.y
-
-                if (((bulletX > enemyX) && (bulletX <= (enemyX + enemyPlainSize))) && ((bulletY > enemyY) && (bulletY <=
-                    (enemyY + this.enemyPlainSize)))) {
-                    enemyPlainList.remove(i - enemyPlainListRemove)
-                    enemyPlainListRemove++
-                    bulletList.remove(j - bulletListRemove)
-                    bulletListRemove++
-                    break
-                }
-            }
-        }
-    }
-
-    func isDie() {
-        var tempEnemyPlainList: ObservedArrayList<BulletModel> = enemyPlainList
-        for (i in 0..(tempEnemyPlainList.size)) {
-            if (tempEnemyPlainList.size == 0) {
-                return
-            }
-            var item: BulletModel = tempEnemyPlainList[i]
-            var a1: Float64 = screenWidth - (myPlainSize / 2.0)
-            var b1: Float64 = myPlainY + (myPlainSize / 2.0)
-            var a2: Float64 = item.x + (enemyPlainSize / 2.0)
-            var b2: Float64 = item.y + (enemyPlainSize / 2.0)
-
-            var centerDistance = sqrt(pow((a1 - a2), 2) + pow((b1 - b2), 2))
-            if (centerDistance <= (myPlainSize / 2.0 + enemyPlainSize / 5.0)) {
-                isGameOver = true
-                timeOutBullet?.cancel()
-                timeOutBullet = Option<Timer>.None
-                timeOutPlain?.cancel()
-                timeOutPlain = Option<Timer>.None
-                this.tipText = this.model.textGameOver
-                enemyPlainList = ObservedArrayList<BulletModel>()
-                bulletList = ObservedArrayList<BulletModel>()
-            }
-        }
+    protected override func aboutToDisappear() :Unit{
+        startGameBool = false
+        timer?.cancel()
+        timer = Option<Timer>.None
+        model.gameText = model.textGameOver
+        enemyPlainList.clear()
+        bulletList.clear()
+        onFinishGame()
     }
 
     func build() {
         Flex(FlexParams(direction: FlexDirection.Column, alignItems: ItemAlign.Start, justifyContent: FlexAlign.Start)) {
-            Text("${onDraw(index)}").visibility(Visibility.None)
             Stack(Alignment.TopStart) {
                 ForEach(
                     this.enemyPlainList,
                     itemGeneratorFunc: {
-                        item: BulletModel, idx: Int64 => Image(pullRefreshImage1)
-                            .width(50)
-                            .height(50)
-                            .translate(
-                                x: item.x,
-                                y: item.y,
-                                z: Float64(index - index)
-                            )
+                        item: BulletModel, idx: Int64 => Image(enemyTank())
+                            .width(model.enemyPlainSize)
+                            .height(model.enemyPlainSize)
+                            .offset(x: item.x, y: item.y)
+//                            .translate(x: item.x, y: item.y)
                     },
                     keyGeneratorFunc: {
                         item: BulletModel, idx: Int64 => item.index.toString()
                     }
                 )
-
                 ForEach(
                     this.bulletList,
                     itemGeneratorFunc: {
-                        item: BulletModel, idx: Int64 => Image(pullRefreshImage2)
-                            .width(bulletSize)
-                            .height(bulletSize)
-                            .translate(
-                                x: item.x,
-                                y: item.y,
-                                z: Float64(index - index)
-                            )
+                        item: BulletModel, idx: Int64 => Image(bullet())
+                            .width(model.bulletSize)
+                            .height(model.bulletSize)
+                            .offset(x: item.x, y: item.y)
+//                            .translate(x: item.x, y: item.y)
                     },
                     keyGeneratorFunc: {
                         item: BulletModel, idx: Int64 => item.index.toString()
                     }
                 )
-
-                Image(pullRefreshImage3)
-                    .width(this.myPlainSize)
-                    .height(this.myPlainSize)
-                    .translate(
-                        x: (screenWidth - myPlainSize),
-                        y: myPlainY
-                    )
-
-                Text(tipText)
+                Image(myOwnTank())
+                    .width(model.myPlainSize)
+                    .height(model.myPlainSize)
+                    .objectFit(ImageFit.Fill)
+                    .translate(x: (screenWidth - model.myPlainSize), y: model.myPlainY)
+                Text(model.gameText)
                     .width(100.percent)
                     .height(100.percent)
                     .textAlign(TextAlign.Center)
                     .fontSize(30)
-                    .fontColor(calculationFontColor())
-            }.width(100.percent).height(maxHeight).backgroundColor(initBackgroundColor)
-        }.width(100.percent).height(maxHeight)
+                    .fontColor(fontColor())
+            }
+            .width(100.percent)
+            .height(100.percent)
+            .backgroundColor(model.backgroundColor)
+        }
+        .width(100.percent)
+        .height(100.percent)
     }
 
-    func calculationFontColor(): Color {
-        if (this.initBackgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
+    /**
+     * 文本颜色 - 和背景色相反
+     */
+    func fontColor(): Color {
+        if (model.backgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
             return Color.BLACK
         } else {
             return Color.WHITE
         }
     }
+
+    /**
+     * 敌人坦克 - 和背景色相反
+     */
+    func enemyTank(): AppResource {
+        if (model.backgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
+            return pullRefreshImage1
+        } else {
+            return pullRefreshImage4
+        }
+    }
+
+    /**
+     * 子弹 - 和背景色相反
+     */
+    func bullet(): AppResource {
+        if (model.backgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
+            return pullRefreshImage2
+        } else {
+            return pullRefreshImage5
+        }
+    }
+
+    /**
+     * 自己坦克 - 和背景色相反
+     */
+    func myOwnTank(): AppResource {
+        if (model.backgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
+            return pullRefreshImage3
+        } else {
+            return pullRefreshImage6
+        }
+    }
+
+    /**
+     * 绘制敌人坦克
+     */
+    func drawTank(index: Int64) {
+        launch {
+            let m: Random = Random()
+            let height = m.nextFloat64() * (model.initHeaderHeight - model.enemyPlainSize)
+            let temp: BulletModel = BulletModel(index: index, x: (0.0 - model.enemyPlainSize), y: height) // 创建坦克
+            enemyPlainList.append(temp) // 添加坦克
+        }
+    }
+
+    /**
+     * 绘制子弹
+     */
+    func drawBullet(index: Int64) {
+        launch {
+            let temp: BulletModel = BulletModel(index: index, x: (screenWidth - model.myPlainSize),
+                y: model.myPlainY + (model.myPlainSize / 2.0) - (model.bulletSize / 2.0)) // 创建子弹
+            bulletList.append(temp) // 添加子弹
+        }
+    }
+
+    /**
+     * 坦克和子弹走步数
+     */
+    func drawStepTankAndBullet() {
+        launch {
+            // 所有的坦克走步数
+            for (i in 0..enemyPlainList.size) {
+                    enemyPlainList[i].x = enemyPlainList[i].x + flySpeed
+            }
+            // 所有的子弹走步数
+            for (i in 0..bulletList.size) {
+                    bulletList[i].x = bulletList[i].x - bulletSpeed
+            }
+            let removeTank: ArrayList<Int64> = ArrayList<Int64>() // 要删除的坦克列表
+            let removeBullet: ArrayList<Int64> = ArrayList<Int64>() // 要删除的子弹列表
+            for (i in 0..enemyPlainList.size) {
+                for (j in 0..bulletList.size) {
+                    var bulletX: Float64 = bulletList[j].x // 子弹x轴位置 - 左边界
+                    var bulletX2: Float64 = bulletList[j].x + model.bulletSize // 子弹x轴位置 - 右边界
+                    var bulletY: Float64 = bulletList[j].y // 子弹y轴位置 - 上边界
+                    var bulletY2: Float64 = bulletList[j].y + model.bulletSize // 子弹y轴位置 - 下边界
+                    var enemyX: Float64 = enemyPlainList[i].x // 坦克x轴位置 - 左边界
+                    var enemyX2: Float64 = enemyPlainList[i].x + model.enemyPlainSize // 坦克x轴位置 - 右边界
+                    var enemyY: Float64 = enemyPlainList[i].y // 坦克y轴位置 - 上边界
+                    var enemyY2: Float64 = enemyPlainList[i].y + model.enemyPlainSize // 坦克y轴位置 - 下边界
+                    var myPlainX: Float64 = screenWidth - model.myPlainSize // 自己坦克x轴位置 - 左边界
+                    var myPlainX2: Float64 = screenWidth // 自己坦克x轴位置 - 右边界
+                    var myPlainY: Float64 = model.myPlainY // 自己坦克y轴位置 - 上边界
+                    var myPlainY2: Float64 = model.myPlainY + model.myPlainSize // 自己坦克y轴位置 - 下边界
+                    if (enemyPlainList[i].x > screenWidth) {
+                        removeTank.append(i)
+                    }
+                    if (bulletList[j].x < -model.bulletSize) {
+                        removeBullet.append(i)
+                    }
+                    // 敌人坦克和子弹相撞
+                    if ((bulletY >= enemyY && bulletY2 <= enemyY2) || (bulletY <= enemyY2 && bulletY2 >= enemyY2) || (bulletY <=
+                        enemyY && bulletY2 >= enemyY)) {
+                        // 子弹完全在坦克高度内 - 子弹上边界小于等于坦克上边界，子弹下边界小于等于坦克下边界 - bulletY >= enemyY && bulletY2 <= enemyY2
+                        // 子弹部分在坦克高度内 - 在坦克上方重叠,子弹上边界小于等于坦克下边界，子弹下边界大于等于坦克下边界 - bulletY <= enemyY2 && bulletY2 >= enemyY2
+                        // 子弹部分在坦克高度内 - 在坦克下方重叠,子弹上边界小于等于坦克上边界，子弹下边界大于等于坦克上边界 - bulletY <= enemyY && bulletY2 >= enemyY
+                        if (bulletX <= enemyX2) {
+                            // 子弹左边界和坦克右边界相交
+                            removeTank.append(i)
+                            removeBullet.append(j)
+                        }
+                    }
+                    // 敌人坦克和自己坦克相撞
+                    if ((enemyY >= myPlainY && enemyY2 <= myPlainY2) || (enemyY <= myPlainY2 && enemyY2 >= myPlainY2) ||
+                        (enemyY <= myPlainY && enemyY2 >= myPlainY)) {
+                        if (myPlainX <= enemyX2) {
+                            // 自己坦克左边界和坦克右边界相交
+                            model.gameState = GameStateEnum.END
+                            model.gameText = model.textGameOver
+                            startGameBool = false
+                            enemyPlainList.clear()
+                            bulletList.clear()
+                            onFinishGame()
+                            return
+                        }
+                    }
+                }
+            }
+            // 删除敌人坦克
+            for (i in 0..removeTank.size) {
+                enemyPlainList.remove(removeTank[i])
+            }
+            // 删除子弹
+            for (i in 0..removeBullet.size) {
+                bulletList.remove(removeBullet[i])
+            }
+        }
+    }
+
+    /**
+     * 刷新结束并且游戏结束，重置数据状态
+     */
+    func onFinishGame() {
+        if (model.refreshState == RefreshStateEnum.REFRESH_FINISH) {
+            match (model.touchType) {
+                case TouchType.Down | TouchType.Move => ()
+                case _ => refreshHeightClose()
+            }
+        }
+    }
+
+    /**
+     * 刷新结束并且游戏结束，并且手指无触摸，重置数据状态
+     */
+    func refreshHeightClose() {
+        model.refreshState = RefreshStateEnum.NONE_REFRESH // 刷新状态更新 - 重置初始状态
+        model.gameState = GameStateEnum.NONE // 刷新状态更新 - 重置初始状态
+        model.headerHeight = 0.0 // 头部实际高度置为0
+        model.gameText = model.textLoading // 重置游戏文本
+    }
 }
 
+@Observed
 public class BulletModel {
-    public var index: Int64 = 0
-    public var x: Float64 = 0.0
-    public var y: Float64 = 0.0
-
-    public init(index: Int64, x: Float64, y: Float64) {
-        this.index = index
-        this.x = x
-        this.y = y
-    }
+    @Publish
+    var index: Int64 = 0 // 标识
+    @Publish
+    var x: Float64 = 0.0 // x轴偏移量
+    @Publish
+    var y: Float64 = 0.0 // y轴偏移量
 
     public func setIndex(index: Int64) {
         this.index = index

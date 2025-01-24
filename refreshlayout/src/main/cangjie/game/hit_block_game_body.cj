@@ -9,6 +9,7 @@ import ohos.state_macro_manage.*
 public class HitBlockGameBody {
     @State
     var model: SmartRefreshForGameModel = SmartRefreshForGameModel()
+
     var blockHorizontalNum: Int64 = 3
     var blockVerticalNum: Int64 = 5
     var BLOCK_WIDTH_RATIO: Float64 = 0.01806
@@ -42,38 +43,38 @@ public class HitBlockGameBody {
     @State
     var slideOffset: Float64 = 0.0
     var mScreenHeight: Float64 = 0.0
-    var initBackgroundColor: Color
-    @Prop
-    @Watch[onYStateChange]
-    var downY: Float64
-    @Prop
-    @Watch[onFinishChange]
-    var isNotifyFinish: Int8
+//    var initBackgroundColor: Color
+//    @Prop
+//    @Watch[onYStateChange]
+//    var downY: Float64
+//    @Prop
+//    @Watch[onFinishChange]
+//    var isNotifyFinish: Int8
     var mtx: ReentrantMutex = ReentrantMutex()
 
-    func onYStateChange() {
-        launch {
-            if (model.downY < 0.0) {
-                slideOffset = 0.0
-            } else if (model.downY > (mScreenHeight - controllerSize)) {
-                slideOffset = mScreenHeight - controllerSize
-            } else {
-                slideOffset = model.downY
-            }
-        }
-    }
-
-    func onFinishChange() {
-        launch {
-            if (model.isNotifyFinish == 1) {
-                if (model.isFinishSuccess) {
-                    tipText = model.textLoadingFinish
-                } else {
-                    tipText = model.textLoadingFailed
-                }
-            }
-        }
-    }
+//    func onYStateChange() {
+//        launch {
+//            if (model.downY < 0.0) {
+//                slideOffset = 0.0
+//            } else if (model.downY > (mScreenHeight - controllerSize)) {
+//                slideOffset = mScreenHeight - controllerSize
+//            } else {
+//                slideOffset = model.downY
+//            }
+//        }
+//    }
+//
+//    func onFinishChange() {
+//        launch {
+//            if (model.isNotifyFinish == 1) {
+//                if (model.isFinishSuccess) {
+//                    tipText = model.textLoadingFinish
+//                } else {
+//                    tipText = model.textLoadingFailed
+//                }
+//            }
+//        }
+//    }
 
     func drawCircle() {
         launch {
@@ -202,7 +203,7 @@ public class HitBlockGameBody {
     }
 
     func drawColor(x: Float64): UInt32 {
-        if (initBackgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
+        if (model.backgroundColor.toUInt32() == Color.WHITE.toUInt32()) {
             if (x == 230.0) {
                 return 0xef000000
             } else if (x == 1.0) {
@@ -257,7 +258,7 @@ public class HitBlockGameBody {
 
                 Text(tipText).width(100.percent).height(100.percent).textAlign(TextAlign.Center).fontSize(30).fontColor(
                     Color.WHITE)
-            }.width(100.percent).height(mScreenHeight).backgroundColor(this.initBackgroundColor)
+            }.width(100.percent).height(mScreenHeight).backgroundColor(model.backgroundColor)
         }.width(100.percent).height(this.mScreenHeight)
     }
 }

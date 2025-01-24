@@ -8,59 +8,38 @@ import ohos.state_macro_manage.*
 @Component
 public class BattleCity {
     @Link
-    var model: SmartRefreshForGameModel
-    @State
-    var welcomeIsStart: Bool = false
-    @State
-    var gameIsStart: Int8 = 0
+    var model: SmartRefreshForGameModel // model数据
+    var pullRefreshImage1: AppResource = @r(app.media.plan_diren_b) // 图片1 - 敌人坦克
+    var pullRefreshImage2: AppResource = @r(app.media.zidan_b) // 图片1 - 子弹
+    var pullRefreshImage3: AppResource = @r(app.media.plan_me_b) // 图片1 - 自己坦克
+    var pullRefreshImage4: AppResource = @r(app.media.plan_diren) // 图片1 - 敌人坦克
+    var pullRefreshImage5: AppResource = @r(app.media.zidan) // 图片1 - 子弹
+    var pullRefreshImage6: AppResource = @r(app.media.plan_me) // 图片1 - 自己坦克
 
-    var pullRefreshImage1: AppResource = @r(app.media.plan_diren_b)
-
-    var pullRefreshImage2: AppResource = @r(app.media.zidan_b)
-
-    var pullRefreshImage3: AppResource = @r(app.media.plan_me_b)
-
-    func changeState(state: Int64) {
-        if (state == 1) {
-        } else if (state == 2) {
-            if (!welcomeIsStart) {
-                welcomeIsStart = true
-                Timer.once(500 * Duration.millisecond) {
-                    =>
-                    gameIsStart = 1
-                }
-            }
-        } else {
-            welcomeIsStart = false
-            gameIsStart = 0
-        }
+    protected override func aboutToAppear() {
     }
 
     func build() {
         Stack(Alignment.TopStart) {
-            Text((model.downY + Float64(changeState(model.refreshState).toString().size)).toString()).visibility(
-                Visibility.None)
-            if (gameIsStart == 1) {
+            if ((model.refreshState == RefreshStateEnum.REFRESHING && model.gameState == GameStateEnum.START) ||
+                (model.refreshState == RefreshStateEnum.REFRESHING && model.gameState == GameStateEnum.END) ||
+                (model.refreshState == RefreshStateEnum.REFRESH_FINISH && model.gameState == GameStateEnum.START) ||
+                (model.refreshState == RefreshStateEnum.REFRESH_FINISH && model.gameState == GameStateEnum.END)) {
+                // 游戏进行中，或者游戏结束
                 AirplaneGameBody(
                     pullRefreshImage1: pullRefreshImage1,
                     pullRefreshImage2: pullRefreshImage2,
                     pullRefreshImage3: pullRefreshImage3,
-                    gameIsStart: gameIsStart,
-                    downY: model.downY,
-                    maxHeight: model.initHeaderHeight,
-                    initBackgroundColor: model.backgroundColor,
-                    isNotifyFinish: model.isNotifyFinish,
+                    pullRefreshImage4: pullRefreshImage4,
+                    pullRefreshImage5: pullRefreshImage5,
+                    pullRefreshImage6: pullRefreshImage6,
                     model: model
                 )
             } else {
-                AirplaneGameCover(
-                    gameState: welcomeIsStart,
-                    maxHeight: model.initHeaderHeight,
-                    downY: model.downY,
-                    textColor: model.backgroundColor,
-                    model: model
-                )
+                // 游戏未开始
+                AirplaneGameCover(model: model)
             }
-        }.height(model.initHeaderHeight)
+        }
+        .height(model.initHeaderHeight)
     }
 }
