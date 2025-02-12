@@ -5,8 +5,11 @@ package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
 import refreshlayout.game.*
-import std.sync.Timer
 
+/**
+ * Created on 2024/8/22
+ */
+@HybridComponentEntry
 @Component
 class BattleCitySample {
     @State
@@ -30,20 +33,11 @@ class BattleCitySample {
         BattleCityThemeParam(11, "橙色主题", 0xffbb33)
     ]
 
-    protected override func aboutToAppear() {
-        model.setBackgroundColor(Color.BLACK)
-        model.setTopCallback({
-            callback => Timer.once(3000 * Duration.millisecond) {
-                callback()
-            }
-        })
-        alignItems = ItemAlign.Auto
-    }
-
     @Builder
     func testHeader() {
-        BattleCity(model: model, pullRefreshImage1: @r(app.media.plan_diren_b), pullRefreshImage2: @r(app.media.zidan_b),
-            pullRefreshImage3: @r(app.media.plan_me_b))
+        BattleCity(model: initModel(), pullRefreshImage1: @r(app.media.plan_diren_b), pullRefreshImage2: @r(app.media.zidan_b),
+            pullRefreshImage3: @r(app.media.plan_me_b), pullRefreshImage4: @r(app.media.plan_diren), pullRefreshImage5: @r(app.media.zidan),
+            pullRefreshImage6: @r(app.media.plan_me))
     }
 
     @Builder
@@ -66,7 +60,7 @@ class BattleCitySample {
                         {
                             event =>
                             model.setBackgroundColor(Color(item.color))
-                            model.autoRefresh()
+//                            model.autoRefresh()
                         }
                     )
                 }
@@ -80,8 +74,18 @@ class BattleCitySample {
 
     func build() {
         Column() {
-            SmartRefreshForGame(modelGame: model, header: testHeader, mainContent: testMain, footer: testFooter)
+            SmartRefreshForGame(modelGame: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
         }
+    }
+
+    func initModel():SmartRefreshForGameModel{
+        model.setBackgroundColor(Color.BLACK)
+        model.setNoInit(true)
+        model.setTopCallback({
+            callback => Timer.once(5000 * Duration.millisecond) {
+                callback(true)
+            }
+        })
     }
 }
 
