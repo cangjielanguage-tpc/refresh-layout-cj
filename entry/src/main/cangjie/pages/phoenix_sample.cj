@@ -9,7 +9,7 @@ import refreshlayout.taurus.*
 @Component
 public class PhoenixSample {
     @State
-    var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
+    var model: TaurusModel = TaurusModel()
     let arr: Array<PhoenixArrParam> = [
         PhoenixArrParam(11, '折叠', 1),
         PhoenixArrParam(22, '展开', 2),
@@ -23,14 +23,14 @@ public class PhoenixSample {
 
     protected override func aboutToAppear() {
         model.setBackgroundColor(Color(0xffbb33))
-        model.setExpand(true)
+        model.setShowTitle(true)
         model.setTitleName('冲上云霄')
         arrNumberOfCycles = arrNumberOfCycles
     }
 
     @Builder
     func testHeader() {
-        Phoenix(model: model, pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
+        PhoenixHeaderLayout(model: initModel(), pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
             pullRefreshImage3: @r(app.media.city))
     }
 
@@ -60,9 +60,9 @@ public class PhoenixSample {
                         }.onClick({
                             e =>
                                 if (itemOther.color == 1) {
-                                	model.setExpand(false)
+                                	model.setShowTitle(false)
                                 } else if (itemOther.color == 2) {
-                                    model.setExpand(true)
+                                    model.setShowTitle(true)
                                 } else {
                                     model.setBackgroundColor(Color(itemOther.color))
                                 }
@@ -97,22 +97,55 @@ public class PhoenixSample {
     @Builder
     func testFooter() {
         Column() {
-            PhoenixBottomRefresh(model: model, pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
+            PhoenixFooterLayout(model: initModel(), pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
             pullRefreshImage3: @r(app.media.city))
         }
         .width(100.percent)
     }
 
-    func build() {
-        Column() {
-            SmartRefreshForTaurus(
-                model: model,
-                header: testHeader,
-                mainContent: testMain,
-                footer: testFooter
-            )
-        }
-        .backgroundColor(Color(0xdddddd))
+    var pageInfo: NavPathStack = NavPathStack()
+
+    public func build() {
+        NavDestination() {
+            Column() {
+                TaurusLayout(
+                    model: initModel(),
+                    header: testHeader,
+                    mainContent: testMain,
+                    footer: testFooter
+                )
+            }
+            .backgroundColor(Color(0xdddddd))
+        }.onReady({
+            context => pageInfo = context.pathStack
+        }).onBackPressed({
+            => false
+        })
+    }
+
+    func initModel(): TaurusModel {
+        model.setInitRefreshing(true)
+        model.setHeaderDataCallback(
+            {
+                callback =>
+                // 模拟网络刷新
+                Timer.once(3000 * Duration.millisecond) {
+                    // 网络刷新结束
+                    callback()
+                }
+            }
+        )
+        model.setFooterDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        model.setBackgroundShadowColor(Color(0x33AAFF))
+        model.setBackgroundColor(Color(0x33AAFF))
+        return model
     }
 }
 

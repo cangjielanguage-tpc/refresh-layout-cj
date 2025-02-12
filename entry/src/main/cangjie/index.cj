@@ -41,8 +41,14 @@ class Index {
             MaterialRefreshSample()
     	} else if (name == "BezierRadarSample") {
             BezierRadarSample()
-    	} else {
-
+    	} else if (name == "FlyRefreshStylePage") {
+            FlyRefreshStylePage()
+    	} else if (name == "PhoenixSample") {
+            PhoenixSample()
+    	} else if (name == "TaurusSample") {
+            TaurusSample()
+    	}  else {
+//            PageOne()
     	}
     }
 
@@ -67,6 +73,26 @@ class Index {
                 =>
                     // NavPathInfo(name: String, param: String, onPop: (Class-PopInfo) -> Unit, isEntry: Bool = false)
                     routerStack.pushPath(NavPathInfo(name: "BezierRadarSample", param: "跳转传递String类型参数"))
+            }.width(100.percent).padding(10).margin(10)
+            Button("FlyRefreshStylePage 测试").onClick {
+                =>
+                    // NavPathInfo(name: String, param: String, onPop: (Class-PopInfo) -> Unit, isEntry: Bool = false)
+                    routerStack.pushPath(NavPathInfo(name: "FlyRefreshStylePage", param: "跳转传递String类型参数"))
+            }.width(100.percent).padding(10).margin(10)
+            Button("PhoenixSample 测试").onClick {
+                =>
+                    // NavPathInfo(name: String, param: String, onPop: (Class-PopInfo) -> Unit, isEntry: Bool = false)
+                    routerStack.pushPath(NavPathInfo(name: "PhoenixSample", param: "跳转传递String类型参数"))
+            }.width(100.percent).padding(10).margin(10)
+            Button("TaurusSample 测试").onClick {
+                =>
+                    // NavPathInfo(name: String, param: String, onPop: (Class-PopInfo) -> Unit, isEntry: Bool = false)
+                    routerStack.pushPath(NavPathInfo(name: "TaurusSample", param: "跳转传递String类型参数"))
+            }.width(100.percent).padding(10).margin(10)
+            Button("a 测试").onClick {
+                =>
+                    // NavPathInfo(name: String, param: String, onPop: (Class-PopInfo) -> Unit, isEntry: Bool = false)
+                    routerStack.pushPath(NavPathInfo(name: "a", param: "跳转传递String类型参数"))
             }.width(100.percent).padding(10).margin(10)
         }
         .navDestination(bind<String>(pageMap, this))
