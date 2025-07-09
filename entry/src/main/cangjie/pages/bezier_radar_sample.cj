@@ -4,33 +4,34 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.bezierradar.*
+import std.sync.Timer
 
 @Entry
 @Component
 public class BezierRadarSample {
     @State
-    var model: SmartRefreshForBezierRadarModel = SmartRefreshForBezierRadarModel()
+    var model: BezierRadarModel = BezierRadarModel()
 
     var arr: Array<String> = ['测试列表01', '测试列表02', '测试列表03', '测试列表04', '测试列表05', '测试列表06', '测试列表07']
     var arrColor: Array<Color> = [Color.GRAY, Color.GRAY, Color(0xFFA500), Color.RED, Color.GREEN, Color.BLUE,
         Color.BLUE, Color.BLUE, Color.BLUE]
 
     func pickColor(selectColorParam: String): Unit {
-        let selectColor = selectColorParam.trimEnd(" ")
+        let selectColor = selectColorParam.removeSuffix(" ")
         PromptAction.showToast(message: selectColor)
 
-        if (selectColor == this.arr[0].trimEnd(" ")) {
+        if (selectColor == this.arr[0].removeSuffix(" ")) {
 
-        } else if (selectColor == this.arr[1].trimEnd(" ")) {
+        } else if (selectColor == this.arr[1].removeSuffix(" ")) {
 
-        } else if (selectColor == this.arr[2].trimEnd(" ")) {
+        } else if (selectColor == this.arr[2].removeSuffix(" ")) {
 
-        } else if (selectColor == this.arr[3].trimEnd(" ")) {
+        } else if (selectColor == this.arr[3].removeSuffix(" ")) {
 
-        } else if (selectColor == this.arr[4].trimEnd(" ")) {
+        } else if (selectColor == this.arr[4].removeSuffix(" ")) {
 
-        } else if (selectColor == this.arr[5].trimEnd(" ")) {
+        } else if (selectColor == this.arr[5].removeSuffix(" ")) {
 
         } else {
 
@@ -39,7 +40,7 @@ public class BezierRadarSample {
 
     @Builder
     func testHeader() {
-        BezierRadar(smartModel: model)
+        BezierRadarHeaderLayout(smartModel: initModel())
     }
 
     @Builder
@@ -69,9 +70,22 @@ public class BezierRadarSample {
     func testFooter() {
     }
 
+    func initModel(): BezierRadarModel {
+        model.setInitRefreshing(true)
+        model.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        return model
+    }
+
     func build() {
         Column() {
-            SmartRefreshForBezierRadar(smartModel: model, header: testHeader, mainContent: testMain, footer: testFooter)
+            BezierRadarLayout(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
     }
 }

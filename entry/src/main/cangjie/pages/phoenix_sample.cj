@@ -4,13 +4,14 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.taurus.*
+import ohos.resource_manager.__GenerateResource__
 
 @Entry
 @Component
 public class PhoenixSample {
     @State
-    var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
+    var model: TaurusModel = TaurusModel()
     let arr: Array<PhoenixArrParam> = [
         PhoenixArrParam(11, '折叠', 1),
         PhoenixArrParam(22, '展开', 2),
@@ -24,14 +25,14 @@ public class PhoenixSample {
 
     protected open func aboutToAppear() {
         model.setBackgroundColor(Color(0xffbb33))
-        model.setExpand(true)
+        model.setShowTitle(true)
         model.setTitleName('冲上云霄')
         arrNumberOfCycles = arrNumberOfCycles
     }
 
     @Builder
     func testHeader() {
-        Phoenix(model: model, pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
+        PhoenixFooterLayout(model: model, pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
             pullRefreshImage3: @r(app.media.city))
     }
 
@@ -61,9 +62,9 @@ public class PhoenixSample {
                         }.onClick({
                             e =>
                                 if (itemOther.color == 1) {
-                                	model.setExpand(false)
+                                	model.setShowTitle(false)
                                 } else if (itemOther.color == 2) {
-                                    model.setExpand(true)
+                                    model.setShowTitle(true)
                                 } else {
                                     model.setBackgroundColor(Color(itemOther.color))
                                 }
@@ -98,7 +99,7 @@ public class PhoenixSample {
     @Builder
     func testFooter() {
         Column() {
-            PhoenixBottomRefresh(model: model, pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
+            PhoenixFooterLayout(model: model, pullRefreshImage1: @r(app.media.cloud), pullRefreshImage2: @r(app.media.sun),
             pullRefreshImage3: @r(app.media.city))
         }
         .width(100.percent)
@@ -106,7 +107,7 @@ public class PhoenixSample {
 
     func build() {
         Column() {
-            SmartRefreshForTaurus(
+            TaurusLayout(
                 model: model,
                 header: testHeader,
                 mainContent: testMain,

@@ -4,7 +4,7 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.game.*
 
 @Entry
 @Component
@@ -27,10 +27,11 @@ public class HitBlockSample {
     var justifyContent: FlexAlign = FlexAlign.Start
     var alignContent: FlexAlign = FlexAlign.Start
     var alignItems: ItemAlign = ItemAlign.Auto
+    var i: Int64 = 0
 
-    protected open func aboutToAppear() {
+    protected override func aboutToAppear() {
         modelGame.setBackgroundColor(Color(0xffbb33))
-        modelGame.autoRefresh()
+        i++
     }
 
     @Builder
@@ -54,7 +55,6 @@ public class HitBlockSample {
                         {
                             event =>
                             modelGame.setBackgroundColor(Color(item.color))
-                            modelGame.autoRefresh()
                         }
                     )
                 },

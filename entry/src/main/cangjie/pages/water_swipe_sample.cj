@@ -4,13 +4,16 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.base.BaseModel
+import refreshlayout.base.WaterSwipe
+import ohos.resource_manager.__GenerateResource__
+import refreshlayout.base.BaseLayout
 
 @Entry
 @Component
 class WaterSwipeSample {
     @State
-    var smartModel: SmartRefreshModel = SmartRefreshModel()
+    var smartModel: BaseModel = BaseModel().setBackgroundShadowColor(Color.WHITE)
     let arr: Array<String> = ['默认主题', '橙色主题', '红色主题', '绿色主题', '蓝色主题', '默认主题', '橙色主题',
         '红色主题', '绿色主题', '蓝色主题']
 
@@ -67,7 +70,7 @@ class WaterSwipeSample {
 
     func build() {
         Column() {
-            SmartRefresh(model: smartModel, header: testHeader, mainContent: testMain, footer: testFooter)
+            BaseLayout(model: smartModel, header: testHeader, mainContent: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
     }
 }

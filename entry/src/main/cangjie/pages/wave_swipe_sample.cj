@@ -4,7 +4,7 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.base.*
 internal import ohos.base.*
 internal import ohos.component.*
 internal import ohos.state_manage.*
@@ -18,7 +18,7 @@ import std.math.{abs, pow}
 @Component
 class WaveSwipeSample {
     @State
-    var model: SmartRefreshModel = SmartRefreshModel()
+    var model: BaseModel = BaseModel()
     @State
     var needScroller: Bool = false
 
@@ -77,7 +77,7 @@ class WaveSwipeSample {
 
     func build() {
         Column() {
-            SmartRefresh(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
+            BaseLayout(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
     }
 }

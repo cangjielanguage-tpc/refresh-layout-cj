@@ -4,15 +4,17 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
-internal import ohos.prompt_action.*
+import refreshlayout.base.*
+import ohos.prompt_action.*
+import ohos.resource_manager.__GenerateResource__
+import std.sync.Timer
 
 @Entry
 @Component
 public class ClassicsSample {
     @State
-    var model: SmartRefreshModel = SmartRefreshModel()
-    var arr: Array<String> = ['显示时间', '隐藏时间', '默认主题', '橙色主题', '红色主题', '绿色主题', '蓝色主题']
+    var model: BaseModel = BaseModel()
+    var arr: Array<String> = ['显示时间-刷新开始', '隐藏时间-刷新结束', '默认主题', '橙色主题', '红色主题', '绿色主题', '蓝色主题']
 
     func pickColor(selectColorParam: String): Unit {
         if (selectColorParam == this.arr[0]) {
@@ -47,7 +49,7 @@ public class ClassicsSample {
 
     @Builder
     func testHeader() {
-        Classics(model: model, pullRefreshImage: @r(app.media.classicsRefreshing))
+        ClassicsHeaderLayout(model: initModel(), pullRefreshImage: @r(app.media.classicsRefreshing))
     }
 
     @Builder
@@ -84,14 +86,34 @@ public class ClassicsSample {
     @Builder
     func testFooter() {
         Column() {
-            ClassicsBottom(model: model)
+            ClassicsFooterLayout(model: model)
         }.width(100.percent).padding(20.lpx)
+    }
+
+    func initModel(): BaseModel {
+        model.setInitRefreshing(true)
+        model.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        model.setFooterDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        return model
     }
 
     func build() {
         Column() {
-//            testHeader()
-            SmartRefresh(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
+            BaseLayout(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
     }
 }

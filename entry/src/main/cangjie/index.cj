@@ -14,7 +14,7 @@ import ohos.prompt_action.*
 
 @Entry
 @Component
-class MyView {
+class EntryView {
     let scroller = Scroller()
     private var refreshTypeMap: Array<RefreshTypeMapParam> = [
         RefreshTypeMapParam(1, "Classics", "ClassicsSample"),

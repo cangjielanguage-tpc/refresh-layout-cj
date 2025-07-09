@@ -4,43 +4,43 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
 internal import ohos.prompt_action.*
+import refreshlayout.beziercircle.*
+import std.sync.Timer
 
 @Entry
 @Component
 public class BezierCircleSample {
     @State
     var model: SmartRefreshSecondModel = SmartRefreshSecondModel()
-    var arr: Array<String> = ['setFixedContent内容不偏移 ', 'setFixedContent内容跟随偏移', '橙色主题', '红色主题', '绿色主题', '蓝色主题', 'setRefreshDuration设置等于0',
-        'setRefreshDuration设置小于0', '蓝色主题']
+    var arr: Array<String> = ['setFixedContent内容不偏移 ', 'setFixedContent内容跟随偏移', '橙色主题', '红色主题', '绿色主题', '蓝色主题', '蓝色主题']
     var arrColor: Array<Color> = [Color.GRAY, Color.GRAY, Color(0xFFA500), Color.RED, Color.GREEN, Color.BLUE,
         Color.BLUE, Color.BLUE, Color.BLUE]
 
     func pickColor(selectColorParam: String): Unit {
-        let selectColor = selectColorParam.trimEnd(" ")
+        let selectColor = selectColorParam.removeSuffix(" ")
         PromptAction.showToast(message: selectColor)
         model.setBackgroundShadowColor(Color.WHITE)
-        if (selectColor == this.arr[0].trimEnd(" ")) {
+        if (selectColor == this.arr[0].removeSuffix(" ")) {
             this.model.setFixedContent(true)
-        } else if (selectColor == this.arr[1].trimEnd(" ")) {
+            this.model.setBackgroundShadowColor(Color.WHITE)
+            this.model.setBackgroundColor(Color.GRAY)
+        } else if (selectColor == this.arr[1].removeSuffix(" ")) {
             this.model.setFixedContent(false)
-        } else if (selectColor == this.arr[2].trimEnd(" ")) {
+            this.model.setBackgroundShadowColor(Color.WHITE)
+            this.model.setBackgroundColor(Color.GRAY)
+        } else if (selectColor == this.arr[2].removeSuffix(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color(0xFFA500))
-        } else if (selectColor == this.arr[3].trimEnd(" ")) {
+        } else if (selectColor == this.arr[3].removeSuffix(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.RED)
-        } else if (selectColor == this.arr[4].trimEnd(" ")) {
+        } else if (selectColor == this.arr[4].removeSuffix(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.GREEN)
-        } else if (selectColor == this.arr[5].trimEnd(" ")) {
+        } else if (selectColor == this.arr[5].removeSuffix(" ")) {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)
-        } else if (selectColor == this.arr[6].trimEnd(" ")) {
-            this.model.setRefreshDuration(0)
-        } else if (selectColor == this.arr[7].trimEnd(" ")) {
-            this.model.setRefreshDuration(-10)
         } else {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)
@@ -49,7 +49,7 @@ public class BezierCircleSample {
 
     @Builder
     func testHeader() {
-        BezierCircle(model: model)
+        BezierCircle(model: initModel())
     }
 
     @Builder
@@ -75,16 +75,45 @@ public class BezierCircleSample {
         }.width(100.percent).padding(20.lpx)
     }
 
+    func initModel(): SmartRefreshSecondModel {
+        model.setNoInit(false)
+        model.setTopCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                //网络刷新结束
+                callback()
+            }
+        })
+        model.setBottomCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                //网络刷新结束
+                callback()
+            }
+        })
+        model.setBackgroundShadowColor(Color.WHITE)
+        model.setBackgroundColor(Color.RED)
+        model.setExpand(true)
+        model.setTitleName("标题")
+        model.setTitleHeight(45.0)
+        model.setTitleBackgroundColor(Color.RED)
+        model.setTitleTextColor(Color.WHITE)
+        model.setTitleTextSize(16.0)
+        return model
+    }
+
     @Builder
     func testFooter() {
         Column() {
-            BezierCircleBottom(model: model)
-        }.width(100.percent)
+            BezierCircleBottom(model: initModel())
+        }.width(100.percent).padding(20.lpx)
     }
 
     func build() {
         Column() {
-            SmartRefreshSecond(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
+            SmartRefreshSecond(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
     }
 }

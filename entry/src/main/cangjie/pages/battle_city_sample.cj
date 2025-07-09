@@ -4,8 +4,9 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
-
+import refreshlayout.game.*
+import ohos.resource_manager.__GenerateResource__
+import std.sync.Timer
 /**
  * Created on 2024/8/22
  */
@@ -40,8 +41,8 @@ class BattleCitySample {
 
     @Builder
     func testHeader() {
-        BattleCity(model: model, pullRefreshImage1: @r(app.media.plan_diren_b), pullRefreshImage2: @r(app.media.zidan_b),
-            pullRefreshImage3: @r(app.media.plan_me_b))
+        BattleCity(model: initModel(), pullRefreshImage1: @r(app.media.plan_diren_b), pullRefreshImage2: @r(app.media.zidan_b),
+            pullRefreshImage3: @r(app.media.plan_me_b), pullRefreshImage4: @r(app.media.plan_diren), pullRefreshImage5: @r(app.media.zidan), pullRefreshImage6: @r(app.media.plan_me))
     }
 
     @Builder
@@ -64,7 +65,6 @@ class BattleCitySample {
                         {
                             event =>
                             model.setBackgroundColor(Color(item.color))
-                            model.autoRefresh()
                         }
                     )
                 }
@@ -78,8 +78,17 @@ class BattleCitySample {
 
     func build() {
         Column() {
-            SmartRefreshForGame(modelGame: model, header: testHeader, mainContent: testMain, footer: testFooter)
+            SmartRefreshForGame(modelGame: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
         }
+    }
+
+    func initModel(): SmartRefreshForGameModel {
+        model.setBackgroundColor(Color.BLACK)
+        model.setNoInit(true)
+        model.setTopCallback({
+            callback =>
+            Timer.once(5000 * Duration.millisecond) {callback(true)}
+        })
     }
 }
 

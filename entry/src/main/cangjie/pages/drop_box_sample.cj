@@ -4,8 +4,9 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.dropbox.*
 import std.time.*
+import std.sync.Timer
 
 @Entry
 @Component
@@ -30,10 +31,27 @@ public class DropBoxSample {
     var model: SmartRefreshForDropBoxModel = SmartRefreshForDropBoxModel()
     var boxColor: Array<Color> = [Color(0xff6ea9ff), Color(0xff6ea9ff)]
     var alignItems: ItemAlign = ItemAlign.Auto
-    var index: Int64 = 0
-    protected override func aboutToAppear() {
-        model.setBackgroundColor(Color(0xff283645)).setRefreshDuration(7000 * Duration.millisecond)
-        index++
+    var indnx: Int64 = 0
+
+    protected open func aboutToAppear() {
+        model.setBackgroundColor(Color(0xff283645))
+        model.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        model.setFooterDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        indnx++
     }
 
     @Builder
@@ -91,7 +109,7 @@ public class DropBoxSample {
             DropBoxBottomRefresh(model: model, boxColor: boxColor)
         }.width(100.percent).padding(20.lpx)
     }
-//dropBoxModel
+
     func build() {
         Column() {
             SmartRefreshForDropBox(

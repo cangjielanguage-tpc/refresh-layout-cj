@@ -5,8 +5,9 @@ package ohos_app_cangjie_entry.pages
 
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.delivery.*
 import std.time.*
+import std.sync.Timer
 
 @Entry
 @Component
@@ -32,6 +33,14 @@ public class DeliverySample {
     protected open func aboutToAppear() {
         modelDelivery.setZMainIndex(999)
         modelDelivery.setBackgroundColor(Color(0xdddddd))
+        modelDelivery.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
         indnx++
     }
 

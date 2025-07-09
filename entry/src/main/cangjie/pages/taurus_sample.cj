@@ -4,13 +4,13 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.taurus.*
 
 @Entry
 @Component
 public class TaurusSample {
     @State
-    var model: SmartRefreshForTaurusModel = SmartRefreshForTaurusModel()
+    var model: TaurusModel = TaurusModel()
     let arr: Array<TaurusArrParam> = [
         TaurusArrParam(11, '折叠', 1),
         TaurusArrParam(22, '展开', 2),
@@ -24,14 +24,14 @@ public class TaurusSample {
 
     protected open func aboutToAppear() {
         model.setBackgroundColor(Color(0xffbb33))
-        model.setExpand(true)
+        model.setShowTitle(true)
         model.setTitleName('冲上云霄')
         arrNumberOfCycles = arrNumberOfCycles
     }
 
     @Builder
     func testHeader() {
-        Taurus(model: model)
+        TaurusHeaderLayout(model: model)
     }
 
     func textValue(color: UInt32, name: String) {
@@ -60,9 +60,9 @@ public class TaurusSample {
                         }.onClick({
                             e =>
                                 if (itemOther.color == 1) {
-                                	model.setExpand(false)
+                                	model.setShowTitle(false)
                                 } else if (itemOther.color == 2) {
-                                    model.setExpand(true)
+                                    model.setShowTitle(true)
                                 } else {
                                     model.setBackgroundColor(Color(itemOther.color))
                                 }
@@ -97,14 +97,14 @@ public class TaurusSample {
     @Builder
     func testFooter() {
         Column() {
-            TaurusBottomRefresh(model: model)
+            TaurusFooterLayout(model: model)
         }
         .width(100.percent)
     }
 
     func build() {
         Column() {
-            SmartRefreshForTaurus(
+            TaurusLayout(
                 model: model,
                 header: testHeader,
                 mainContent: testMain,

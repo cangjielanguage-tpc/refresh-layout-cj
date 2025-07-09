@@ -7,8 +7,9 @@ internal import ohos.base.*
 internal import ohos.component.*
 internal import ohos.state_manage.*
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.base.*
 import std.time.*
+import std.sync.Timer
 
 /**
  * Created on 2024/8/22
@@ -17,7 +18,7 @@ import std.time.*
 @Component
 class MaterialRefreshSample {
     @State
-    var model: SmartRefreshModel = SmartRefreshModel()
+    var model: BaseModel = BaseModel()
 
     let arr: Array<ThemeParam> = [
         ThemeParam(1, "红色主题"),
@@ -48,7 +49,7 @@ class MaterialRefreshSample {
 
     @Builder
     func testHeader() {
-        Material(model: model)
+        MaterialHeaderLayout(model: initModel())
     }
 
     @Builder
@@ -57,9 +58,9 @@ class MaterialRefreshSample {
             Button(item).fontSize(40).width(100.percent).height(100.percent).backgroundColor(0xCCCCCC).onClick(
                 {
                 event => pickColor(item)
-            })
+            }).zIndex(3)
         }.width(100.percent).height(280.lpx).margin(10.lpx).backgroundColor(Color.WHITE).padding(20.lpx).alignItems(
-            VerticalAlign.Top).border(width: 2.lpx, color: Color(0xaaaaaa), style: BorderStyle.Solid)
+            VerticalAlign.Top).border(width: 2.lpx, color: Color(0xaaaaaa), style: BorderStyle.Solid).zIndex(2)
     }
 
     @Builder
@@ -77,14 +78,35 @@ class MaterialRefreshSample {
     @Builder
     func testFooter() {
         Column() {
-            MaterialBottom(model: model)
+            MaterialFooterLayout(model: initModel())
         }.width(100.percent).padding(20.lpx)
     }
 
     func build() {
         Column() {
-            SmartRefresh(model: model, header: testHeader, mainContent: testMain, footer: testFooter)
+            BaseLayout(model: initModel(), header: testHeader, mainContent: testMain, footer: testFooter)
         }.backgroundColor(0xdddddd)
+    }
+
+    func initModel(): BaseModel {
+        model.setInitRefreshing(true)
+        model.setHeaderDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        model.setFooterDataCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                callback()
+            }
+        })
+        return model
     }
 }
 

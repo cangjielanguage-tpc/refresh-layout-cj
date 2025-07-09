@@ -4,10 +4,12 @@
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
-import smartrefresh.toprefresh.*
+import refreshlayout.fly.*
 import std.time.*
 import std.sync.*
-internal import ohos.resource_manager.*
+import ohos.resource_manager.__GenerateResource__
+import ohos.concurrency.launch
+import ohos.resource_manager.AppResource
 
 @Entry
 @Component
@@ -33,15 +35,9 @@ public class FlyRefreshStylePage {
 
     protected open func aboutToAppear() {
         model.setBackgroundColor(Color.WHITE).setNoInit(true)
-        mDataSet.append(ItemData(1.0, Color(0xFF76A9FC), pullRefreshImage9, "Meeting Minutes", DateTime.now()))
-        mDataSet.append(ItemData(2.0, Color.GRAY, pullRefreshImage10, "Meeting Minutes", DateTime.now()))
-        mDataSet.append(ItemData(3.0, Color.GRAY, pullRefreshImage11, "Meeting Minutes", DateTime.now()))
-        model.setRefreshCallback({
-            =>
-            Timer.once(3000 * Duration.millisecond) {
-                index = index + 1
-            }
-        })
+        mDataSet.append(ItemData(i: 1.0, color: Color(0xFF76A9FC), icon: pullRefreshImage9, title: "Meeting Minutes", time: DateTime.now()))
+        mDataSet.append(ItemData(i: 2.0, color: Color.GRAY, icon: pullRefreshImage10, title: "Meeting Minutes", time: DateTime.now()))
+        mDataSet.append(ItemData(i: 3.0, color: Color.GRAY, icon: pullRefreshImage11, title: "Meeting Minutes", time: DateTime.now()))
         i++
     }
 
@@ -61,7 +57,7 @@ public class FlyRefreshStylePage {
                 itemGeneratorFunc: {
                     item: ItemData, idx: Int64 => Row() {
                         Row() {
-                            Image(item.icon).width(45).height(45)
+                            Image(item.title).width(45).height(45)
                         }.backgroundColor(item.color).borderRadius(40).width(80).height(80).margin(15).justifyContent(
                             FlexAlign.Center)
 
@@ -82,6 +78,24 @@ public class FlyRefreshStylePage {
     func footer() {
     }
 
+    func initModel(): SmartRefreshForFlyRefreshModel {
+        model.setNoInit(true)
+        model.setTopCallback({
+            callback =>
+            // 模拟网络刷新
+            Timer.once(5000 * Duration.millisecond) {
+                // 网络刷新结束
+                launch(
+                    {
+                        =>
+                            mDataSet.append(ItemData(i:13.0, color: Color.BLUE, icon: pullRefreshImage12, title: "Meeting minutes", time: DateTime.now()))
+                            callback()
+                    }
+                )
+            }
+        })
+    }
+
     func build() {
         Column() {
             SmartRefreshForFlyRefresh(
@@ -94,18 +108,16 @@ public class FlyRefreshStylePage {
     }
 }
 
+@Observed
 public class ItemData {
-    var i: Float64
-    var color: Color
-    var icon: AppResource
-    var title: String
-    var time: DateTime
-
-    init(i: Float64, color: Color, icon: AppResource, title: String, time: DateTime) {
-        this.i = i
-        this.color = color
-        this.icon = icon
-        this.title = title
-        this.time = time
-    }
+    @Publish
+    var i: Float64 = 0.0
+    @Publish
+    var color: Color = Color.RED
+    @Publish
+    var icon: AppResource = @r(app.media.ic_public_file)
+    @Publish
+    var title: String = ""
+    @Publish
+    var time: DateTime = DateTime.now()
 }
