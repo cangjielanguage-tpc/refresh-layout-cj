@@ -1,12 +1,10 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
 import std.time.*
 import std.sync.*
 import std.math.{abs, pow}
+import ohos.concurrency.launch
 
 @Component
 public class SmartRefreshForTaurus {
@@ -24,11 +22,19 @@ public class SmartRefreshForTaurus {
     var headerIsVisibleLoadMore :Bool = true
     @State
     var footerIsVisibleLoadMore :Bool = false
+    // 组件销毁后置为true，用于拦截已排队的launch任务，避免销毁后更新状态
+    private var isDisposed: Bool = false
 
     protected override func aboutToAppear() {
         if (this.model.initRefreshing) {
             this.scrollerInit()
         }
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        isDisposed = true
+        model.refreshTimeOut?.cancel()
+        model.refreshTimeOut = Option<Timer>.None
     }
 
     func refreshClose() {
@@ -44,10 +50,15 @@ public class SmartRefreshForTaurus {
         this.model.refreshHeaderCallback()
         this.model.refreshTimeOut =  Timer.once(model.refreshDuration) {
             =>
-            this.headerIsVisibleLoadMore = false
-            this.refreshClose()
-            this.closeHeaderRefresh()
-            this.model.refreshTimeOut = Option<Timer>.None
+            launch {
+                if (isDisposed) {
+                    return
+                }
+                this.headerIsVisibleLoadMore = false
+                this.refreshClose()
+                this.closeHeaderRefresh()
+                this.model.refreshTimeOut = Option<Timer>.None
+            }
         }
     }
 
@@ -171,10 +182,15 @@ public class SmartRefreshForTaurus {
                     if (model.refreshTimeOut == Option<Timer>.None) {
                         model.refreshTimeOut = Timer.once(model.refreshDuration) {
                             =>
-                            footerIsVisibleLoadMore = false
-                            refreshClose()
-                            closeFooterRefresh()
-                            model.refreshTimeOut = Option<Timer>.None
+                            launch {
+                                if (isDisposed) {
+                                    return
+                                }
+                                footerIsVisibleLoadMore = false
+                                refreshClose()
+                                closeFooterRefresh()
+                                model.refreshTimeOut = Option<Timer>.None
+                            }
                         }
                     }
                 }
@@ -221,10 +237,15 @@ public class SmartRefreshForTaurus {
                     if (this.model.refreshTimeOut == Option<Timer>.None) {
                         model.refreshTimeOut = Timer.once(model.refreshDuration) {
                             =>
-                            headerIsVisibleLoadMore = false
-                            refreshClose()
-                            closeHeaderRefresh()
-                            model.refreshTimeOut = Option<Timer>.None
+                            launch {
+                                if (isDisposed) {
+                                    return
+                                }
+                                headerIsVisibleLoadMore = false
+                                refreshClose()
+                                closeHeaderRefresh()
+                                model.refreshTimeOut = Option<Timer>.None
+                            }
                         }
                     }
                 }

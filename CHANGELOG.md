@@ -1,3 +1,9 @@
+## 1.0.0
+
+- 适配 DevEco Studio 6.1.1 Release(6.1.1.280)
+- 完全开启 relro
+- material、classics、waterSwipe、waveSwipe 四个链式定时器刷新头组件增加了 isDisposed 销毁标记，在 aboutToDisappear 中置位并在 launch 回调开头拦截
+
 ## 0.0.1
 
 实现下拉头部刷新相关基本操作

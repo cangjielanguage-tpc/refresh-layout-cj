@@ -1,12 +1,10 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
 import std.math.*
 import std.time.*
 import std.sync.*
+import ohos.concurrency.launch
 
 import std.collection.Stack as CollectionStack
 
@@ -32,8 +30,10 @@ public class BattleCity {
                 welcomeIsStart = true
                 Timer.once(500 * Duration.millisecond) {
                     =>
-                    Hilog.info(0x0000, "SmartRefreshForGame", "BattleCity:changeState")
-                    gameIsStart = 1
+                    launch {
+                        Hilog.info(0x0000, "SmartRefreshForGame", "BattleCity:changeState")
+                        gameIsStart = 1
+                    }
                 }
             }
         } else {

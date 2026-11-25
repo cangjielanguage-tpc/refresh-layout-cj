@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -10,6 +7,7 @@ import std.time.*
 import ohos.state_manage.*
 import std.math.*
 import smartrefresh.utils.*
+import ohos.concurrency.launch
 
 @Component
 public class FlyRefreshHeaderAircraft {
@@ -31,6 +29,8 @@ public class FlyRefreshHeaderAircraft {
     var refresh: Bool = true
     var isRefreshState: Bool = false
     var index: Int64 = 0
+    // 组件销毁后置为true，用于拦截已排队的launch任务，避免销毁后更新状态
+    private var isDisposed: Bool = false
 
     protected override func aboutToAppear() {
         initHeight = modelParam.initHeaderHeight
@@ -44,14 +44,25 @@ public class FlyRefreshHeaderAircraft {
         index++
     }
 
+    protected override func aboutToDisappear(): Unit {
+        isDisposed = true
+        modelParam.headerRefreshId?.cancel()
+        modelParam.headerRefreshId = Option<Timer>.None
+    }
+
     func startDraw() {
         modelParam.headerRefreshId = Timer.repeat(
             Duration.Zero,
             50 * Duration.millisecond,
             {
                 =>
-                changeStatus()
-                refresh = !refresh
+                launch {
+                    if (isDisposed) {
+                        return
+                    }
+                    changeStatus()
+                    refresh = !refresh
+                }
             }
         )
     }
@@ -82,9 +93,14 @@ public class FlyRefreshHeaderAircraft {
                     modelParam.setHeaderHeight(340.0)
                     initHeight = 240.0
                     Timer.once(1000 * Duration.millisecond) {
-                        modelParam.setHeaderHeight(200.0)
-                        initHeight = 200.0
-                        flyPosition()
+                        launch {
+                            if (isDisposed) {
+                                return
+                            }
+                            modelParam.setHeaderHeight(200.0)
+                            initHeight = 200.0
+                            flyPosition()
+                        }
                     }
                 }
             ).position(x: 20.0, y: (initHeight - 40.0))
@@ -116,22 +132,37 @@ public class FlyRefreshHeaderAircraft {
             y = -445
             angle = 0.0
             Timer.once(5200 * Duration.millisecond) {
-                x = 0
-                y = 0
-                angle = 0.0
-                isRefreshState = false
-                isClick = true
-                isAdd = true
+                launch {
+                    if (isDisposed) {
+                        return
+                    }
+                    x = 0
+                    y = 0
+                    angle = 0.0
+                    isRefreshState = false
+                    isClick = true
+                    isAdd = true
+                }
             }
             Timer.once(3200 * Duration.millisecond) {
-                x = -300
-                y = -10
-                angle = -180.0
+                launch {
+                    if (isDisposed) {
+                        return
+                    }
+                    x = -300
+                    y = -10
+                    angle = -180.0
+                }
             }
             Timer.once(2200 * Duration.millisecond) {
-                x = 1993
-                y = -100
-                angle = -180.0
+                launch {
+                    if (isDisposed) {
+                        return
+                    }
+                    x = 1993
+                    y = -100
+                    angle = -180.0
+                }
             }
         }
     }

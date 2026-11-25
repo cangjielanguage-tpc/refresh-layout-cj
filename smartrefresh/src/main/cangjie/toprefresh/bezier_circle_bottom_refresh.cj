@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 internal import ohos.base.*
@@ -15,6 +12,7 @@ import ohos.state_manage.*
 import std.math.*
 import smartrefresh.utils.*
 internal import kit.UIKit.*
+import ohos.concurrency.*
 
 @Component
 public class BezierCircleBottom {
@@ -50,7 +48,7 @@ public class BezierCircleBottom {
             if (classicsSimple.progress > 360.0) {
                 classicsSimple.progress -= 360.0
             }
-            let radian = classicsSimple.progress * Float64.PI / 180.0
+            let radian = classicsSimple.progress * Float64.getPI() / 180.0
             classicsSimple.startX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
             classicsSimple.startY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
             // 计算需要额外绘制的角度
@@ -70,7 +68,7 @@ public class BezierCircleBottom {
 
     func calculation() {
         // 计算弧度
-        let radian = classicsSimple.targetAngle * Float64.PI / 180.0
+        let radian = classicsSimple.targetAngle * Float64.getPI() / 180.0
         classicsSimple.endX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
         classicsSimple.endY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
         // 控制起点终点无限接近时正常画圆
@@ -91,8 +89,10 @@ public class BezierCircleBottom {
                 // 递增递减切换
                 classicsSimple.barGrowingFromFront = !classicsSimple.barGrowingFromFront
             }
-            let distance = cos(Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * Float64.
-                PI) / 2.0 + 0.5
+            let pi = Float64.getPI()
+            let distance = cos(
+                Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * pi
+            ) / 2.0 + 0.5
             // 目标角度
             let destLength = (classicsSimple.maxAngle - classicsSimple.minAngle)
             if (classicsSimple.barGrowingFromFront) {
@@ -115,32 +115,33 @@ public class BezierCircleBottom {
             Duration.Zero,
             50 * Duration.millisecond,
             {
-                => spawn (Main) {
-                    let topHeight = model.initFooterHeight * multiple3
-                    if (1 == model.refreshState) {
-                        bounceCount = 0
-                        let bottomCircleStartY = model.footerHeight * multiple3
-                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
-                    }
-                    if (2 == model.refreshState) {
-                        var bottomCircleStartY = 0.0
-                        if (bounceCount < 20) { // 1000/30 约等于66
-                            bounceCount += 1
-                            if (bounceDirection) {
-                                if (bounceMaxOffset <= 0.0) {
-                                    bounceMaxOffset = 100.0 - Float64(bounceCount) * 5.0 //第二次在50位置开始
-                                }
-                                bottomCircleStartY = (model.initFooterHeight - bounceMaxOffset) * multiple3
-                                bounceMaxOffset -= 10.0
-                            }
-                        } else {
-                            bottomCircleStartY = model.initFooterHeight * multiple3
+                =>
+                    launch {
+                        let topHeight = model.initFooterHeight * multiple3
+                        if (1 == model.refreshState) {
+                            bounceCount = 0
+                            let bottomCircleStartY = model.footerHeight * multiple3
+                            smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
                         }
-                        smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
-                        onDraw()
+                        if (2 == model.refreshState) {
+                            var bottomCircleStartY = 0.0
+                            if (bounceCount < 20) { // 1000/30 约等于66
+                                bounceCount += 1
+                                if (bounceDirection) {
+                                    if (bounceMaxOffset <= 0.0) {
+                                        bounceMaxOffset = 100.0 - Float64(bounceCount) * 5.0 //第二次在50位置开始
+                                    }
+                                    bottomCircleStartY = (model.initFooterHeight - bounceMaxOffset) * multiple3
+                                    bounceMaxOffset -= 10.0
+                                }
+                            } else {
+                                bottomCircleStartY = model.initFooterHeight * multiple3
+                            }
+                            smoothPathCmd = "M0 0 L0 ${topHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${topHeight} L${screenWidth} 0 Z"
+                            onDraw()
+                        }
+                        refresh = !refresh
                     }
-                    refresh = !refresh
-                }
             },
             style: CatchupStyle.Burst
         )
@@ -253,14 +254,14 @@ public class BezierCircleBottomModel {
         startX = circleRadius
         startY = barWidth
         // 近似一个完整的回环(轮圈)
-        let closureRadian = 359.99 * Float64.PI / 180.0
+        let closureRadian = 359.99 * Float64.getPI() / 180.0
         // 近似闭合的坐标
         let closureX = circleRadius + (radius * sin(closureRadian))
         closureY = circleRadius - (radius * cos(closureRadian))
         rimSvgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, 1, ${directionFlag}, ${closureX} ${closureY} Z"
         // 计算弧度
         if (isSpinning) {
-            let radian = minAngle * Float64.PI / 180.0
+            let radian = minAngle * Float64.getPI() / 180.0
             endX = circleRadius + (radius * sin(radian))
             endY = circleRadius - (radius * cos(radian))
             svgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, ${angleFlag}, ${directionFlag}, ${endX} ${endY}"

@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.base.*
@@ -12,6 +9,7 @@ import std.sync.*
 import std.time.*
 import ohos.display.*
 import ohos.system_date_time.*
+import ohos.concurrency.*
 
 @Component
 public class WaveSwipe {
@@ -80,6 +78,8 @@ public class WaveSwipe {
     var endAnimationTime: Duration = 0 * Duration.millisecond
     // 是否可以刷新，已经在刷新中为false，可以刷新为true
     var refreshCanStart: Bool = true
+    // 组件销毁后置为true，用于拦截已排队的launch任务，避免销毁后重新注册定时器
+    private var isDisposed: Bool = false
 
     func arrowDraw(centerX: Float64, centerY: Float64): Unit {
         if (1 == this.model.refreshState) {
@@ -104,12 +104,12 @@ public class WaveSwipe {
             if ((increase_distanceToAngle - reduce_distanceToAngle) < 180.0) {
                 this.arrowAngleFlag = 0
             } else {
-                arrowTopRadian = (increase_distanceToAngle - this.arrowAngle - 10.0) * Float64.PI / 180.0
-                arrowBottomRadian = (increase_distanceToAngle - this.arrowAngle * 3.0 - 10.0) * Float64.PI / 180.0
+                arrowTopRadian = (increase_distanceToAngle - this.arrowAngle - 10.0) * Float64.getPI() / 180.0
+                arrowBottomRadian = (increase_distanceToAngle - this.arrowAngle * 3.0 - 10.0) * Float64.getPI() / 180.0
                 this.arrowAngleFlag = 1
             }
-            let increaseRadian = increase_distanceToAngle * Float64.PI / 180.0
-            let reduceRadian = reduce_distanceToAngle * Float64.PI / 180.0
+            let increaseRadian = increase_distanceToAngle * Float64.getPI() / 180.0
+            let reduceRadian = reduce_distanceToAngle * Float64.getPI() / 180.0
             this.dragRefreshData.radius = this.dragRefreshData.circleRadius - this.dragRefreshData.barWidth
             this.dragRefreshData.startX = centerX + (this.dragRefreshData.radius * cos(increaseRadian))
             this.dragRefreshData.startY = centerY + (this.dragRefreshData.radius * sin(increaseRadian))
@@ -137,7 +137,10 @@ public class WaveSwipe {
         }
         model.headerRefreshId = Timer.once(timerRefreshRate){
             =>
-                spawn(Main) {
+                launch {
+                    if (isDisposed) {
+                        return
+                    }
                     let screenWidth = this.screenWidth
                     let bottomLineWidth = 100.0
                     this.touchMoveHeight = this.model.downYOffset
@@ -259,6 +262,10 @@ public class WaveSwipe {
         }
     }
 
+    protected override func aboutToDisappear(): Unit {
+        isDisposed = true
+    }
+
     func build() {
         Flex() {
             if (model.refreshState == 1) {
@@ -314,7 +321,7 @@ public class WaveSwipe {
             if (this.refreshData.progress > 360.0) {
                 this.refreshData.progress -= 360.0
             }
-            let radian = this.refreshData.progress * Float64.PI / 180.0
+            let radian = this.refreshData.progress * Float64.getPI() / 180.0
             this.refreshData.startX = this.refreshData.circleRadius + (this.refreshData.radius * sin(radian))
             this.refreshData.startY = this.refreshData.circleRadius - (this.refreshData.radius * cos(radian))
             var tempDeltaTime = (deltaTime).toMilliseconds()
@@ -332,7 +339,7 @@ public class WaveSwipe {
     }
 
     func calculation() {
-        let radian = this.refreshData.targetAngle * Float64.PI / 180.0
+        let radian = this.refreshData.targetAngle * Float64.getPI() / 180.0
         this.refreshData.endX = this.refreshData.circleRadius + (this.refreshData.radius * sin(radian))
         this.refreshData.endY = this.refreshData.circleRadius - (this.refreshData.radius * cos(radian))
         if ((this.refreshData.circleRadius - 1.0) < this.refreshData.endX && this.refreshData.endX < this.refreshData.
@@ -350,8 +357,7 @@ public class WaveSwipe {
                 this.refreshData.barGrowingFromFront = !this.refreshData.barGrowingFromFront
             }
             let distance = cos(
-                (Float64(this.refreshData.timeStartGrowing) / Float64(this.refreshData.barSpinCycleTime) + 1.0) * Float64.
-                PI) / 2.0 + 0.5
+                (Float64(this.refreshData.timeStartGrowing) / Float64(this.refreshData.barSpinCycleTime) + 1.0) * Float64.getPI()) / 2.0 + 0.5
             let destLength = (this.refreshData.maxAngle - this.refreshData.minAngle)
             if (this.refreshData.barGrowingFromFront) {
                 this.refreshData.barExtraLength = distance * destLength
@@ -409,13 +415,13 @@ public class WaveSwipeModel {
         this.radius = this.circleRadius - this.barWidth
         this.startX = this.circleRadius
         this.startY = this.barWidth
-        let closureRadian = 359.99 * Float64.PI / 180.0
+        let closureRadian = 359.99 * Float64.getPI() / 180.0
         let closureX = this.circleRadius + (this.radius * sin(closureRadian))
         this.closureY = this.circleRadius - (this.radius * cos(closureRadian))
         this.rimSvgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, 1, ${directionFlag}, ${closureX} ${closureY}Z"
         
         if (this.isSpinning) {
-            let radian = this.minAngle * Float64.PI / 180.0
+            let radian = this.minAngle * Float64.getPI() / 180.0
             this.endX = this.circleRadius + (this.radius * sin(radian))
             this.endY = this.circleRadius - (this.radius * cos(radian))
             this.svgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, ${angleFlag}, ${directionFlag}, ${endX} ${endY}"

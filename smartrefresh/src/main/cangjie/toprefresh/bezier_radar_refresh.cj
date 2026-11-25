@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -57,7 +54,9 @@ public class BezierRadar {
     func draw(): Unit {
         drawTimer = Timer.repeatDuring(smartModel.refreshDuration, 20 * Duration.millisecond, 30 * Duration.millisecond,
             {
-            => initConfig()
+            => launch {
+                initConfig()
+            }
         }, style: CatchupStyle.Burst)
     }
 
@@ -320,7 +319,7 @@ public class BezierRadarModel {
                     var y: Float64 = high / location
 
                     var startAngle: Float64 = 0.0
-                    var endAngle: Float64 = Float64.PI * 2.0
+                    var endAngle: Float64 = Float64.getPI() * 2.0
 
                     canvas.beginPath()
                     canvas.arc(
@@ -369,7 +368,7 @@ public class BezierRadarModel {
                 } else {
                     0.0
                 },
-                0.0, Float64.PI * 2.0)
+                0.0, Float64.getPI() * 2.0)
             canvas.fill()
             canvas.beginPath()
             canvas.arc(
@@ -388,7 +387,7 @@ public class BezierRadarModel {
                 } else {
                     0.0
                 },
-                0.0, Float64.PI * 2.0)
+                0.0, Float64.getPI() * 2.0)
             canvas.stroke()
             canvas.strokeStyle(mRadarFillColor)
             canvas.fillStyle(mRadarFillColor)
@@ -409,8 +408,8 @@ public class BezierRadarModel {
                 } else {
                     0.0
                 },
-                (-90.0) * Float64.PI / 180.0,
-                (-90.0 + mRadarAngle) * Float64.PI / 180.0
+                (-90.0) * Float64.getPI() / 180.0,
+                (-90.0 + mRadarAngle) * Float64.getPI() / 180.0
             )
             canvas.lineTo(
                 if (let Some(v) <- px2vp((Float64(width) / 2.0).px)) {
@@ -442,8 +441,8 @@ public class BezierRadarModel {
                 } else {
                     0.0
                 },
-                (-90.0) * Float64.PI / 180.0,
-                (-90.0 + mRadarAngle) * Float64.PI / 180.0
+                (-90.0) * Float64.getPI() / 180.0,
+                (-90.0 + mRadarAngle) * Float64.getPI() / 180.0
             )
             canvas.stroke()
         }
@@ -452,6 +451,7 @@ public class BezierRadarModel {
     func drawRipple(canvas: CanvasRenderingContext2D, width: Int64, height: Int64) {
         if (mRippleRadius > 0.0) {
             launch {
+                let pi = Float64.getPI()
                 canvas.fillStyle(mAccentColor)
                 canvas.beginPath()
                 canvas.arc(
@@ -470,8 +470,8 @@ public class BezierRadarModel {
                     } else {
                         0.0
                     },
-                    Float64.PI - (Float64.PI / 7.0),
-                    Float64.PI * 2.0 + Float64.PI / 7.0
+                    pi - (pi / 7.0),
+                    pi * 2.0 + pi / 7.0
                 )
                 canvas.fill()
             }

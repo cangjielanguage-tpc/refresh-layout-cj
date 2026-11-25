@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.base.*
@@ -14,6 +11,7 @@ import ohos.system_date_time.*
 import std.sync.*
 import std.time.*
 import smartrefresh.utils.*
+import ohos.concurrency.*
 
 @Component
 public class StoreHouse {
@@ -58,6 +56,10 @@ public class StoreHouse {
         }
     }
 
+    protected override func aboutToDisappear(): Unit {
+        stopRefresh()
+    }
+
     func initDemand(): Unit {
         storeHouseModel.setBackgroundShadowColor(smartModel.getBackgroundShadowColor())
         // 根据smartModel的Demand的值，初始化storeHouseModel的Demand的值
@@ -98,42 +100,43 @@ public class StoreHouse {
         initDemand()
         drawTimer = Timer.repeat(30 * Duration.millisecond, 120 * Duration.millisecond,
             {
-            => spawn (Main) {
-                if (smartModel.refreshState == RefreshStateEnum.TO_REFRESH || whiteIndex >= pathValueArraySize) {
-                    whiteIndex = 0
-                }
-                if (smartModel.refreshState == RefreshStateEnum.REFRESHING) {
-                    whiteIndexCommandStr = storeHouseModel.pathValueArray[whiteIndex]
-                    whiteIndex++
-                    if (whiteIndex >= pathValueArraySize) {
-                        whiteIndexCommandStrOne = ""
-                        whiteIndexCommandStrTwo = ""
-                        whiteIndexCommandStrThree = ""
-                        return
-                    } else {
-                        whiteIndexCommandStrOne = storeHouseModel.pathValueArray[whiteIndex]
-                        whiteIndex++
+            =>
+                launch {
+                    if (smartModel.refreshState == RefreshStateEnum.TO_REFRESH || whiteIndex >= pathValueArraySize) {
+                        whiteIndex = 0
                     }
+                    if (smartModel.refreshState == RefreshStateEnum.REFRESHING) {
+                        whiteIndexCommandStr = storeHouseModel.pathValueArray[whiteIndex]
+                        whiteIndex++
+                        if (whiteIndex >= pathValueArraySize) {
+                            whiteIndexCommandStrOne = ""
+                            whiteIndexCommandStrTwo = ""
+                            whiteIndexCommandStrThree = ""
+                            return
+                        } else {
+                            whiteIndexCommandStrOne = storeHouseModel.pathValueArray[whiteIndex]
+                            whiteIndex++
+                        }
 
-                    if (whiteIndex >= pathValueArraySize) {
-                        whiteIndexCommandStrTwo = ""
-                        whiteIndexCommandStrThree = ""
-                        return
-                    } else {
-                        whiteIndexCommandStrTwo = storeHouseModel.pathValueArray[whiteIndex]
-                        whiteIndex++
-                    }
+                        if (whiteIndex >= pathValueArraySize) {
+                            whiteIndexCommandStrTwo = ""
+                            whiteIndexCommandStrThree = ""
+                            return
+                        } else {
+                            whiteIndexCommandStrTwo = storeHouseModel.pathValueArray[whiteIndex]
+                            whiteIndex++
+                        }
 
-                    if (whiteIndex >= pathValueArraySize) {
-                        whiteIndexCommandStrThree = ""
-                        return
-                    } else {
-                        whiteIndexCommandStrThree = storeHouseModel.pathValueArray[whiteIndex]
-                        whiteIndex++
+                        if (whiteIndex >= pathValueArraySize) {
+                            whiteIndexCommandStrThree = ""
+                            return
+                        } else {
+                            whiteIndexCommandStrThree = storeHouseModel.pathValueArray[whiteIndex]
+                            whiteIndex++
+                        }
                     }
+                    refresh = !refresh
                 }
-                refresh = !refresh
-            }
         }, style: CatchupStyle.Burst)
     }
 

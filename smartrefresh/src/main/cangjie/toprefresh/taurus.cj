@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -89,33 +86,35 @@ public class Taurus {
                 =>
                 launch {
                     angle = (this.angle + 1) % 65535
-                }
-                if (model.refreshState == 2) {
-                	if (Int64(floor(Float64(angle / 30))) % 2 == 0) {
-                		mScale = mScale + 0.002
-                        mUpDown = mUpDown + 0.25
-                	} else if (Int64(floor(Float64(angle / 30))) % 2 == 1) {
-                		mScale = mScale - 0.002
-                        mUpDown = mUpDown - 0.25
-                	}
-                    if (flyAway == true) {
-                        x = x + 25.0
-                        y = y - 10.0
-                    }
-                    if (aircraftState) {
-                    	this.aircraftState = false
-                        Timer.once(2500 * Duration.millisecond) {
-                            =>
-                            flyAway = true
+                    if (model.refreshState == 2) {
+                        if (Int64(floor(Float64(angle / 30))) % 2 == 0) {
+                            mScale = mScale + 0.002
+                            mUpDown = mUpDown + 0.25
+                        } else if (Int64(floor(Float64(angle / 30))) % 2 == 1) {
+                            mScale = mScale - 0.002
+                            mUpDown = mUpDown - 0.25
                         }
+                        if (flyAway == true) {
+                            x = x + 25.0
+                            y = y - 10.0
+                        }
+                        if (aircraftState) {
+                            this.aircraftState = false
+                            Timer.once(2500 * Duration.millisecond) {
+                                =>
+                                launch {
+                                    flyAway = true
+                                }
+                            }
+                        }
+                    } else if (model.refreshState == 1) {
+                        aircraftState = true
+                        flyAway = false
+                        x = 0.0
+                        y = 0.0
                     }
-                } else if (model.refreshState == 1) {
-                	aircraftState = true
-                    flyAway = false
-                    x = 0.0
-                    y = 0.0
+                    refresh = !refresh
                 }
-                refresh = !refresh
             }
         )
     }

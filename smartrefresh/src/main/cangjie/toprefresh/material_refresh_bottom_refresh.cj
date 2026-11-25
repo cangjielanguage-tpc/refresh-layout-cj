@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -9,6 +6,7 @@ import std.sync.*
 import std.time.*
 import ohos.hilog.*
 import ohos.prompt_action.*
+import ohos.concurrency.launch
 
 @Component
 public class MaterialBottom{
@@ -48,40 +46,42 @@ public class MaterialBottom{
 
     func draw(): Unit {
         model.bottomRefreshId = Timer.repeat(0 * Duration.millisecond, 20 * Duration.millisecond, {=>
-            if (model.refreshState == 1) {
-                var increase_distanceToAngle: Float64 = 360.0 * (model.footerHeight - model.initFooterHeight) / 150.0
-                let reduce_distanceToAngle: Float64 = 135.0 * (model.footerHeight - model.initFooterHeight) / 150.0
+            launch {
+                if (model.refreshState == 1) {
+                    var increase_distanceToAngle: Float64 = 360.0 * (model.footerHeight - model.initFooterHeight) / 150.0
+                    let reduce_distanceToAngle: Float64 = 135.0 * (model.footerHeight - model.initFooterHeight) / 150.0
 
-                var arrowTopRadian: Float64 = 0.0
-                var arrowBottomRadian: Float64 = 0.0
-                if ((increase_distanceToAngle - reduce_distanceToAngle) < 180.0) {
-                    arrowAngleFlag = 0.0
-                } else {
-                    arrowTopRadian = (increase_distanceToAngle - arrowAngle - 10.0) * Float64.PI / 180.0 //减10是基于效果
-                    arrowBottomRadian = (increase_distanceToAngle - arrowAngle * 3.0 - 10.0) * Float64.PI / 180.0
-                    arrowAngleFlag = 1.0
+                    var arrowTopRadian: Float64 = 0.0
+                    var arrowBottomRadian: Float64 = 0.0
+                    if ((increase_distanceToAngle - reduce_distanceToAngle) < 180.0) {
+                        arrowAngleFlag = 0.0
+                    } else {
+                        arrowTopRadian = (increase_distanceToAngle - arrowAngle - 10.0) * Float64.getPI() / 180.0 //减10是基于效果
+                        arrowBottomRadian = (increase_distanceToAngle - arrowAngle * 3.0 - 10.0) * Float64.getPI() / 180.0
+                        arrowAngleFlag = 1.0
+                    }
+                    let increaseRadian = increase_distanceToAngle * Float64.getPI() / 180.0
+                    let reduceRadian = reduce_distanceToAngle * Float64.getPI() / 180.0
+                    dragRefreshData.radius = dragRefreshData.circleRadius - dragRefreshData.barWidth
+                    dragRefreshData.startX = 60.0 + (dragRefreshData.radius * cos(increaseRadian))
+                    dragRefreshData.startY = 60.0 + (dragRefreshData.radius * sin(increaseRadian))
+                    dragRefreshData.endX = 60.0 + (dragRefreshData.radius * cos(reduceRadian))
+                    dragRefreshData.endY = 60.0 + (dragRefreshData.radius * sin(reduceRadian))
+                    let arrowTopPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowTopRadian))
+                    let arrowTopPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowTopRadian))
+                    let arrowBottomPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowBottomRadian))
+                    let arrowBottomPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowBottomRadian))
+                    if (arrowAngleFlag == 0.0) {
+                        dragPathCmd = "M${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
+                    } else {
+                        dragPathCmd = "M ${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
+                        arrowPathCmd = "M${arrowTopPointEndX} ${arrowTopPointEndY}L ${dragRefreshData.startX} ${dragRefreshData.startY} L ${arrowBottomPointEndX} ${arrowBottomPointEndY}"
+                    }
                 }
-                let increaseRadian = increase_distanceToAngle * Float64.PI / 180.0
-                let reduceRadian = reduce_distanceToAngle * Float64.PI / 180.0
-                dragRefreshData.radius = dragRefreshData.circleRadius - dragRefreshData.barWidth
-                dragRefreshData.startX = 60.0 + (dragRefreshData.radius * cos(increaseRadian))
-                dragRefreshData.startY = 60.0 + (dragRefreshData.radius * sin(increaseRadian))
-                dragRefreshData.endX = 60.0 + (dragRefreshData.radius * cos(reduceRadian))
-                dragRefreshData.endY = 60.0 + (dragRefreshData.radius * sin(reduceRadian))
-                let arrowTopPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowTopRadian))
-                let arrowTopPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowTopRadian))
-                let arrowBottomPointEndX = dragRefreshData.startX + (ArrowRadius * cos(arrowBottomRadian))
-                let arrowBottomPointEndY = dragRefreshData.startY + (ArrowRadius * sin(arrowBottomRadian))
-                if (arrowAngleFlag == 0.0) {
-                    dragPathCmd = "M${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
-                } else {
-                    dragPathCmd = "M ${dragRefreshData.endX} ${dragRefreshData.endY} A ${dragRefreshData.radius} ${dragRefreshData.radius}, 0, ${arrowAngleFlag}, ${dragRefreshData.directionFlag}, ${dragRefreshData.startX} ${dragRefreshData.startY}"
-                    arrowPathCmd = "M${arrowTopPointEndX} ${arrowTopPointEndY}L ${dragRefreshData.startX} ${dragRefreshData.startY} L ${arrowBottomPointEndX} ${arrowBottomPointEndY}"
-                }
+                // 刷新数据
+                onDraw()
+                refresh = !refresh
             }
-            // 刷新数据
-            onDraw()
-            refresh = !refresh
         }, style:CatchupStyle.Burst)
     }
 
@@ -112,7 +112,7 @@ public class MaterialBottom{
             if (refreshData.mInitprogress > 360.0) {
                 refreshData.mInitprogress -= 360.0
             }
-            let radian = refreshData.mInitprogress * Float64.PI / 180.0
+            let radian = refreshData.mInitprogress * Float64.getPI() / 180.0
             refreshData.startX = refreshData.circleRadius + (refreshData.radius * sin(radian))
             refreshData.startY = refreshData.circleRadius - (refreshData.radius * cos(radian))
             // 计算需要额外绘制的角度
@@ -132,7 +132,7 @@ public class MaterialBottom{
 
     func calculation(): Unit {
         // 计算弧度
-        let radian = refreshData.targetAngle * Float64.PI / 180.0
+        let radian = refreshData.targetAngle * Float64.getPI() / 180.0
         refreshData.endX = refreshData.circleRadius + (refreshData.radius * sin(radian))
         refreshData.endY = refreshData.circleRadius - (refreshData.radius * cos(radian))
         // 控制起点终点无限接近时正常画圆
@@ -153,7 +153,7 @@ public class MaterialBottom{
                 // 递增递减切换
                 refreshData.barGrowingFromFront = !refreshData.barGrowingFromFront
             }
-            let distance = cos(Float64(refreshData.timeStartGrowing / refreshData.barSpinCycleTime + 1) * Float64.PI) /
+            let distance = cos(Float64(refreshData.timeStartGrowing / refreshData.barSpinCycleTime + 1) * Float64.getPI()) /
                 2.0 + 0.5
             // 目标角度
             let destLength = (refreshData.maxAngle - refreshData.minAngle)
@@ -305,14 +305,14 @@ public class MaterialBottomSimpleModel {
         startX = circleRadius
         startY = barWidth
         // 近似一个完整的回环(轮圈)
-        let closureRadian = 359.99 * Float64.PI / 180.0
+        let closureRadian = 359.99 * Float64.getPI() / 180.0
         // 近似闭合的坐标
         let closureX = circleRadius + (radius * sin(closureRadian))
         closureY = circleRadius - (radius * cos(closureRadian))
         rimSvgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, 1, ${directionFlag}, ${closureX} ${closureY} Z"
         // 计算弧度
         if (isSpinning) {
-            let radian = minAngle * Float64.PI / 180.0
+            let radian = minAngle * Float64.getPI() / 180.0
             endX = circleRadius + (radius * sin(radian))
             endY = circleRadius - (radius * cos(radian))
             svgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, ${angleFlag}, ${directionFlag}, ${endX} ${endY}"

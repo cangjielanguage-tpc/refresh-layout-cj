@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -54,6 +51,10 @@ public class HitBlockGameBody {
     var slideOffset: Float64 = 0.0
     var mScreenHeight: Float64 = 0.0
     var initBackgroundColor: Color
+    // 组件销毁后置为true，用于拦截已排队的launch任务，避免销毁后更新状态
+    private var isDisposed: Bool = false
+    // 保存游戏动画的周期定时器，组件销毁时统一取消
+    private var gameTimer: ?Timer = Option<Timer>.None
     @Prop
     @Watch[onYStateChange]
     var downY: Float64
@@ -120,7 +121,7 @@ public class HitBlockGameBody {
             } else {
                 cx = cx + offsetXY
             }
-            cy = cy - tan(Float64.PI * angle / 180.0) * offsetXY
+            cy = cy - tan(Float64.getPI() * angle / 180.0) * offsetXY
             return
         }
     }
@@ -202,14 +203,25 @@ public class HitBlockGameBody {
             cy = mScreenHeight / 2.0
             slideOffset = 0.0
             drawRect()
-            Timer.repeat(0 * Duration.millisecond, (10.0 - speed) * Duration.millisecond,
+            gameTimer = Timer.repeat(0 * Duration.millisecond, (10.0 - speed) * Duration.millisecond,
                 {
-                => if (!isGameOver) {
-                    drawCircle()
+                => launch {
+                    if (isDisposed) {
+                        return
+                    }
+                    if (!isGameOver) {
+                        drawCircle()
+                    }
                 }
             })
 
         blockHorizontalNum = blockHorizontalNum
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        isDisposed = true
+        gameTimer?.cancel()
+        gameTimer = Option<Timer>.None
     }
 
     func drawColor(x: Float64): UInt32 {

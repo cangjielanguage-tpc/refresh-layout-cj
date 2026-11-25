@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 internal import ohos.base.*
@@ -13,10 +10,8 @@ import std.sync.*
 import std.math.{abs, pow}
 import std.unicode.*
 import smartrefresh.utils.*
+import ohos.concurrency.launch
 
-/**
- * Created on 2024/8/19
- */
 @Component
 public class SmartRefresh {
     @Link
@@ -75,6 +70,15 @@ public class SmartRefresh {
         }
     }
 
+    protected override func aboutToDisappear() {
+        model.refreshTimeOut?.cancel()
+        model.refreshTimeOut = Option<Timer>.None
+        model.headerRefreshId?.cancel()
+        model.headerRefreshId = Option<Timer>.None
+        model.bottomRefreshId?.cancel()
+        model.bottomRefreshId = Option<Timer>.None
+    }
+
     func scrollerInit() {
         headerIsVisibleLoadMore = true
         headerHeight = model.initHeaderHeight
@@ -85,7 +89,9 @@ public class SmartRefresh {
             model.refreshDuration + model.getRefreshFinishStopDuration(),
             {
                 =>
-                    model.refreshState = 3
+                    launch {
+                        model.refreshState = 3
+                    }
             }
         )
     }
@@ -293,6 +299,8 @@ public class SmartRefresh {
             }
             case TouchType.Cancel => return
             case TouchType.Unknown => return
+            // HOVER_* 等扩展触摸类型不参与刷新手势。
+            case _ => ()
         }
     }
 
@@ -396,7 +404,9 @@ public class SmartRefresh {
     func startHeaderRefresh() {
         model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
             =>
-            model.refreshState = 3
+            launch {
+                model.refreshState = 3
+            }
         }
     }
 
@@ -425,7 +435,9 @@ public class SmartRefresh {
     func startFooterRefresh() {
         model.refreshTimeOut = Timer.once(model.refreshDuration + model.getRefreshFinishStopDuration()) {
             =>
-            model.refreshState = 3
+            launch {
+                model.refreshState = 3
+            }
         }
     }
 

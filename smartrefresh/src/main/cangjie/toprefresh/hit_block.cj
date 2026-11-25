@@ -1,12 +1,10 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
 import std.math.*
 import std.time.*
 import std.sync.*
+import ohos.concurrency.launch
 
 import std.collection.Stack as CollectionStack
 
@@ -25,7 +23,9 @@ public class HitBlock {
             if (!welcomeIsStart) {
                 welcomeIsStart = true
                 Timer.once(100 * Duration.millisecond) {
-                    => gameIsStart = true
+                    => launch {
+                        gameIsStart = true
+                    }
                 }
             }
         } else {

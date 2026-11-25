@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -63,7 +60,9 @@ public class SmartRefreshForDropBox {
         modelDropBox.refreshHeaderCallback()
         if (modelDropBox.getRefreshFinishStopDuration() > 0 * Duration.millisecond) { //刷新结束过后停留的时间
             Timer.once(modelDropBox.refreshDuration) {
-                => modelDropBox.refreshState = RefreshStateEnum.REFRESH_FINISH
+                => launch {
+                    modelDropBox.refreshState = RefreshStateEnum.REFRESH_FINISH
+                }
             }
         }
         modelDropBox.refreshTimeOut = Timer.once(
@@ -370,7 +369,9 @@ public class SmartRefreshForDropBox {
                     if (modelDropBox.refreshTimeOut == Option<Timer>.None) {
                         if (modelDropBox.getRefreshFinishStopDuration() > Duration.Zero) {
                             Timer.once(modelDropBox.refreshDuration) {
-                                => modelDropBox.refreshState = RefreshStateEnum.REFRESH_FINISH
+                                => launch {
+                                    modelDropBox.refreshState = RefreshStateEnum.REFRESH_FINISH
+                                }
                             }
                         }
                         modelDropBox.refreshTimeOut = Timer.once(
@@ -444,7 +445,9 @@ public class SmartRefreshForDropBox {
                     if (modelDropBox.refreshTimeOut == Option<Timer>.None) {
                         if (modelDropBox.getRefreshFinishStopDuration() > Duration.Zero) { //刷新结束过后停留的时间
                             Timer.once(modelDropBox.refreshDuration) {
-                                => modelDropBox.refreshState = RefreshStateEnum.REFRESH_FINISH
+                                => launch {
+                                    modelDropBox.refreshState = RefreshStateEnum.REFRESH_FINISH
+                                }
                             }
                         }
                         modelDropBox.refreshTimeOut = Timer.once(

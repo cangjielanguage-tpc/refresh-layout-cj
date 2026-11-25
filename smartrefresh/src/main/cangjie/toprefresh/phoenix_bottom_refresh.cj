@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -26,11 +23,19 @@ public class PhoenixBottomRefresh {
     var pullRefreshImage1: AppResource = @r(app.media.cloud)
     var pullRefreshImage2: AppResource = @r(app.media.sun)
     var pullRefreshImage3: AppResource = @r(app.media.city)
+    // 组件销毁后置为true，用于拦截已排队的launch任务，避免销毁后更新状态
+    private var isDisposed: Bool = false
 
     protected override func aboutToAppear() {
         model.setZFooterHeight(-1).setInitFooterHeight(200.0)
         model.setRefreshBottomCallback({ => this.startDraw()})
         index++
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        isDisposed = true
+        model.headerRefreshId?.cancel()
+        model.headerRefreshId = Option<Timer>.None
     }
 
     func startDraw() {
@@ -39,8 +44,13 @@ public class PhoenixBottomRefresh {
             50 * Duration.millisecond,
             {
                 =>
-                angle = (angle + 5) % 720
-                refresh = !refresh
+                launch {
+                    if (isDisposed) {
+                        return
+                    }
+                    angle = (angle + 5) % 720
+                    refresh = !refresh
+                }
             }
         )
     }
