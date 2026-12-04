@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -99,35 +96,39 @@ public class TaurusBottomRefresh {
             100 * Duration.millisecond,
             {
                 =>
-                angle = Float32(Int64(angle + 1.0) % 65535)
-                if (model.refreshState == 2) {
-                    if (Int64(floor(angle / 30.0)) % 2 == 0) {
-                        mScale = mScale + 0.002
-                        mUpDown = mUpDown + 0.25
-                    } else if (Int64(floor(angle / 30.0)) % 2 == 1) {
-                        mScale = mScale - 0.002
-                        mUpDown = mUpDown - 0.25
+                launch {
+                    angle = Float32(Int64(angle + 1.0) % 65535)
+                    if (model.refreshState == 2) {
+                        if (Int64(floor(angle / 30.0)) % 2 == 0) {
+                            mScale = mScale + 0.002
+                            mUpDown = mUpDown + 0.25
+                        } else if (Int64(floor(angle / 30.0)) % 2 == 1) {
+                            mScale = mScale - 0.002
+                            mUpDown = mUpDown - 0.25
+                        }
+                        if (flyAway == true) {
+                            x = (x + 25.0)
+                            y = (y - 10.0)
+                        }
+                        if (aircraftState) { //下拉释放后，只保证进入一次
+                            aircraftState = false
+                            Timer.once(
+                                2500 * Duration.millisecond,
+                                {
+                                    => launch {
+                                        flyAway = true
+                                    }
+                                }
+                            )
+                        }
+                    } else if (model.refreshState == 1) {
+                        aircraftState = true
+                        flyAway = false
+                        x = 0.0
+                        y = 0.0
                     }
-                    if (flyAway == true) {
-                        x = (x + 25.0)
-                        y = (y - 10.0)
-                    }
-                    if (aircraftState) { //下拉释放后，只保证进入一次
-                        aircraftState = false
-                        Timer.once(
-                            2500 * Duration.millisecond,
-                            {
-                                => flyAway = true
-                            }
-                        )
-                    }
-                } else if (model.refreshState == 1) {
-                    aircraftState = true
-                    flyAway = false
-                    x = 0.0
-                    y = 0.0
+                    refresh = !refresh
                 }
-                refresh = !refresh
             }
         )
     }

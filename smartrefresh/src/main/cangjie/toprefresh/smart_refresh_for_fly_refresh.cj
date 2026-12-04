@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -10,6 +7,7 @@ import std.time.*
 import ohos.state_manage.*
 import std.math.*
 import smartrefresh.utils.*
+import ohos.concurrency.launch
 
 @Component
 public class SmartRefreshForFlyRefresh {
@@ -158,9 +156,11 @@ public class SmartRefreshForFlyRefresh {
         modelFly.refreshHeaderCallback()
         modelFly.refreshTimeOut = Timer.once(modelFly.refreshDuration) {
             =>
-            headerIsVisibleLoadMore = false
-            refreshClose(RefreshLocationEnum.HEAD)
-            modelFly.refreshTimeOut = Option<Timer>.None
+            launch {
+                headerIsVisibleLoadMore = false
+                refreshClose(RefreshLocationEnum.HEAD)
+                modelFly.refreshTimeOut = Option<Timer>.None
+            }
         }
     }
 
@@ -282,11 +282,13 @@ public class SmartRefreshForFlyRefresh {
                     modelFly.refreshState = RefreshStateEnum.REFRESHING //更改为刷新态
                     if (modelFly.refreshTimeOut == Option<Timer>.None) {
                         modelFly.refreshTimeOut = Timer.once(modelFly.refreshDuration) {
-                            headerIsVisibleLoadMore = false
-                            closeHeaderRefresh()
-                            refreshClose(RefreshLocationEnum.HEAD)
-                            modelFly.refreshTimeOut = Option<Timer>.None
-                            modelFly.lastRefreshTime = DateTime.now()
+                            launch {
+                                headerIsVisibleLoadMore = false
+                                closeHeaderRefresh()
+                                refreshClose(RefreshLocationEnum.HEAD)
+                                modelFly.refreshTimeOut = Option<Timer>.None
+                                modelFly.lastRefreshTime = DateTime.now()
+                            }
                         }
                     }
                 }
@@ -324,10 +326,12 @@ public class SmartRefreshForFlyRefresh {
                     modelFly.refreshState = RefreshStateEnum.REFRESHING //更改为刷新态
                     if (modelFly.refreshTimeOut == Option<Timer>.None) {
                         modelFly.refreshTimeOut = Timer.once(modelFly.refreshDuration) {
-                            footerIsVisibleLoadMore = false
-                            refreshClose(RefreshLocationEnum.HEAD)
-                            modelFly.refreshTimeOut = Option<Timer>.None
-                            modelFly.lastRefreshTime = DateTime.now()
+                            launch {
+                                footerIsVisibleLoadMore = false
+                                refreshClose(RefreshLocationEnum.HEAD)
+                                modelFly.refreshTimeOut = Option<Timer>.None
+                                modelFly.lastRefreshTime = DateTime.now()
+                            }
                         }
                     }
                 }

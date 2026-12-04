@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 internal import ohos.base.*
@@ -12,6 +9,7 @@ import ohos.hilog.*
 import std.time.*
 import std.sync.*
 import std.math.{abs, pow}
+import ohos.concurrency.launch
 
 @Component
 public class SmartRefreshSecond {
@@ -42,6 +40,13 @@ public class SmartRefreshSecond {
         }
     }
 
+    protected override func aboutToDisappear() {
+        model.refreshTimeOut?.cancel()
+        model.refreshTimeOut = Option<Timer>.None
+        model.headerRefreshId?.cancel()
+        model.headerRefreshId = Option<Timer>.None
+    }
+
     func scrollerInit(): Unit {
         headerIsVisibleLoadMore = true
         model.headerHeight = model.initHeaderHeight
@@ -49,11 +54,12 @@ public class SmartRefreshSecond {
         model.refreshHeaderCallback() //初始化刷新的回调
 
         model.refreshTimeOut = Timer.once(model.refreshDuration, {=>
-                headerIsVisibleLoadMore = false
-                refreshClose()
-                model.refreshTimeOut.getOrThrow().cancel()
-                model.refreshTimeOut = Option<Timer>.None
-                closeHeaderRefresh() //关闭头部刷新效果
+                launch {
+                    headerIsVisibleLoadMore = false
+                    refreshClose()
+                    model.refreshTimeOut = Option<Timer>.None
+                    closeHeaderRefresh() //关闭头部刷新效果
+                }
             }
         )
     }
@@ -170,7 +176,7 @@ public class SmartRefreshSecond {
         model.headerHeight = 0.0
         model.refreshHeaderCallbackState = true
         model.refreshBottomCallbackState = false
-        model.headerRefreshId.getOrThrow().cancel()
+        model.headerRefreshId?.cancel()
         model.headerRefreshId = Option<Timer>.None
     }
 
@@ -232,6 +238,8 @@ public class SmartRefreshSecond {
                 }
             case TouchType.Cancel => return
             case TouchType.Unknown => return
+            // HOVER_* 等扩展触摸类型不参与刷新手势。
+            case _ => ()
         }
     }
 
@@ -275,10 +283,12 @@ public class SmartRefreshSecond {
 
                     if (this.model.refreshTimeOut == Option<Timer>.None) {
                         model.refreshTimeOut = Timer.once(model.refreshDuration) {=>
-                            this.headerIsVisibleLoadMore = false
-                            this.refreshClose()
-                            this.closeHeaderRefresh() //关闭头部刷新效果
-                            this.model.refreshTimeOut = Option<Timer>.None
+                            launch {
+                                this.headerIsVisibleLoadMore = false
+                                this.refreshClose()
+                                this.closeHeaderRefresh() //关闭头部刷新效果
+                                this.model.refreshTimeOut = Option<Timer>.None
+                            }
                         }
                     }
                 }
@@ -317,10 +327,12 @@ public class SmartRefreshSecond {
                     this.model.refreshState = 2 //更改为刷新态
                     if (this.model.refreshTimeOut == Option<Timer>.None) {
                         model.refreshTimeOut = Timer.once(model.refreshDuration) {=>
-                            this.footerIsVisibleLoadMore = false
-                            this.refreshClose()
-                            this.closeFooterRefresh()
-                            this.model.refreshTimeOut = Option<Timer>.None
+                            launch {
+                                this.footerIsVisibleLoadMore = false
+                                this.refreshClose()
+                                this.closeFooterRefresh()
+                                this.model.refreshTimeOut = Option<Timer>.None
+                            }
                         }
                     }
                 }

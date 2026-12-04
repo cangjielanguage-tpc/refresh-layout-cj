@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -8,6 +5,7 @@ import ohos.system_date_time.*
 import std.sync.*
 import std.time.*
 import std.math.*
+import ohos.concurrency.launch
 
 import smartrefresh.utils.*
 
@@ -38,6 +36,11 @@ public class SmartRefreshForBezierRadar {
     var scrollHeightPercentage: Length = 100.percent
 
     private var needScroller: Bool = false
+    // 组件销毁后置为true，用于拦截已排队的launch任务，避免销毁后更新状态
+    private var isDisposed: Bool = false
+    // 保存刷新结束的一次性定时器，组件销毁时统一取消
+    private var refreshFinishTimer: ?Timer = Option<Timer>.None
+    private var refreshCloseTimer: ?Timer = Option<Timer>.None
 
     func refreshClose(location: RefreshLocationEnum) {
         needScroller = true
@@ -50,7 +53,13 @@ public class SmartRefreshForBezierRadar {
         }
     }
 
-    protected override func aboutToDisappear(): Unit {}
+    protected override func aboutToDisappear(): Unit {
+        isDisposed = true
+        refreshFinishTimer?.cancel()
+        refreshFinishTimer = Option<Timer>.None
+        refreshCloseTimer?.cancel()
+        refreshCloseTimer = Option<Timer>.None
+    }
 
     func scrollerInit() {
         headerIsVisibleLoadMore = true
@@ -60,19 +69,29 @@ public class SmartRefreshForBezierRadar {
         smartModel.refreshHeaderDraw()
 
         if (smartModel.getRefreshFinishStopDuration().toMilliseconds() > 0) {
-            Timer.once(smartModel.refreshDuration) {
+            refreshFinishTimer = Timer.once(smartModel.refreshDuration) {
                 =>
-                    smartModel.refreshState = RefreshStateEnum.REFRESH_FINISH
+                    launch {
+                        if (isDisposed) {
+                            return
+                        }
+                        smartModel.refreshState = RefreshStateEnum.REFRESH_FINISH
+                    }
             }
         }
 
-        Timer.once(smartModel.refreshDuration + smartModel.getRefreshFinishStopDuration()) {
+        refreshCloseTimer = Timer.once(smartModel.refreshDuration + smartModel.getRefreshFinishStopDuration()) {
             =>
-                headerHeight = 0.0
-                smartModel.headerHeight = 0.0
-                headerIsVisibleLoadMore = false
-                refreshClose(RefreshLocationEnum.HEAD)
-                closeHeaderRefresh()
+                launch {
+                    if (isDisposed) {
+                        return
+                    }
+                    headerHeight = 0.0
+                    smartModel.headerHeight = 0.0
+                    headerIsVisibleLoadMore = false
+                    refreshClose(RefreshLocationEnum.HEAD)
+                    closeHeaderRefresh()
+                }
         }
     }
 
@@ -272,16 +291,26 @@ public class SmartRefreshForBezierRadar {
                 smartModel.refreshHeaderStartCallback()
 
                 if (smartModel.getRefreshFinishStopDuration().toMilliseconds() > 0) {
-                    Timer.once(smartModel.refreshDuration) {
+                    refreshFinishTimer = Timer.once(smartModel.refreshDuration) {
                         =>
-                            smartModel.refreshState = RefreshStateEnum.REFRESH_FINISH
+                            launch {
+                                if (isDisposed) {
+                                    return
+                                }
+                                smartModel.refreshState = RefreshStateEnum.REFRESH_FINISH
+                            }
                     }
                 }
                 smartModel.setRefreshHeaderStopCallback({ => completeRefresh()})
 
-                Timer.once(smartModel.refreshDuration + smartModel.getRefreshFinishStopDuration()) {
+                refreshCloseTimer = Timer.once(smartModel.refreshDuration + smartModel.getRefreshFinishStopDuration()) {
                     =>
-                    smartModel.stopRefreshHeader()
+                    launch {
+                        if (isDisposed) {
+                            return
+                        }
+                        smartModel.stopRefreshHeader()
+                    }
                 }
             }
         } else if (smartModel.refreshState == RefreshStateEnum.REFRESHING) {

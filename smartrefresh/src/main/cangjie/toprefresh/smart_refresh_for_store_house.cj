@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.base.*
@@ -12,6 +9,7 @@ import std.sync.*
 import std.time.*
 import std.math.*
 import smartrefresh.utils.*
+import ohos.concurrency.launch
 
 @Component
 public class SmartRefreshForStoreHouse {
@@ -42,6 +40,8 @@ public class SmartRefreshForStoreHouse {
     private var needScroller: Bool = false
     private var scrollAreaChangeHeight: Float64 = 0.0
     private var columnAreaChangeHeight: Float64 = 0.0
+    private var refreshFinishTimer: ?Timer = Option<Timer>.None
+    private var refreshCloseTimer: ?Timer = Option<Timer>.None
 
     func refreshClose(location: RefreshLocationEnum) { // 重置Scroller
         needScroller = true
@@ -54,7 +54,12 @@ public class SmartRefreshForStoreHouse {
         }
     }
 
-    protected override func aboutToDisappear(): Unit {}
+    protected override func aboutToDisappear(): Unit {
+        refreshFinishTimer?.cancel()
+        refreshFinishTimer = Option<Timer>.None
+        refreshCloseTimer?.cancel()
+        refreshCloseTimer = Option<Timer>.None
+    }
 
     func scrollerInit() {
         headerIsVisibleLoadMore = true
@@ -66,19 +71,46 @@ public class SmartRefreshForStoreHouse {
 
         if (smartModel.getRefreshFinishStopDuration().toMilliseconds() > 0) {
             // 刷新结束过后停留一定时间
-            Timer.once(smartModel.refreshDuration) {
-                => smartModel.refreshState = RefreshStateEnum.REFRESH_FINISH
-            }
+            scheduleRefreshFinish()
         }
 
         // 延迟之后关闭头部刷新效果
-        Timer.once(smartModel.refreshDuration + smartModel.getRefreshFinishStopDuration()) {
+        scheduleRefreshClose(false)
+    }
+
+    private func scheduleRefreshFinish() {
+        refreshFinishTimer?.cancel()
+        refreshFinishTimer = Option<Timer>.None
+        if (smartModel.getRefreshFinishStopDuration().toMilliseconds() > 0) {
+            refreshFinishTimer = Timer.once(smartModel.refreshDuration) {
+                =>
+                launch {
+                    smartModel.refreshState = RefreshStateEnum.REFRESH_FINISH
+                    refreshFinishTimer = Option<Timer>.None
+                }
+            }
+        }
+    }
+
+    private func scheduleRefreshClose(updateRefreshData: Bool) {
+        refreshCloseTimer?.cancel()
+        refreshCloseTimer = Option<Timer>.None
+        refreshCloseTimer = Timer.once(
+            smartModel.refreshDuration + smartModel.getRefreshFinishStopDuration()
+        ) {
             =>
-            headerHeight = 0.0
-            smartModel.headerHeight = 0.0
-            headerIsVisibleLoadMore = false
-            refreshClose(RefreshLocationEnum.HEAD)
-            closeHeaderRefresh() // 关闭头部刷新效果
+            launch {
+                headerIsVisibleLoadMore = false
+                refreshClose(RefreshLocationEnum.HEAD)
+                if (updateRefreshData) {
+                    smartModel.lastRefreshTime = DateTime.now()
+                }
+                closeHeaderRefresh()
+                if (updateRefreshData) {
+                    smartModel.refreshHeaderDataCallback()
+                }
+                refreshCloseTimer = Option<Timer>.None
+            }
         }
     }
 
@@ -285,24 +317,12 @@ public class SmartRefreshForStoreHouse {
                 smartModel.headerHeight = smartModel.initHeaderHeight
                 needScroller = true
                 smartModel.refreshState = RefreshStateEnum.REFRESHING // 更改为刷新态
-                if (smartModel.refreshTimeOut != 0) {
+                if (refreshCloseTimer != Option<Timer>.None) {
                     return
                 }
 
-                if (smartModel.getRefreshFinishStopDuration().toMilliseconds() > 0) {
-                    // 刷新结束过后停留一段时间
-                    Timer.once(smartModel.refreshDuration) {
-                        => smartModel.refreshState = RefreshStateEnum.REFRESH_FINISH
-                    }
-                }
-                Timer.once(smartModel.refreshDuration + smartModel.getRefreshFinishStopDuration()) {
-                    =>
-                    headerIsVisibleLoadMore = false
-                    refreshClose(RefreshLocationEnum.HEAD)
-                    smartModel.lastRefreshTime = DateTime.now()
-                    closeHeaderRefresh() // 关闭头部刷新效果
-                    smartModel.refreshHeaderDataCallback()
-                }
+                scheduleRefreshFinish()
+                scheduleRefreshClose(true)
             }
         } else if (smartModel.refreshState == RefreshStateEnum.REFRESHING) {
             headerHeight = smartModel.initHeaderHeight
@@ -425,8 +445,6 @@ public class SmartRefreshForStoreHouseModel {
     @Publish
     var refreshBottomCallbackState: Bool = false
 
-    @Publish
-    var refreshTimeOut: Int64 = 0
     @Publish
     var lastRefreshTime: DateTime = DateTime.now()
 

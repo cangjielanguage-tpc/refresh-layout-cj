@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -40,11 +37,13 @@ public class SmartRefreshForGame {
                         isClick = true
                         Timer.once(3000 * Duration.millisecond) {
                             =>
-                            isClick = false
-                            modelGame.isFinishSuccess = true
-                            modelGame.isNotifyFinish = 1
-                            if (!modelGame.isTouchMove) {
-                                finishRefreshFunction()
+                            launch {
+                                isClick = false
+                                modelGame.isFinishSuccess = true
+                                modelGame.isNotifyFinish = 1
+                                if (!modelGame.isTouchMove) {
+                                    finishRefreshFunction()
+                                }
                             }
                         }
                     }
@@ -61,17 +60,22 @@ public class SmartRefreshForGame {
             if (marginTop <= -modelGame.initHeaderHeight) {
                 intervalId4 = Timer.repeat(Duration.Zero, 1 * Duration.millisecond,
                     {
-                        => if (marginTop <= 0.0) {
-                            marginTop += 20.0
-                            modelGame.refreshState = 1
-                        } else {
-                            marginTop = 0.0
-                            modelGame.refreshState = 2
-                            if (modelGame.isNotifyFinish == 0) {
-                                modelGame.refreshCallback()
+                        => launch {
+                            if (intervalId4.isNone()) {
+                                return
                             }
-                            intervalId4?.cancel()
-                            intervalId4 = Option<Timer>.None
+                            if (marginTop <= 0.0) {
+                                marginTop += 20.0
+                                modelGame.refreshState = 1
+                            } else {
+                                intervalId4?.cancel()
+                                intervalId4 = Option<Timer>.None
+                                marginTop = 0.0
+                                modelGame.refreshState = 2
+                                if (modelGame.isNotifyFinish == 0) {
+                                    modelGame.refreshCallback()
+                                }
+                            }
                         }
                     })
             }
@@ -87,16 +91,18 @@ public class SmartRefreshForGame {
         }
         intervalId = Timer.repeat(Duration.Zero, 1 * Duration.millisecond,
             {
-                => if (marginTop > -modelGame.initHeaderHeight) {
-                    marginTop -= 20.0
-                    modelGame.refreshState = 1
-                } else {
-                    modelGame.refreshState = 0
-                    marginTop = -modelGame.initHeaderHeight
-                    modelGame.setBackgroundColor(Color.BROWN)
-                    modelGame.isNotifyFinish = 0
-                    intervalId?.cancel()
-                    intervalId = Option<Timer>.None
+                => launch {
+                    if (marginTop > -modelGame.initHeaderHeight) {
+                        marginTop -= 20.0
+                        modelGame.refreshState = 1
+                    } else {
+                        modelGame.refreshState = 0
+                        marginTop = -modelGame.initHeaderHeight
+                        modelGame.setBackgroundColor(Color.BROWN)
+                        modelGame.isNotifyFinish = 0
+                        intervalId?.cancel()
+                        intervalId = Option<Timer>.None
+                    }
                 }
             })
     }
@@ -150,19 +156,21 @@ public class SmartRefreshForGame {
                                             Duration.Zero,
                                             1 * Duration.millisecond,
                                             {
-                                                => if (that.marginTop > -that
-                                                    .modelGame
-                                                    .initHeaderHeight) {
-                                                    that.marginTop = that.marginTop - 20.0
-                                                } else {
-                                                    that.marginTop = 0.0 - that
+                                                => launch {
+                                                    if (that.marginTop > -that
                                                         .modelGame
-                                                        .initHeaderHeight
-                                                    that
-                                                        .modelGame
-                                                        .refreshState = 0
-                                                    intervalId3?.cancel()
-                                                    intervalId3 = Option<Timer>.None
+                                                        .initHeaderHeight) {
+                                                        that.marginTop = that.marginTop - 20.0
+                                                    } else {
+                                                        that.marginTop = 0.0 - that
+                                                            .modelGame
+                                                            .initHeaderHeight
+                                                        that
+                                                            .modelGame
+                                                            .refreshState = 0
+                                                        intervalId3?.cancel()
+                                                        intervalId3 = Option<Timer>.None
+                                                    }
                                                 }
                                             }
                                         )
@@ -177,20 +185,25 @@ public class SmartRefreshForGame {
                                                 Duration.Zero,
                                                 1 * Duration.millisecond,
                                                 {
-                                                    => if (that.marginTop > 0.0) {
-                                                        that.marginTop = that.marginTop - 20.0
-                                                    } else {
-                                                        that.marginTop = 0.0
-                                                        that
-                                                            .modelGame
-                                                            .refreshState = 2
-                                                        if (modelGame.isNotifyFinish == 0) {
-                                                            this
-                                                                .modelGame
-                                                                .refreshCallback()
+                                                    => launch {
+                                                        if (intervalId2.isNone()) {
+                                                            return
                                                         }
-                                                        intervalId2?.cancel()
-                                                        intervalId2 = Option<Timer>.None
+                                                        if (that.marginTop > 0.0) {
+                                                            that.marginTop = that.marginTop - 20.0
+                                                        } else {
+                                                            intervalId2?.cancel()
+                                                            intervalId2 = Option<Timer>.None
+                                                            that.marginTop = 0.0
+                                                            that
+                                                                .modelGame
+                                                                .refreshState = 2
+                                                            if (modelGame.isNotifyFinish == 0) {
+                                                                this
+                                                                    .modelGame
+                                                                    .refreshCallback()
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             )

@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -9,9 +6,8 @@ import std.sync.*
 import std.time.*
 import ohos.hilog.*
 import ohos.prompt_action.*
-/**
- * Created on 2024/8/28
- */
+import ohos.concurrency.*
+
 @Component
 public class BezierCircle {
     var scroller: Scroller = Scroller()
@@ -51,36 +47,37 @@ public class BezierCircle {
             0 * Duration.millisecond,
             50 * Duration.millisecond,
             {
-                => spawn (Main) {
-                    let initTopHeight = if (model.headerHeight < model.initHeaderHeight) {
-                        model.headerHeight * multiple3
-                    } else {
-                        model.initHeaderHeight * multiple3
-                    }
-                    if (model.refreshState == 1) {
-                        bounceCount = 0
-                        let bottomCircleStartY = model.headerHeight * multiple3
-                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
-                    }
-                    if (model.refreshState == 2) {
-                        var bottomCircleStartY: Float64 = 0.0
-                        if (bounceCount < 20) { // 1000/30 约等于66
-                            bounceCount += 1
-                            if (bounceDirection) {
-                                if (bounceMaxOffset <= 0) {
-                                    bounceMaxOffset = 100 - bounceCount * 5 //第二次在50位置开始
-                                }
-                                bottomCircleStartY = (model.initHeaderHeight - Float64(bounceMaxOffset)) * multiple3
-                                bounceMaxOffset -= 10
-                            }
+                =>
+                    launch {
+                        let initTopHeight = if (model.headerHeight < model.initHeaderHeight) {
+                            model.headerHeight * multiple3
                         } else {
-                            bottomCircleStartY = model.initHeaderHeight * multiple3
+                            model.initHeaderHeight * multiple3
                         }
-                        smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
+                        if (model.refreshState == 1) {
+                            bounceCount = 0
+                            let bottomCircleStartY = model.headerHeight * multiple3
+                            smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
+                        }
+                        if (model.refreshState == 2) {
+                            var bottomCircleStartY: Float64 = 0.0
+                            if (bounceCount < 20) { // 1000/30 约等于66
+                                bounceCount += 1
+                                if (bounceDirection) {
+                                    if (bounceMaxOffset <= 0) {
+                                        bounceMaxOffset = 100 - bounceCount * 5 //第二次在50位置开始
+                                    }
+                                    bottomCircleStartY = (model.initHeaderHeight - Float64(bounceMaxOffset)) * multiple3
+                                    bounceMaxOffset -= 10
+                                }
+                            } else {
+                                bottomCircleStartY = model.initHeaderHeight * multiple3
+                            }
+                            smoothPathCmd = "M0 0 L0 ${initTopHeight} S${screenWidth / 2} ${bottomCircleStartY} ${screenWidth} ${initTopHeight} L${screenWidth} 0 Z"
+                        }
+                        onDraw()
+                        this.refresh = !this.refresh
                     }
-                    onDraw()
-                    this.refresh = !this.refresh
-                }
             },
             style: CatchupStyle.Burst
         )
@@ -101,7 +98,7 @@ public class BezierCircle {
             if (bezierCircleModel.mInitprogress > 360.0) {
                 bezierCircleModel.mInitprogress -= 360.0
             }
-            let radian = bezierCircleModel.mInitprogress * Float64.PI / 180.0
+            let radian = bezierCircleModel.mInitprogress * Float64.getPI() / 180.0
             bezierCircleModel.startX = bezierCircleModel.circleRadius + (bezierCircleModel.radius * sin(radian))
             bezierCircleModel.startY = bezierCircleModel.circleRadius - (bezierCircleModel.radius * cos(radian))
             // 计算需要额外绘制的角度
@@ -132,7 +129,7 @@ public class BezierCircle {
                 bezierCircleModel.barGrowingFromFront = !bezierCircleModel.barGrowingFromFront
             }
             let distance = cos(
-                Float64(bezierCircleModel.timeStartGrowing / bezierCircleModel.barSpinCycleTime + 1) * Float64.PI) / 2.0 +
+                Float64(bezierCircleModel.timeStartGrowing / bezierCircleModel.barSpinCycleTime + 1) * Float64.getPI()) / 2.0 +
                 0.5
             // 目标角度
             let destLength = (bezierCircleModel.maxAngle - bezierCircleModel.minAngle)
@@ -152,7 +149,7 @@ public class BezierCircle {
 
     func calculation(): Unit {
         // 计算弧度
-        let radian = bezierCircleModel.targetAngle * Float64.PI / 180.0
+        let radian = bezierCircleModel.targetAngle * Float64.getPI() / 180.0
         bezierCircleModel.endX = bezierCircleModel.circleRadius + (bezierCircleModel.radius * sin(radian))
         bezierCircleModel.endY = bezierCircleModel.circleRadius - (bezierCircleModel.radius * cos(radian))
         // 控制起点终点无限接近时正常画圆
@@ -261,14 +258,14 @@ public class BezierCircleModel {
         startX = 0.0 //circleRadius
         startY = barWidth
         // 近似一个完整的回环(轮圈)
-        let closureRadian = 359.99 * Float64.PI / 180.0
+        let closureRadian = 359.99 * Float64.getPI() / 180.0
         // 近似闭合的坐标
         let closureX = circleRadius + (radius * sin(closureRadian))
         closureY = circleRadius - (radius * cos(closureRadian))
         rimSvgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, 1, ${directionFlag}, ${closureX} ${closureY} Z"
         // 计算弧度
         if (isSpinning) {
-            let radian = minAngle * Float64.PI / 180.0
+            let radian = minAngle * Float64.getPI() / 180.0
             endX = circleRadius + (radius * sin(radian))
             endY = circleRadius - (radius * cos(radian))
             svgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, ${angleFlag}, ${directionFlag}, ${endX} ${endY}"

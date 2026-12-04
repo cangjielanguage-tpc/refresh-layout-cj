@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -45,6 +42,10 @@ public class AirplaneGameBody {
     var bulletSize: Float64 = 20.0
     var timeOutPlain: ?Timer = Option<Timer>.None
     var timeOutBullet: ?Timer = Option<Timer>.None
+    // 组件销毁后置为true，用于拦截已排队的launch任务，避免销毁后更新状态
+    private var isDisposed: Bool = false
+    // 保存游戏循环的周期定时器，组件销毁时统一取消
+    private var gameLoopTimer: ?Timer = Option<Timer>.None
     var screenWidth: Float64 = px2vp(Int64(getDefaultDisplaySync().width).px)
         .getOrThrow()
         .value
@@ -134,11 +135,14 @@ public class AirplaneGameBody {
             .toUInt32()) {
             initBackgroundColor = Color.WHITE
         }
-        Timer.repeat(
+        gameLoopTimer = Timer.repeat(
             Duration.Zero,
             10 * Duration.millisecond,
             {
                 => launch {
+                    if (isDisposed) {
+                        return
+                    }
                     if (gameIsStart == 1) {
                         if (!isGameOver) {
                             index++
@@ -158,6 +162,16 @@ public class AirplaneGameBody {
             }
         )
         index = index
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        isDisposed = true
+        gameLoopTimer?.cancel()
+        gameLoopTimer = Option<Timer>.None
+        timeOutBullet?.cancel()
+        timeOutBullet = Option<Timer>.None
+        timeOutPlain?.cancel()
+        timeOutPlain = Option<Timer>.None
     }
 
     func onDraw(indexParam: Int64) {
@@ -182,14 +196,19 @@ public class AirplaneGameBody {
             if (timeOutPlain == Option<Timer>.None) {
                 timeOutPlain = Timer.once(enemyShowTime) {
                     =>
-                    var temp: BulletModel = BulletModel(
-                        enemyIndex,
-                        (0.0 - enemyPlainSize),
-                        getEnemyInitHeight()
-                    )
-                    enemyPlainList.append(temp)
-                    timeOutPlain?.cancel()
-                    timeOutPlain = Option<Timer>.None
+                    launch {
+                        if (isDisposed) {
+                            return
+                        }
+                        var temp: BulletModel = BulletModel(
+                            enemyIndex,
+                            (0.0 - enemyPlainSize),
+                            getEnemyInitHeight()
+                        )
+                        enemyPlainList.append(temp)
+                        timeOutPlain?.cancel()
+                        timeOutPlain = Option<Timer>.None
+                    }
                 }
             }
             var i: Int64 = 0
@@ -208,14 +227,19 @@ public class AirplaneGameBody {
         launch {
             if (timeOutBullet == Option<Timer>.None) {
                 timeOutBullet = Timer.once(bulletShowTime) {
-                    var temp: BulletModel = BulletModel(
-                        bulletIndex,
-                        (screenWidth - myPlainSize),
-                        myPlainY + (myPlainSize / 2.0) - (bulletSize / 2.0)
-                    )
-                    bulletList.append(temp)
-                    timeOutBullet?.cancel()
-                    timeOutBullet = Option<Timer>.None
+                    launch {
+                        if (isDisposed) {
+                            return
+                        }
+                        var temp: BulletModel = BulletModel(
+                            bulletIndex,
+                            (screenWidth - myPlainSize),
+                            myPlainY + (myPlainSize / 2.0) - (bulletSize / 2.0)
+                        )
+                        bulletList.append(temp)
+                        timeOutBullet?.cancel()
+                        timeOutBullet = Option<Timer>.None
+                    }
                 }
             }
             var i: Int64 = 0

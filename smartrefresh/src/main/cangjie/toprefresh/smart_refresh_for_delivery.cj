@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -10,6 +7,7 @@ import std.time.*
 import ohos.state_manage.*
 import std.math.*
 import smartrefresh.utils.*
+import ohos.concurrency.launch
 
 @Component
 public class SmartRefreshForDeliverySample {
@@ -62,18 +60,22 @@ public class SmartRefreshForDeliverySample {
         modelDelivery.refreshHeaderCallback()
         if (modelDelivery.getRefreshFinishStopDuration() > 0 * Duration.millisecond) { //刷新结束过后停留的时间
             Timer.once(modelDelivery.refreshDuration) {
-                => modelDelivery.refreshState = RefreshStateEnum.REFRESH_FINISH
+                => launch {
+                    modelDelivery.refreshState = RefreshStateEnum.REFRESH_FINISH
+                }
             }
         }
         modelDelivery.refreshTimeOut = Timer.once(
             modelDelivery.refreshDuration + modelDelivery.getRefreshFinishStopDuration()) {
             =>
-            headerHeight = 0.0
-            modelDelivery.headerHeight = 0.0
-            headerIsVisibleLoadMore = false
-            refreshClose(RefreshLocationEnum.HEAD)
-            modelDelivery.refreshTimeOut = Option<Timer>.None
-            closeHeaderRefresh() //关闭头部刷新效果
+            launch {
+                headerHeight = 0.0
+                modelDelivery.headerHeight = 0.0
+                headerIsVisibleLoadMore = false
+                refreshClose(RefreshLocationEnum.HEAD)
+                modelDelivery.refreshTimeOut = Option<Timer>.None
+                closeHeaderRefresh() //关闭头部刷新效果
+            }
         }
     }
 
@@ -336,17 +338,21 @@ public class SmartRefreshForDeliverySample {
                     if (modelDelivery.refreshTimeOut == Option<Timer>.None) {
                         if (modelDelivery.getRefreshFinishStopDuration() > Duration.Zero) {
                             Timer.once(modelDelivery.refreshDuration) {
-                                => modelDelivery.refreshState = RefreshStateEnum.REFRESH_FINISH
+                                => launch {
+                                    modelDelivery.refreshState = RefreshStateEnum.REFRESH_FINISH
+                                }
                             }
                         }
                         modelDelivery.refreshTimeOut = Timer.once(
                             this.modelDelivery.refreshDuration + this.modelDelivery.getRefreshFinishStopDuration()) {
-                            modelDelivery.refreshTimeOut = Option<Timer>.None
-                            headerIsVisibleLoadMore = false
-                            refreshClose(RefreshLocationEnum.HEAD)
-                            modelDelivery.lastRefreshTime = DateTime.now()
-                            closeHeaderRefresh() //关闭头部刷新效果
-                            modelDelivery.refreshHeaderDataCallback()
+                            launch {
+                                modelDelivery.refreshTimeOut = Option<Timer>.None
+                                headerIsVisibleLoadMore = false
+                                refreshClose(RefreshLocationEnum.HEAD)
+                                modelDelivery.lastRefreshTime = DateTime.now()
+                                closeHeaderRefresh() //关闭头部刷新效果
+                                modelDelivery.refreshHeaderDataCallback()
+                            }
                         }
                     }
                 }
@@ -404,17 +410,21 @@ public class SmartRefreshForDeliverySample {
                     if (modelDelivery.refreshTimeOut == Option<Timer>.None) {
                         if (modelDelivery.getRefreshFinishStopDuration() > Duration.Zero) { //刷新结束过后停留的时间
                             Timer.once(modelDelivery.refreshDuration) {
-                                => modelDelivery.refreshState = RefreshStateEnum.REFRESH_FINISH
+                                => launch {
+                                    modelDelivery.refreshState = RefreshStateEnum.REFRESH_FINISH
+                                }
                             }
                         }
                         modelDelivery.refreshTimeOut = Timer.once(
                             modelDelivery.refreshDuration + modelDelivery.getRefreshFinishStopDuration()) {
-                            footerIsVisibleLoadMore = false
-                            refreshClose(RefreshLocationEnum.HEAD)
-                            modelDelivery.refreshTimeOut = Option<Timer>.None
-                            modelDelivery.lastRefreshTime = DateTime.now()
-                            closeFooterRefresh()
-                            modelDelivery.refreshBottomDataCallback()
+                            launch {
+                                footerIsVisibleLoadMore = false
+                                refreshClose(RefreshLocationEnum.HEAD)
+                                modelDelivery.refreshTimeOut = Option<Timer>.None
+                                modelDelivery.lastRefreshTime = DateTime.now()
+                                closeFooterRefresh()
+                                modelDelivery.refreshBottomDataCallback()
+                            }
                         }
                     }
                 }

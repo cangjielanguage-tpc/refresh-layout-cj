@@ -6,7 +6,7 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "library": "file:../smartrefresh"
+    "smartrefresh": "file:../smartrefresh"
   }
 }
 

@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package ohos_app_cangjie_entry.pages
 
 import ohos.state_macro_manage.*
@@ -38,9 +35,9 @@ public class BezierCircleSample {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)
         } else if (selectColor == this.arr[6].trimEnd(" ")) {
-            this.model.setRefreshDuration(0)
+            this.model.setRefreshDuration(Duration.Zero)
         } else if (selectColor == this.arr[7].trimEnd(" ")) {
-            this.model.setRefreshDuration(-10)
+            this.model.setRefreshDuration(-10 * Duration.millisecond)
         } else {
             this.model.setBackgroundShadowColor(Color.WHITE)
             this.model.setBackgroundColor(Color.BLUE)

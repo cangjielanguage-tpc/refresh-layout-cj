@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 import ohos.state_macro_manage.*
@@ -21,6 +18,10 @@ public class DropBoxBottomRefresh {
     var boxColor: Array<Color> = [Color(0xff4169E1), Color(0xff6ea9ff)]
     @State
     var time: Int64 = -20
+    @State
+    var sinOffset: Int64 = 0
+    @State
+    var cosOffset: Int64 = 0
     @State
     var refresh: Bool = false
     var drawable1Paths: Array<DropBoxBottomPathsParam> = [
@@ -75,6 +76,7 @@ public class DropBoxBottomRefresh {
                         time = -20
                     }
                     time += 1
+                    updateDropBoxOffsets()
                     refresh = !refresh
                     lastRefreshState = model.refreshState
                 }
@@ -116,6 +118,31 @@ public class DropBoxBottomRefresh {
         return array.size - 1
     }
 
+    func updateDropBoxOffsets() {
+        let timeOffset = time % 40
+        let sinPhaseTime = if (timeOffset < 20) {
+            timeOffset
+        } else {
+            20 - timeOffset
+        }
+        let cosPhaseTime = if (timeOffset < 10) {
+            timeOffset
+        } else {
+            20 - timeOffset
+        }
+        let pi = Float64.getPI()
+        sinOffset = if (time > 0 && timeOffset < 20) {
+            20 * Int64(sin(Float64(sinPhaseTime) * pi / 90.0))
+        } else {
+            0
+        }
+        cosOffset = if (time > 0 && timeOffset < 20) {
+            20 * Int64(cos(Float64(cosPhaseTime) * pi / 90.0))
+        } else {
+            0
+        }
+    }
+
     func build() {
         Flex() {
             if (model.refreshState == RefreshStateEnum.REFRESHING) {
@@ -124,7 +151,7 @@ public class DropBoxBottomRefresh {
                         100.percent).height(model.footerHeight).scale(x: 0.6, y: 0.6, centerX: 0.vp, centerY: 0.vp).
                         translate(x: -15.5, y: model.footerHeight - 115.0)
                     Path().commands(
-                        "M0 49L85 0L${25 + binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} ${-30 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)}L${-60 + binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} ${19 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} Z M170 49L85 0L${145 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} ${-30 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)}L${230 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} ${19 - binaryOperation(time % 40 < 20 && time > 0, 20 * Int64(cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * Float64.PI / 90.0)), 0)} Z"
+                        "M0 49L85 0L${25 + sinOffset} ${-30 - cosOffset}L${-60 + sinOffset} ${19 - cosOffset} Z M170 49L85 0L${145 - sinOffset} ${-30 - cosOffset}L${230 - sinOffset} ${19 - cosOffset} Z"
                     ).fill(boxColor[1]).width(100.percent).height(model.footerHeight).scale(x: 0.6, y: 0.6,
                         centerX: 0.vp, centerY: 0.vp).translate(x: -15.5, y: model.footerHeight - 115.0)
                     ForEach(
@@ -258,7 +285,7 @@ public class DropBoxBottomRefresh {
                         y: model.footerHeight - 115.0
                     )
                     Path().commands(
-                        "M170 49L85 99L${145.0 + binaryOperation(time % 40 < 20 && time > 0, 20.0 * sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * (Float64.PI / 90.0)), 0.0)} ${129.0 - binaryOperation(time % 40 < 20 && time > 0, 20.0 * cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * (Float64.PI / 90.0)), 0.0)}L${230.0 + binaryOperation(time % 40 < 20 && time > 0, 20.0 * sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * (Float64.PI / 90.0)), 0.0)} ${79.0 - binaryOperation(time % 40 < 20 && time > 0, 20.0 * cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * (Float64.PI / 90.0)), 0.0)} Z M0 49L85 99L${25.0 + binaryOperation(time % 40 < 20 && time > 0, 20.0 * sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * (Float64.PI / 90.0)), 0.0)} ${129.0 - binaryOperation(time % 40 < 20 && time > 0, 20.0 * cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * (Float64.PI / 90.0)), 0.0)}L${-60.0 + binaryOperation(time % 40 < 20 && time > 0, 20.0 * sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * (Float64.PI / 90.0)), 0.0)} ${79.0 - binaryOperation(time % 40 < 20 && time > 0, 20.0 * cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * (Float64.PI / 90.0)), 0.0)} Z"
+                        "M170 49L85 99L${145.0 + binaryOperation(time % 40 < 20 && time > 0, 20.0 * sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * (Float64.getPI() / 90.0)), 0.0)} ${129.0 - binaryOperation(time % 40 < 20 && time > 0, 20.0 * cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * (Float64.getPI() / 90.0)), 0.0)}L${230.0 + binaryOperation(time % 40 < 20 && time > 0, 20.0 * sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * (Float64.getPI() / 90.0)), 0.0)} ${79.0 - binaryOperation(time % 40 < 20 && time > 0, 20.0 * cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * (Float64.getPI() / 90.0)), 0.0)} Z M0 49L85 99L${25.0 + binaryOperation(time % 40 < 20 && time > 0, 20.0 * sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * (Float64.getPI() / 90.0)), 0.0)} ${129.0 - binaryOperation(time % 40 < 20 && time > 0, 20.0 * cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * (Float64.getPI() / 90.0)), 0.0)}L${-60.0 + binaryOperation(time % 40 < 20 && time > 0, 20.0 * sin(Float64(binaryOperation(time % 40 < 20, time % 40, 20 - time % 40)) * (Float64.getPI() / 90.0)), 0.0)} ${79.0 - binaryOperation(time % 40 < 20 && time > 0, 20.0 * cos(Float64(binaryOperation(time % 40 < 10, time % 40, 20 - time % 40)) * (Float64.getPI() / 90.0)), 0.0)} Z"
                     ).fill(boxColor[1]).width(100.percent).height(model.footerHeight).scale(
                         x: 0.6,
                         y: 0.6,

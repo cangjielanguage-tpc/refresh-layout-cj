@@ -1,6 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
 package smartrefresh.toprefresh
 
 internal import ohos.resource_manager.*
@@ -9,12 +6,10 @@ import std.math.*
 import std.time.*
 import std.sync.*
 import smartrefresh.utils.*
+import ohos.concurrency.launch
 internal import ohos.hilog.*
 import ohos.prompt_action.PromptAction
 
-/**
- * Created on 2024/8/27
- */
 @Component
 public class Classics {
     @Link
@@ -41,6 +36,8 @@ public class Classics {
     var endAnimationTime: Duration = 0 * Duration.millisecond
     // 是否可以刷新，已经在刷新中为false，可以刷新为true
     var refreshCanStart: Bool = true
+    // 组件销毁后置为true，用于拦截已排队的launch任务，避免销毁后重新注册定时器
+    private var isDisposed: Bool = false
 
     protected override func aboutToAppear() {
         this.model.setRefreshHeaderCallback({
@@ -53,6 +50,7 @@ public class Classics {
     }
 
     protected override func aboutToDisappear(): Unit {
+        isDisposed = true
         if (model.headerRefreshId.isSome()) {
             model.headerRefreshId.getOrThrow().cancel()
             model.headerRefreshId = Option<Timer>.None
@@ -93,26 +91,31 @@ public class Classics {
         }
         model.headerRefreshId = Timer.once(timerRefreshRate) {
             =>
-                if (model.refreshState == 3) { // 刷新完成后
-                    refreshCanStart = true
-                    // 更新持续时间
-                    endAnimationTime += timerRefreshRate
-                    // 判断持续时间是否超过设置
-                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
-                    	// 超过就通知主界面结束刷新
-                        endAnimationTime = 0 * Duration.millisecond
-                        model.refreshHeaderComplete()
-                    } else {
-                        refreshingImage() // 继续调用自己，保持刷新
+                launch {
+                    if (isDisposed) {
+                        return
                     }
-                } else { // 刷新中，调用自己
-                    if (model.refreshState == 2) {
-                        if (pullRefreshImageAngle > 360.0) {
-                            pullRefreshImageAngle = pullRefreshImageAngle - 360.0
+                    if (model.refreshState == 3) { // 刷新完成后
+                        refreshCanStart = true
+                        // 更新持续时间
+                        endAnimationTime += timerRefreshRate
+                        // 判断持续时间是否超过设置
+                        if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                            // 超过就通知主界面结束刷新
+                            endAnimationTime = 0 * Duration.millisecond
+                            model.refreshHeaderComplete()
+                        } else {
+                            refreshingImage() // 继续调用自己，保持刷新
                         }
-                        pullRefreshImageAngle = pullRefreshImageAngle + 10.0
+                    } else { // 刷新中，调用自己
+                        if (model.refreshState == 2) {
+                            if (pullRefreshImageAngle > 360.0) {
+                                pullRefreshImageAngle = pullRefreshImageAngle - 360.0
+                            }
+                            pullRefreshImageAngle = pullRefreshImageAngle + 10.0
+                        }
+                        refreshingImage()
                     }
-                    refreshingImage()
                 }
         }
     }
@@ -125,20 +128,25 @@ public class Classics {
         }
         model.headerRefreshId = Timer.once(timerRefreshRate) {
             =>
-                if (model.refreshState == 3) { // 刷新完成后
-                    refreshCanStart = true
-                    // 更新持续时间
-                    endAnimationTime += timerRefreshRate
-                    // 判断持续时间是否超过设置
-                    if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
-                    	// 超过就通知主界面结束刷新
-                        endAnimationTime = 0 * Duration.millisecond
-                        model.refreshHeaderComplete()
-                    } else {
-                        onDraw() // 继续调用自己，保持刷新
+                launch {
+                    if (isDisposed) {
+                        return
                     }
-                } else { // 刷新中，调用自己
-                    onDraw()
+                    if (model.refreshState == 3) { // 刷新完成后
+                        refreshCanStart = true
+                        // 更新持续时间
+                        endAnimationTime += timerRefreshRate
+                        // 判断持续时间是否超过设置
+                        if (endAnimationTime >= model.getRefreshFinishStopDuration()) {
+                            // 超过就通知主界面结束刷新
+                            endAnimationTime = 0 * Duration.millisecond
+                            model.refreshHeaderComplete()
+                        } else {
+                            onDraw() // 继续调用自己，保持刷新
+                        }
+                    } else { // 刷新中，调用自己
+                        onDraw()
+                    }
                 }
         }
     }
@@ -167,7 +175,7 @@ public class Classics {
             if (classicsSimple.mInitprogress > 360.0) {
                 classicsSimple.mInitprogress -= 360.0
             }
-            let radian = classicsSimple.mInitprogress * Float64.PI / 180.0
+            let radian = classicsSimple.mInitprogress * Float64.getPI() / 180.0
             classicsSimple.startX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
             classicsSimple.startY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
             // 计算需要额外绘制的角度
@@ -197,8 +205,10 @@ public class Classics {
                 // 递增递减切换
                 classicsSimple.barGrowingFromFront = !classicsSimple.barGrowingFromFront
             }
-            let distance = cos(Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * Float64.PI) /
-                2.0 + 0.5
+            let pi = Float64.getPI()
+            let distance = cos(
+                Float64(classicsSimple.timeStartGrowing / classicsSimple.barSpinCycleTime + 1) * pi
+            ) / 2.0 + 0.5
             // 目标角度
             let destLength = (classicsSimple.maxAngle - classicsSimple.minAngle)
             if (classicsSimple.barGrowingFromFront) {
@@ -217,7 +227,7 @@ public class Classics {
 
     func calculation(): Unit {
         // 计算弧度
-        let radian = classicsSimple.targetAngle * Float64.PI / 180.0
+        let radian = classicsSimple.targetAngle * Float64.getPI() / 180.0
         classicsSimple.endX = classicsSimple.circleRadius + (classicsSimple.radius * sin(radian))
         classicsSimple.endY = classicsSimple.circleRadius - (classicsSimple.radius * cos(radian))
         // 控制起点终点无限接近时正常画圆
@@ -443,14 +453,14 @@ public class ClassicsSimpleModel {
         startX = circleRadius
         startY = barWidth
         // 近似一个完整的回环(轮圈)
-        let closureRadian = 359.99 * Float64.PI / 180.0
+        let closureRadian = 359.99 * Float64.getPI() / 180.0
         // 近似闭合的坐标
         let closureX = circleRadius + (radius * sin(closureRadian))
         closureY = circleRadius - (radius * cos(closureRadian))
         rimSvgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, 1, ${directionFlag}, ${closureX} ${closureY}Z"
         // 计算弧度
         if (isSpinning) {
-            let radian = minAngle * Float64.PI / 180.0
+            let radian = minAngle * Float64.getPI() / 180.0
             endX = circleRadius + (radius * sin(radian))
             endY = circleRadius - (radius * cos(radian))
             svgPath = "M${startX} ${startY} A ${radius} ${radius}, 0, ${angleFlag}, ${directionFlag}, ${endX} ${endY}"
